@@ -625,63 +625,343 @@
       color: var(--text-sec);
     }
 
-    /* Apple Bento Grid */
-    .bento {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 18px;
+    /* 一页一功能：沉浸式分屏章节 */
+    .chapter-band {
+      padding: 108px 24px;
+      min-height: 78vh;
+      display: flex;
+      align-items: center;
+      border-top: 0.5px solid var(--sep);
     }
 
-    .bento-card {
-      background: var(--surface);
-      border-radius: var(--radius-xl);
-      padding: 32px;
+    .chapter-band.is-gray {
+      background: var(--bg-gray);
+    }
+
+    .chapter-band.is-dark {
+      background: #0B0B0E;
+      color: #F5F5F7;
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .chapter-inner {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .chapter-inner.is-reverse .chapter-copy {
+      order: 2;
+    }
+
+    .chapter-inner.is-reverse .chapter-visual {
+      order: 1;
+    }
+
+    .chapter-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+    }
+
+    .chapter-band.is-dark .chapter-eyebrow {
+      color: #40A2FF;
+    }
+
+    .chapter-copy h2 {
+      font-size: clamp(30px, 4.2vw, 44px);
+      font-weight: 700;
+      letter-spacing: -1.1px;
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+
+    .chapter-copy p {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-sec);
+      margin-bottom: 22px;
+    }
+
+    .chapter-band.is-dark .chapter-copy p {
+      color: #A1A1A6;
+    }
+
+    .chapter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-chip {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
       border: 0.5px solid var(--sep);
+      color: var(--text-sec);
+    }
+
+    .chapter-band.is-gray .chapter-chip {
+      background: var(--surface);
+    }
+
+    .chapter-band.is-dark .chapter-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #D1D1D6;
+    }
+
+    /* 实景 UI 预览画板 */
+    .stage-card {
+      background: var(--surface);
+      border-radius: 26px;
+      border: 0.5px solid var(--sep);
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.07);
+    }
+
+    .stage-dark-player {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: radial-gradient(circle at 25% 20%, #1F2A44 0%, #101218 55%, #070709 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 210px;
+      padding: 18px 20px 20px;
     }
 
-    .span-7 { grid-column: span 7; }
-    .span-5 { grid-column: span 5; }
-    .span-4 { grid-column: span 4; }
-    .span-6 { grid-column: span 6; }
-
-    @media (max-width: 760px) {
-      .span-7, .span-5, .span-4, .span-6 { grid-column: span 12; }
-      .nav-links { gap: 14px; }
+    .stage-player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
     }
 
-    .bento-tag {
-      font-size: 12px;
+    .stage-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.16);
+      border: 0.5px solid rgba(48, 209, 88, 0.36);
+      color: #5CE18A;
       font-weight: 600;
-      color: var(--blue);
-      margin-bottom: 10px;
     }
 
-    .bento-card h3 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-      margin-bottom: 10px;
-      line-height: 1.25;
+    .stage-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #30D158;
     }
 
-    .bento-card p {
-      font-size: 14.5px;
+    .stage-sub-pill {
+      margin: 0 auto;
+      width: 92%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(18, 18, 22, 0.78);
+      backdrop-filter: blur(14px);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      text-align: center;
+    }
+
+    .stage-sub-zh {
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.4;
+    }
+
+    .stage-sub-en {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 3px;
+    }
+
+    .stage-bi-row {
+      padding: 14px 0;
+      border-bottom: 0.5px solid var(--sep);
+    }
+
+    .stage-bi-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stage-bi-row:first-child {
+      padding-top: 0;
+    }
+
+    .stage-bi-orig {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .stage-bi-zh {
+      font-size: 14px;
       color: var(--text-sec);
-      line-height: 1.6;
+      margin-top: 5px;
+      line-height: 1.55;
     }
 
-    .bento-dark {
-      background: #161617;
-      color: #F5F5F7;
-      border-color: rgba(255, 255, 255, 0.08);
+    .stage-nav-demo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 0.5px solid var(--sep);
+      font-size: 12.5px;
+      color: var(--text-sec);
     }
 
-    .bento-dark p {
-      color: #A1A1A6;
+    .stage-nav-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 0.5px solid var(--sep);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .stage-img-wrap {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .stage-poster {
+      position: relative;
+      border-radius: 18px;
+      padding: 18px 16px;
+      background: linear-gradient(145deg, #1E293B, #0F172A);
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 196px;
+    }
+
+    .stage-poster-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 113, 227, 0.94);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .stage-ocr-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--surface-alt);
+      border: 0.5px solid var(--sep);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .stage-ocr-item {
+      padding-bottom: 8px;
+      border-bottom: 0.5px solid var(--sep);
+    }
+
+    .stage-ocr-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .stage-sel-mark {
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .stage-sel-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #1D1D1F;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .stage-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stage-metric {
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: var(--surface-alt);
+      border: 0.5px solid var(--sep);
+      text-align: center;
+    }
+
+    .stage-metric strong {
+      display: block;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .stage-metric span {
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+
+    @media (max-width: 820px) {
+      .chapter-band {
+        padding: 72px 20px;
+        min-height: auto;
+      }
+      .chapter-inner {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .chapter-inner.is-reverse .chapter-copy,
+      .chapter-inner.is-reverse .chapter-visual {
+        order: initial;
+      }
+      .stage-img-wrap {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { gap: 14px; }
     }
 
     /* 3 步安装卡片 */
@@ -1051,59 +1331,183 @@
     </div>
   </section>
 
-  <!-- 核心功能 Bento -->
-  <section class="band band-gray" id="features">
-    <div class="inner">
-      <div class="sec-head">
-        <h2>网页、图片与视频，一处搞定。</h2>
-        <p>六个核心体验，全部免费开源。</p>
-      </div>
-      <div class="bento">
-        <div class="bento-card span-7">
-          <div>
-            <div class="bento-tag">整段双语 · 防错位保护</div>
-            <h3>保留原网页美感，按钮图标都不乱。</h3>
-            <p>按完整段落柔和排布译文，智能适配横向按钮与深浅色对比度；自动跳过图标字体与 <code>.notranslate</code>，告别乱码叠字。</p>
+  <!-- 一页一功能展示区 -->
+  <div id="features">
+    <!-- 第 1 页：整段双语对照 -->
+    <section class="chapter-band is-gray">
+      <div class="chapter-inner reveal">
+        <div class="chapter-copy">
+          <div class="chapter-eyebrow">01 · 整段双语对照</div>
+          <h2>保留原网页美感，<br />按钮图标都不乱。</h2>
+          <p>按完整语义段落柔和排布译文，自动适配横向按钮与深浅色网页；全面跳过图标字体与不翻译节点，告别叠字与乱码。</p>
+          <div class="chapter-chips">
+            <span class="chapter-chip">无色块无竖线</span>
+            <span class="chapter-chip">图标字体防误翻</span>
+            <span class="chapter-chip">Shadow DOM 支持</span>
           </div>
         </div>
-        <div class="bento-card bento-dark span-5">
-          <div>
-            <div class="bento-tag">NEW · 视频双语字幕 & 开源语音听译</div>
-            <h3>有字幕秒翻，无字幕也能听译。</h3>
-            <p>YouTube 与全网 HTML5 视频自动悬浮全屏双语字幕；无字幕视频一键启动本地开源 Moonshine AI 离线听音出字幕，永久免 Key。</p>
-          </div>
-        </div>
-        <div class="bento-card span-6">
-          <div>
-            <div class="bento-tag">悬停译图 · Alt+I 框选截屏</div>
-            <h3>图片文字，清清楚楚逐条看。</h3>
-            <p>悬停或右键图片点「译图」，或按 <code>Alt + I</code> 框选任意图表与海报，独立毛玻璃卡片呈现清晰译文，支持双语切换与复制。</p>
-          </div>
-        </div>
-        <div class="bento-card span-6">
-          <div>
-            <div class="bento-tag">划词即译 · 沉浸对照</div>
-            <h3>选中就翻，支持朗读与段下对照。</h3>
-            <p>划选任意外语片段弹出双按钮毛玻璃条，一键「划词翻译」或「沉浸对照」，不打断阅读心流。</p>
-          </div>
-        </div>
-        <div class="bento-card span-5">
-          <div>
-            <div class="bento-tag">极速缓存 · Shadow DOM</div>
-            <h3>首屏秒出，切页 0ms。</h3>
-            <p>首屏 12 段优先 + 5 路并发，5,000 条本地缓存；完整兼容 Shadow DOM 现代网站。</p>
-          </div>
-        </div>
-        <div class="bento-card span-7">
-          <div>
-            <div class="bento-tag">专属词库 · 零付费墙</div>
-            <h3>用 Excel 管术语，全功能免费。</h3>
-            <p>支持下载 CSV 模板批量导入行业术语，JSON 一键导出分享给团队，无会员锁、无次数限制。<br /><a class="link-apple" href="options.html#glossary" style="font-size:13.5px;display:inline-block;margin-top:8px;">管理术语表 ›</a></p>
+        <div class="chapter-visual">
+          <div class="stage-card">
+            <div class="stage-bi-row">
+              <div class="stage-bi-orig">Design that stays out of your way.</div>
+              <div class="stage-bi-zh">不打扰阅读的设计，才是最好的设计。</div>
+            </div>
+            <div class="stage-bi-row">
+              <div class="stage-bi-orig">Read documentation, news, and global stores in parallel without breaking original typography.</div>
+              <div class="stage-bi-zh">在不破坏原始排版的前提下，轻松并行阅读技术文档、外媒资讯与跨境后台。</div>
+            </div>
+            <div class="stage-nav-demo">
+              <span class="stage-nav-btn">⚙ Settings · 设置</span>
+              <span class="stage-nav-btn">🔍 Search · 搜索</span>
+              <span class="stage-nav-btn">✦ Playground · 游乐场</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- 第 2 页：视频双语字幕与免费开源语音听译 -->
+    <section class="chapter-band is-dark">
+      <div class="chapter-inner is-reverse reveal">
+        <div class="chapter-copy">
+          <div class="chapter-eyebrow">02 · 视频实时翻译 · NEW</div>
+          <h2>有字幕秒翻，<br />无字幕也能听译。</h2>
+          <p>YouTube 与全网 HTML5 视频自动悬浮全屏双语字幕；遇到没有字幕的纯英文视频，弹窗一键开启免费开源 Moonshine 本地语音 AI，离线听音实时出字幕。</p>
+          <div class="chapter-chips">
+            <span class="chapter-chip">YouTube / HTML5 双语字幕</span>
+            <span class="chapter-chip">本地开源 Moonshine AI</span>
+            <span class="chapter-chip">100% 免费免 Key</span>
+          </div>
+        </div>
+        <div class="chapter-visual">
+          <div class="stage-dark-player">
+            <div class="stage-player-top">
+              <span>16:9 全屏自适应字幕层</span>
+              <span class="stage-live-badge"><span class="stage-live-dot"></span>开源本地听译中</span>
+            </div>
+            <div class="stage-sub-pill">
+              <div class="stage-sub-zh">欢迎体验 DualPage 免费实时双语字幕</div>
+              <div class="stage-sub-en">Welcome to DualPage free real-time bilingual subtitles</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 页：图片清晰译图 & Alt+I 框选 -->
+    <section class="chapter-band">
+      <div class="chapter-inner reveal">
+        <div class="chapter-copy">
+          <div class="chapter-eyebrow">03 · 图片与框选译图</div>
+          <h2>图片文字，<br />清清楚楚逐条看。</h2>
+          <p>鼠标移到图片右上角点「译图」、右键译图，或按 <code>Alt + I</code> 任意框选图表、海报与后台截图。独立毛玻璃卡片清晰展示原文与译文，告别糊在图上的字。</p>
+          <div class="chapter-chips">
+            <span class="chapter-chip">悬停一键译图</span>
+            <span class="chapter-chip">Alt + I 任意框选</span>
+            <span class="chapter-chip">双语切换 / 一键复制</span>
+          </div>
+        </div>
+        <div class="chapter-visual">
+          <div class="stage-card">
+            <div class="stage-img-wrap">
+              <div class="stage-poster">
+                <span class="stage-poster-badge">译图</span>
+                <div style="font-size:11px;opacity:.7;margin-bottom:4px;">ANNUAL REPORT</div>
+                <div style="font-size:16px;font-weight:700;line-height:1.3;">Q4 Revenue +42%<br />Global Orders</div>
+              </div>
+              <div class="stage-ocr-card">
+                <div class="stage-ocr-item">
+                  <div style="font-size:13.5px;font-weight:600;">年度报告</div>
+                  <div style="font-size:11.5px;color:var(--text-tert);">ANNUAL REPORT</div>
+                </div>
+                <div class="stage-ocr-item">
+                  <div style="font-size:13.5px;font-weight:600;">第四季度营收增长 42%</div>
+                  <div style="font-size:11.5px;color:var(--text-tert);">Q4 Revenue +42%</div>
+                </div>
+                <div class="stage-ocr-item">
+                  <div style="font-size:13.5px;font-weight:600;">全球订单总量</div>
+                  <div style="font-size:11.5px;color:var(--text-tert);">Global Orders</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 页：划词即译与沉浸对照 -->
+    <section class="chapter-band is-gray">
+      <div class="chapter-inner is-reverse reveal">
+        <div class="chapter-copy">
+          <div class="chapter-eyebrow">04 · 划词即译与沉浸对照</div>
+          <h2>选中就翻，<br />不打断阅读心流。</h2>
+          <p>遇到生词或长难句，鼠标划选即弹出双按钮毛玻璃条：点「划词翻译」快速查看并朗读复制，或点「沉浸对照」直接把译文插在该段下方。</p>
+          <div class="chapter-chips">
+            <span class="chapter-chip">划词气泡</span>
+            <span class="chapter-chip">一键朗读与复制</span>
+            <span class="chapter-chip">单段沉浸对照</span>
+          </div>
+        </div>
+        <div class="chapter-visual">
+          <div class="stage-card">
+            <div style="font-size:14.5px;line-height:1.7;color:var(--text-sec);">
+              Good tools disappear into your workflow, leaving you with <span class="stage-sel-mark">clarity and focus</span> while reading across languages.
+            </div>
+            <div class="stage-sel-bar">
+              <span>划词翻译</span>
+              <span style="opacity:.35;">|</span>
+              <span>沉浸对照</span>
+            </div>
+            <div style="padding:14px 16px;border-radius:14px;background:var(--surface-alt);border:0.5px solid var(--sep);">
+              <div style="font-size:14px;font-weight:600;margin-bottom:3px;">清晰与专注</div>
+              <div style="font-size:12px;color:var(--text-tert);">clarity and focus · 支持朗读 / 一键复制</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 5 页：极速缓存、专属词库与纯本地隐私 -->
+    <section class="chapter-band">
+      <div class="chapter-inner reveal">
+        <div class="chapter-copy">
+          <div class="chapter-eyebrow">05 · 速度、词库与零服务器隐私</div>
+          <h2>全功能免费，<br />数据只留你电脑。</h2>
+          <p>首屏 12 段优先出字 + 5 路并发，常逛网站切页 0ms 秒出；支持 Excel/CSV 模板批量维护专属术语表，一键导出配置分享给团队。</p>
+          <div class="chapter-chips">
+            <span class="chapter-chip">零后端零追踪</span>
+            <span class="chapter-chip">Excel / CSV 术语表</span>
+            <span class="chapter-chip">JSON 一键分享</span>
+          </div>
+          <div style="margin-top:20px;">
+            <a class="link-apple" href="options.html#glossary">前往管理专属术语表 ›</a>
+          </div>
+        </div>
+        <div class="chapter-visual">
+          <div class="stage-card">
+            <div class="stage-metrics">
+              <div class="stage-metric">
+                <strong>0ms</strong>
+                <span>常逛切页命中</span>
+              </div>
+              <div class="stage-metric">
+                <strong>5,000</strong>
+                <span>本地跨天缓存</span>
+              </div>
+              <div class="stage-metric">
+                <strong>0</strong>
+                <span>后端上传记录</span>
+              </div>
+            </div>
+            <div style="padding:14px 16px;border-radius:16px;background:var(--surface-alt);border:0.5px solid var(--sep);font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+              <span><code>Буст продаж</code> → <strong>销量助推</strong></span>
+              <span style="font-size:11.5px;color:var(--blue);font-weight:600;">术语表优先</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- 安装步骤 -->
   <section class="band" id="install">
