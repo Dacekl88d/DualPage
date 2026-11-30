@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DualPage",
   "version": "2.4.1",
-  "description": "DualPage — 轻量、零服务器的实时双语网页、图片与视频翻译器：支持整段双语对照、划词沉浸对照、图片/框选截屏译图、YouTube/HTML5 双语字幕与免费开源本地语音听译。",
+  "description": "DualPage — 轻量、零服务器的实时双语网页与视频翻译器：支持整段双语对照、划词沉浸对照、YouTube/HTML5 双语字幕与免费开源本地语音听译。",
   "permissions": [
     "storage",
     "activeTab",

@@ -10,14 +10,10 @@ const saveAiBtn = document.getElementById("saveAiBtn");
 const testEngineBtn = document.getElementById("testEngineBtn");
 const selectionCheck = document.getElementById("selectionCheck");
 const videoSubCheck = document.getElementById("videoSubCheck");
-const liveAsrBtn = document.getElementById("liveAsrBtn");
-const liveAsrBtnTitle = document.getElementById("liveAsrBtnTitle");
-const liveAsrBtnSub = document.getElementById("liveAsrBtnSub");
-const liveAsrBadge = document.getElementById("liveAsrBadge");
-const imageTranslateCheck = document.getElementById("imageTranslateCheck");
+const liveAsrCheck = document.getElementById("liveAsrCheck");
+const liveAsrSub = document.getElementById("liveAsrSub");
 const glossaryCheck = document.getElementById("glossaryCheck");
 const floatingBtnCheck = document.getElementById("floatingBtnCheck");
-const floatingStyleSelect = document.getElementById("floatingStyleSelect");
 const autoDomainCheck = document.getElementById("autoDomainCheck");
 const toggleGlossaryEditor = document.getElementById("toggleGlossaryEditor");
 const glossaryChevron = document.getElementById("glossaryChevron");
@@ -92,17 +88,11 @@ function updateAiVisibility() {
 }
 
 function updateLiveAsrUI() {
-  if (!liveAsrBadge || !liveAsrBtnTitle || !liveAsrBtnSub) return;
-  if (liveAsrActive) {
-    liveAsrBtnTitle.textContent = "语音听译运行中 · 点击停止";
-    liveAsrBtnSub.textContent = "本地开源 Moonshine AI 正在实时听音翻译";
-    liveAsrBadge.textContent = "停止";
-    liveAsrBadge.style.color = "#FF3B30";
-  } else {
-    liveAsrBtnTitle.textContent = "无字幕视频 · 免费语音听译";
-    liveAsrBtnSub.textContent = "本地开源 AI 实时听音出中文字幕";
-    liveAsrBadge.textContent = "开启 ›";
-    liveAsrBadge.style.color = "";
+  if (liveAsrCheck) liveAsrCheck.checked = liveAsrActive;
+  if (liveAsrSub) {
+    liveAsrSub.textContent = liveAsrActive
+      ? "本地开源 Moonshine AI 正在实时听音翻译"
+      : "本地开源 AI 实时听音出中文字幕";
   }
 }
 
@@ -171,10 +161,8 @@ async function init() {
     aiModel.value = currentSettings.ai?.model || "deepseek-chat";
     selectionCheck.checked = currentSettings.enableSelectionTranslate !== false;
     if (videoSubCheck) videoSubCheck.checked = currentSettings.enableVideoSubtitle !== false;
-    if (imageTranslateCheck) imageTranslateCheck.checked = currentSettings.enableImageTranslate !== false;
     glossaryCheck.checked = currentSettings.useGlossary !== false;
     floatingBtnCheck.checked = currentSettings.showFloatingBtn !== false;
-    if (floatingStyleSelect) floatingStyleSelect.value = currentSettings.floatingStyle || "glass";
     customGlossaryInput.value = currentSettings.customGlossary || "";
     autoDomainCheck.checked = (currentSettings.autoTranslateDomains || []).includes(currentHostname);
     updateAiVisibility();
@@ -298,16 +286,19 @@ videoSubCheck?.addEventListener("change", () => {
   );
 });
 
-liveAsrBtn?.addEventListener("click", async () => {
-  if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
-    showStatus("当前页面不支持视频语音听译", true);
-    return;
-  }
-  if (liveAsrActive) {
+liveAsrCheck?.addEventListener("change", async () => {
+  const wantOn = liveAsrCheck.checked;
+  if (!wantOn) {
     await chrome.runtime.sendMessage({ type: "STOP_LIVE_ASR" });
     liveAsrActive = false;
     updateLiveAsrUI();
     showStatus("已停止语音听译");
+    return;
+  }
+  if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
+    liveAsrActive = false;
+    updateLiveAsrUI();
+    showStatus("当前页面不支持视频语音听译", true);
     return;
   }
   try {
@@ -331,18 +322,15 @@ liveAsrBtn?.addEventListener("click", async () => {
       updateLiveAsrUI();
       showStatus("已启动免费开源语音听译（字幕将显示在视频下方）");
     } else {
+      liveAsrActive = false;
+      updateLiveAsrUI();
       showStatus(resp?.error || "语音听译启动失败", true);
     }
   } catch (err) {
+    liveAsrActive = false;
+    updateLiveAsrUI();
     showStatus(err.message || "语音听译启动失败", true);
   }
-});
-
-imageTranslateCheck?.addEventListener("change", () => {
-  persistAndSync(
-    { enableImageTranslate: imageTranslateCheck.checked },
-    imageTranslateCheck.checked ? "已开启图片悬停译图" : "已关闭图片悬停译图"
-  );
 });
 
 glossaryCheck.addEventListener("change", () => {
@@ -356,13 +344,6 @@ floatingBtnCheck.addEventListener("change", () => {
   persistAndSync(
     { showFloatingBtn: floatingBtnCheck.checked },
     floatingBtnCheck.checked ? "已显示悬浮球" : "已隐藏悬浮球"
-  );
-});
-
-floatingStyleSelect?.addEventListener("change", () => {
-  persistAndSync(
-    { floatingStyle: floatingStyleSelect.value },
-    "已切换悬浮球外观"
   );
 });
 
