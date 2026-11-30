@@ -4,6 +4,8 @@ const DEFAULT_SETTINGS = {
   targetLang: "zh-CN", // zh-CN | en | ru
   displayMode: "replace", // replace | bilingual
   showFloatingBtn: true,
+  floatingStyle: "glass", // glass | minimal | obsidian | ocean
+  floatingAutoFade: true,
   enableSelectionTranslate: true,
   enableImageTranslate: true,
   enableVideoSubtitle: true,

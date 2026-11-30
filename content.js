@@ -379,6 +379,12 @@
         if (el.querySelector(NESTED_BLOCK_SELECTOR)) continue;
       }
 
+      // 跳过不可见元素（隐藏弹窗/折叠菜单）与极窄竖排侧边栏工具条，避免双语撑爆排版
+      if (isElementHidden(el)) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.width < 42 && rect.height > rect.width * 1.5) continue;
+
       const text = getCleanElementText(el);
       if (!text) continue;
 
@@ -388,16 +394,43 @@
     return blocks;
   }
 
+  function isElementHidden(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    if (el.hidden || el.getAttribute("aria-hidden") === "true") return true;
+    try {
+      const st = window.getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || st.visibility === "collapse") {
+        return true;
+      }
+      if (st.opacity === "0") return true;
+    } catch {
+      // 忽略样式异常
+    }
+    return false;
+  }
+
   function getCleanElementText(el) {
     if (!el) return "";
-    // 克隆一份去掉我们自己插入的双语标签以及图标字体/不翻译节点，获取纯净整段原文
-    const clone = el.cloneNode(true);
-    clone
-      .querySelectorAll(
-        '.lwt-bilingual-tag, script, style, noscript, svg, kbd, mat-icon, [translate="no"], .notranslate, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
-      )
-      .forEach((n) => n.remove());
-    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+    // 遍历真实可见子节点，彻底跳过 display:none 隐藏弹窗/下拉菜单、图标字体与我们插入的双语标签
+    const parts = [];
+    const walk = (node) => {
+      if (!node) return;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const val = node.nodeValue;
+        if (val && val.trim()) parts.push(val);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node !== el) {
+        if (node.classList?.contains("lwt-bilingual-tag")) return;
+        if (isSkippedElement(node) || isElementHidden(node)) return;
+      }
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        walk(child);
+      }
+    };
+    walk(el);
+    return parts.join(" ").replace(/\s+/g, " ").trim();
   }
 
   function shouldUseInlineBilingual(el, origTrimmed) {
@@ -1080,6 +1113,11 @@
       return;
     }
     floatingRoot.style.display = "flex";
+    const styleKey = currentSettings?.floatingStyle || "glass";
+    floatingPill.classList.remove("lwt-style-glass", "lwt-style-minimal", "lwt-style-obsidian", "lwt-style-ocean");
+    floatingPill.classList.add(`lwt-style-${styleKey}`);
+    floatingRoot.classList.toggle("lwt-autofade", currentSettings?.floatingAutoFade !== false);
+
     floatingPill.classList.toggle("lwt-active", isActive);
     floatingPill.classList.toggle("lwt-loading", inFlightBatches > 0);
 

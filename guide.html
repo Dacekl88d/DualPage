@@ -1614,15 +1614,15 @@
         <article class="release-card">
           <div class="release-head">
             <div class="release-ver">
-              <span>v2.4.0</span>
+              <span>v2.4.1</span>
               <span class="badge-latest">当前版本</span>
             </div>
             <span class="release-date">2026-11-30</span>
           </div>
           <ul class="release-list">
-            <li><strong>全免费视频实时双语字幕</strong>：自动监听 YouTube 字幕与全网 HTML5 <code>&lt;video&gt;</code> 字幕轨，实时悬浮极简毛玻璃中英双语字幕，完整支持全屏与「双语 / 仅译文」一键切换。</li>
-            <li><strong>无字幕视频 · 免费开源本地语音听译</strong>：弹窗一键开启，通过 <code>tabCapture</code> + 浏览器本地开源 <strong>Moonshine ONNX（WebGPU / WASM）</strong> 模型离线听音转写并实时翻译成中文字幕，零费用、免 Key、支持国内 Hugging Face 镜像自动回退。</li>
-            <li><strong>双语排版与图标保护</strong>：精修双语层级与横向 Flex 防撑破，全面跳过 Material Symbols 等图标字体与 <code>.notranslate</code> 节点。</li>
+            <li><strong>修复隐藏弹窗文案泄漏与窄栏错乱</strong>：双语采集改为只读取真实可见节点，彻底跳过 <code>display: none</code> 隐藏下拉菜单与极窄竖排侧栏，修复公众号后台等复杂 Web 应用顶部叠字问题。</li>
+            <li><strong>悬浮球个性化外观</strong>：新增「经典毛玻璃 / 极简图标 / 深空黑曜石 / 深海蓝光」4 套皮肤与闲置柔和半透明，弹窗一键切换实时生效。</li>
+            <li><strong>全免费视频双语字幕 & 本地开源语音听译</strong>：YouTube / HTML5 全屏双语字幕 + 无字幕视频本地开源 Moonshine AI 离线听译。</li>
           </ul>
         </article>
 

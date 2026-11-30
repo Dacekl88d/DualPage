@@ -17,6 +17,7 @@ const liveAsrBadge = document.getElementById("liveAsrBadge");
 const imageTranslateCheck = document.getElementById("imageTranslateCheck");
 const glossaryCheck = document.getElementById("glossaryCheck");
 const floatingBtnCheck = document.getElementById("floatingBtnCheck");
+const floatingStyleSelect = document.getElementById("floatingStyleSelect");
 const autoDomainCheck = document.getElementById("autoDomainCheck");
 const toggleGlossaryEditor = document.getElementById("toggleGlossaryEditor");
 const glossaryChevron = document.getElementById("glossaryChevron");
@@ -173,6 +174,7 @@ async function init() {
     if (imageTranslateCheck) imageTranslateCheck.checked = currentSettings.enableImageTranslate !== false;
     glossaryCheck.checked = currentSettings.useGlossary !== false;
     floatingBtnCheck.checked = currentSettings.showFloatingBtn !== false;
+    if (floatingStyleSelect) floatingStyleSelect.value = currentSettings.floatingStyle || "glass";
     customGlossaryInput.value = currentSettings.customGlossary || "";
     autoDomainCheck.checked = (currentSettings.autoTranslateDomains || []).includes(currentHostname);
     updateAiVisibility();
@@ -354,6 +356,13 @@ floatingBtnCheck.addEventListener("change", () => {
   persistAndSync(
     { showFloatingBtn: floatingBtnCheck.checked },
     floatingBtnCheck.checked ? "已显示悬浮球" : "已隐藏悬浮球"
+  );
+});
+
+floatingStyleSelect?.addEventListener("change", () => {
+  persistAndSync(
+    { floatingStyle: floatingStyleSelect.value },
+    "已切换悬浮球外观"
   );
 });
 

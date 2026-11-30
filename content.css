@@ -100,6 +100,52 @@ h3 > .lwt-bilingual-tag.lwt-bi-block {
   transition: none;
 }
 
+/* 悬浮球个性化外观（极简图标 / 黑曜石 / 深海蓝 / 闲置半透明） */
+#lwt-floating-root.lwt-autofade #lwt-floating-pill:not(.lwt-active):not(.lwt-loading) {
+  opacity: 0.66;
+}
+
+#lwt-floating-root.lwt-autofade:hover #lwt-floating-pill {
+  opacity: 1 !important;
+}
+
+#lwt-floating-pill.lwt-style-minimal #lwt-floating-label {
+  display: none !important;
+}
+
+#lwt-floating-pill.lwt-style-minimal #lwt-floating-btn {
+  padding: 0 7px !important;
+}
+
+#lwt-floating-pill.lwt-style-minimal #lwt-floating-more {
+  width: 24px !important;
+  font-size: 13px !important;
+}
+
+#lwt-floating-pill.lwt-style-obsidian:not(.lwt-active):not(.lwt-loading) {
+  background: rgba(16, 16, 19, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;
+}
+
+#lwt-floating-pill.lwt-style-obsidian:not(.lwt-active):not(.lwt-loading) #lwt-floating-btn,
+#lwt-floating-pill.lwt-style-obsidian:not(.lwt-active):not(.lwt-loading) #lwt-floating-more {
+  color: #F5F5F7 !important;
+  border-left-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+#lwt-floating-pill.lwt-style-ocean:not(.lwt-active):not(.lwt-loading) {
+  background: linear-gradient(135deg, rgba(0, 113, 227, 0.92), rgba(41, 151, 255, 0.9)) !important;
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: 0 10px 28px rgba(0, 113, 227, 0.34) !important;
+}
+
+#lwt-floating-pill.lwt-style-ocean:not(.lwt-active):not(.lwt-loading) #lwt-floating-btn,
+#lwt-floating-pill.lwt-style-ocean:not(.lwt-active):not(.lwt-loading) #lwt-floating-more {
+  color: #FFFFFF !important;
+  border-left-color: rgba(255, 255, 255, 0.28) !important;
+}
+
 #lwt-floating-btn {
   all: unset;
   box-sizing: border-box !important;
