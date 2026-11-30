@@ -94,6 +94,8 @@
     if (trimmed.length < 2) return false;
     if (/^[\d\s.,:%+\-–—/\\|()[\]{}<>@#$^&*_=~`'"!?₽€$¥£·•]+$/.test(trimmed)) return false;
     if (/^(https?:\/\/|www\.|[\w.-]+@[\w.-]+\.\w+)/i.test(trimmed)) return false;
+    // 跳过下划线图标连字代号或代码标识符（如 menu_open, more_vert, add_circle, keyboard_return）
+    if (/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/i.test(trimmed)) return false;
 
     if (targetLang === "zh-CN" || targetLang === "zh-TW") {
       const cjkCount = (trimmed.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -104,15 +106,43 @@
     return true;
   }
 
+  const ICON_TAGS = new Set(["MAT-ICON", "MS-ICON", "G-ICON", "IRON-ICON", "YT-ICON", "ION-ICON", "KBD"]);
+  const ICON_CLASS_RE =
+    /\b(notranslate|material-icons|material-symbols|google-symbols|google-material-icons|mat-icon|fa|fas|far|fab|fa-[\w-]+|bi-[\w-]+|ri-[\w-]+|codicon|iconfont|glyphicon|lucide)\b/i;
+  const ICON_FONT_RE =
+    /(material\s*(icons|symbols)|google\s*(symbols|material\s*icons)|font\s*awesome|icomoon|iconfont|codicon|bootstrap-icons|remixicon|ionicons|segoe\s*(fluent|mdl2)|octicon|glyphicon)/i;
+  const skippedElCache = new WeakMap();
+
   function isSkippedElement(el) {
     if (!el || el.nodeType !== Node.ELEMENT_NODE) return true;
-    if (SKIP_TAGS.has(el.tagName)) return true;
-    if (el.isContentEditable) return true;
-    if (el.closest("#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-img-badge, #lwt-image-card, #lwt-region-overlay")) {
-      return true;
+    if (skippedElCache.has(el)) return skippedElCache.get(el);
+
+    let skip = false;
+    if (SKIP_TAGS.has(el.tagName) || ICON_TAGS.has(el.tagName) || el.isContentEditable) {
+      skip = true;
+    } else if (
+      el.getAttribute("translate") === "no" ||
+      el.closest(
+        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-img-badge, #lwt-image-card, #lwt-region-overlay, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
+      )
+    ) {
+      skip = true;
+    } else {
+      const cls = typeof el.className === "string" ? el.className : "";
+      if (cls && ICON_CLASS_RE.test(cls)) {
+        skip = true;
+      } else {
+        try {
+          const ff = window.getComputedStyle(el).fontFamily || "";
+          if (ff && ICON_FONT_RE.test(ff)) skip = true;
+        } catch {
+          // 忽略样式读取异常
+        }
+      }
     }
-    if (el.getAttribute("translate") === "no") return true;
-    return false;
+
+    skippedElCache.set(el, skip);
+    return skip;
   }
 
   function isElementNearViewport(el) {
@@ -360,9 +390,13 @@
 
   function getCleanElementText(el) {
     if (!el) return "";
-    // 克隆一份去掉我们自己插入的双语标签，获取纯净整段原文
+    // 克隆一份去掉我们自己插入的双语标签以及图标字体/不翻译节点，获取纯净整段原文
     const clone = el.cloneNode(true);
-    clone.querySelectorAll(".lwt-bilingual-tag, script, style, noscript, svg").forEach((n) => n.remove());
+    clone
+      .querySelectorAll(
+        '.lwt-bilingual-tag, script, style, noscript, svg, kbd, mat-icon, [translate="no"], .notranslate, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
+      )
+      .forEach((n) => n.remove());
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
