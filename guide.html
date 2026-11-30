@@ -1055,36 +1055,50 @@
   <section class="band band-gray" id="features">
     <div class="inner">
       <div class="sec-head">
-        <h2>少即是多。</h2>
-        <p>四个核心体验，刚刚好。</p>
+        <h2>网页、图片与视频，一处搞定。</h2>
+        <p>六个核心体验，全部免费开源。</p>
       </div>
       <div class="bento">
         <div class="bento-card span-7">
           <div>
-            <div class="bento-tag">整段双语</div>
-            <h3>拒绝碎句插播，保留原网页美感。</h3>
-            <p>按完整段落翻译，译文柔和排在原文下方，按钮与导航不变形。</p>
+            <div class="bento-tag">整段双语 · 防错位保护</div>
+            <h3>保留原网页美感，按钮图标都不乱。</h3>
+            <p>按完整段落柔和排布译文，智能适配横向按钮与深浅色对比度；自动跳过图标字体与 <code>.notranslate</code>，告别乱码叠字。</p>
           </div>
         </div>
         <div class="bento-card bento-dark span-5">
           <div>
-            <div class="bento-tag">极速缓存</div>
-            <h3>首屏秒出，切页 0ms。</h3>
-            <p>首屏 12 段优先出字 + 5 路并发，5,000 条本地缓存零显卡占用。</p>
+            <div class="bento-tag">NEW · 视频双语字幕 & 开源语音听译</div>
+            <h3>有字幕秒翻，无字幕也能听译。</h3>
+            <p>YouTube 与全网 HTML5 视频自动悬浮全屏双语字幕；无字幕视频一键启动本地开源 Moonshine AI 离线听音出字幕，永久免 Key。</p>
           </div>
         </div>
         <div class="bento-card span-6">
           <div>
-            <div class="bento-tag">划词 · 悬停译图 · Alt+I 框选</div>
-            <h3>文字和图片，指哪翻哪。</h3>
-            <p>划选文字弹出「划词翻译 | 沉浸对照」；悬停或右键图片点「译图」，或按 <code>Alt + I</code> 框选任意区域，清晰逐条呈现图片译文。</p>
+            <div class="bento-tag">悬停译图 · Alt+I 框选截屏</div>
+            <h3>图片文字，清清楚楚逐条看。</h3>
+            <p>悬停或右键图片点「译图」，或按 <code>Alt + I</code> 框选任意图表与海报，独立毛玻璃卡片呈现清晰译文，支持双语切换与复制。</p>
           </div>
         </div>
         <div class="bento-card span-6">
+          <div>
+            <div class="bento-tag">划词即译 · 沉浸对照</div>
+            <h3>选中就翻，支持朗读与段下对照。</h3>
+            <p>划选任意外语片段弹出双按钮毛玻璃条，一键「划词翻译」或「沉浸对照」，不打断阅读心流。</p>
+          </div>
+        </div>
+        <div class="bento-card span-5">
+          <div>
+            <div class="bento-tag">极速缓存 · Shadow DOM</div>
+            <h3>首屏秒出，切页 0ms。</h3>
+            <p>首屏 12 段优先 + 5 路并发，5,000 条本地缓存；完整兼容 Shadow DOM 现代网站。</p>
+          </div>
+        </div>
+        <div class="bento-card span-7">
           <div>
             <div class="bento-tag">专属词库 · 零付费墙</div>
             <h3>用 Excel 管术语，全功能免费。</h3>
-            <p>支持下载 CSV 模板批量导入术语，JSON 一键分享配置给团队。<br /><a class="link-apple" href="options.html#glossary" style="font-size:13.5px;display:inline-block;margin-top:8px;">管理术语表 ›</a></p>
+            <p>支持下载 CSV 模板批量导入行业术语，JSON 一键导出分享给团队，无会员锁、无次数限制。<br /><a class="link-apple" href="options.html#glossary" style="font-size:13.5px;display:inline-block;margin-top:8px;">管理术语表 ›</a></p>
           </div>
         </div>
       </div>
@@ -1149,6 +1163,13 @@
         </div>
         <div class="spec-row">
           <div>
+            <div class="spec-title">本地开源语音模型（无字幕视频）</div>
+            <div class="spec-desc">内置 Transformers.js + Moonshine ONNX（WebGPU / WASM），首次缓存后离线听音出字幕</div>
+          </div>
+          <span class="kbd">全免费离线</span>
+        </div>
+        <div class="spec-row">
+          <div>
             <div class="spec-title">常用快捷键</div>
             <div class="spec-desc"><code>Alt + T</code> 开关网页翻译 · <code>Alt + I</code> 框选截屏译图 · <code>Esc</code> 关闭弹窗</div>
           </div>
@@ -1183,8 +1204,9 @@
 
         <div class="spec-list">
           <details>
-            <summary>查看历史版本 (v1.0 - v2.2)</summary>
+            <summary>查看历史版本 (v1.0 - v2.3)</summary>
             <div class="faq-body">
+              <strong>v2.3</strong>：悬停译图与 <code>Alt + I</code> 框选清晰译图卡片、浏览器右键菜单、默认切换为 Google + 浏览器本地离线 AI、去翻译腔提示词、Shadow DOM 遍历、图标字体保护与双语排版精修。<br /><br />
               <strong>v2.2</strong>：划词沉浸对照、首屏 12 段优先 + 5 路并发 + 5,000 条本地缓存、独立 API 配置页与 CSV/Excel 术语表模板、深浅色手动切换。<br /><br />
               <strong>v2.1</strong>：定名 DualPage 并启用双层卡片 Logo；重构整段双语对照；新增免费 AI 与路径容错。<br /><br />
               <strong>v2.0</strong>：划词气泡、可拖动吸边悬浮球、免刷新热注入与自定义术语表。<br /><br />
@@ -1212,15 +1234,23 @@
           <div class="faq-body">打开目标网站后，点击右上角 DualPage 图标（或悬浮球右侧的 <code>⋯</code>），打开「始终自动翻译当前网站」开关即可，也可以在 API 配置页统一管理白名单。</div>
         </details>
         <details>
+          <summary>怎么给没有字幕的英文视频开启免费实时字幕？</summary>
+          <div class="faq-body">在播放视频的网页点击右上角 DualPage 图标，选择「无字幕视频 · 免费语音听译」即可。首次开启会自动下载开源 Moonshine 语音模型并缓存到本机，之后即可离线实时听音并翻译成中英双语字幕，不上传音频至任何服务器。</div>
+        </details>
+        <details>
+          <summary>图片翻译怎样才能更快更准？</summary>
+          <div class="faq-body">默认支持免 Key 开源视觉 AI 识图；如果在高峰期觉得稍慢，可在 API 配置页填入免费的<strong>智谱 Key</strong>（自动调用免费视觉模型 <code>glm-4v-flash</code>）或硅基流动 / Gemini Key，识图速度和排版精度会显著提升。</div>
+        </details>
+        <details>
           <summary>想发给团队同事一起用，怎么分享最方便？</summary>
-          <div class="faq-body">直接把整个 <code>web-translator-ext</code> 文件夹压缩发给同事，解压后按上方三步加载即可永久免费使用，无需注册任何付费开发者账号。</div>
+          <div class="faq-body">直接把 GitHub 一键下载链接发给同事，下载最新压缩包解压后按上方三步加载即可永久免费使用，还可以在 API 配置页一键导出术语表 JSON 分享。</div>
         </details>
       </div>
     </div>
   </section>
 
   <footer>
-    DualPage v2.3 · 你的 API Key 与自定义术语表仅保存在本机浏览器中，不上传至任何第三方服务器 · <a class="link-apple" href="https://github.com/zoe88dackel-rgb/DualPage" target="_blank" rel="noopener" style="font-size:12.5px;">GitHub 开源仓库</a>
+    DualPage v2.4 · 你的 API Key 与自定义术语表仅保存在本机浏览器中，不上传至任何第三方服务器 · <a class="link-apple" href="https://github.com/zoe88dackel-rgb/DualPage" target="_blank" rel="noopener" style="font-size:12.5px;">GitHub 开源仓库</a>
   </footer>
 
   <div id="guideToast">已复制到剪贴板</div>
