@@ -2,3 +2,5 @@
 Thumbs.db
 *.tmp
 *.log
+dualpage-config.json
+lib/asr/

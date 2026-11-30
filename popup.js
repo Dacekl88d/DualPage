@@ -9,6 +9,11 @@ const aiModel = document.getElementById("aiModel");
 const saveAiBtn = document.getElementById("saveAiBtn");
 const testEngineBtn = document.getElementById("testEngineBtn");
 const selectionCheck = document.getElementById("selectionCheck");
+const videoSubCheck = document.getElementById("videoSubCheck");
+const liveAsrBtn = document.getElementById("liveAsrBtn");
+const liveAsrBtnTitle = document.getElementById("liveAsrBtnTitle");
+const liveAsrBtnSub = document.getElementById("liveAsrBtnSub");
+const liveAsrBadge = document.getElementById("liveAsrBadge");
 const imageTranslateCheck = document.getElementById("imageTranslateCheck");
 const glossaryCheck = document.getElementById("glossaryCheck");
 const floatingBtnCheck = document.getElementById("floatingBtnCheck");
@@ -31,6 +36,7 @@ let currentTabUrl = "";
 let currentHostname = "";
 let currentSettings = null;
 let pageActive = false;
+let liveAsrActive = false;
 let selectedDisplayMode = "replace";
 
 const ENGINE_PRESETS = {
@@ -81,6 +87,21 @@ function updateAiVisibility() {
     if (eng !== "gemini") {
       aiBaseUrl.value = prof.baseUrl || preset.baseUrl;
     }
+  }
+}
+
+function updateLiveAsrUI() {
+  if (!liveAsrBadge || !liveAsrBtnTitle || !liveAsrBtnSub) return;
+  if (liveAsrActive) {
+    liveAsrBtnTitle.textContent = "语音听译运行中 · 点击停止";
+    liveAsrBtnSub.textContent = "本地开源 Moonshine AI 正在实时听音翻译";
+    liveAsrBadge.textContent = "停止";
+    liveAsrBadge.style.color = "#FF3B30";
+  } else {
+    liveAsrBtnTitle.textContent = "无字幕视频 · 免费语音听译";
+    liveAsrBtnSub.textContent = "本地开源 AI 实时听音出中文字幕";
+    liveAsrBadge.textContent = "开启 ›";
+    liveAsrBadge.style.color = "";
   }
 }
 
@@ -141,13 +162,14 @@ async function init() {
   const res = await chrome.runtime.sendMessage({ type: "GET_SETTINGS" });
   if (res?.ok) {
     currentSettings = res.settings;
-    engineSelect.value = currentSettings.engine || "edge";
+    engineSelect.value = currentSettings.engine || "google";
     setSegmentUI(currentSettings.displayMode || "replace");
     targetLangSelect.value = currentSettings.targetLang || "zh-CN";
     aiApiKey.value = currentSettings.ai?.apiKey || "";
     aiBaseUrl.value = currentSettings.ai?.baseUrl || "https://api.deepseek.com/v1";
     aiModel.value = currentSettings.ai?.model || "deepseek-chat";
     selectionCheck.checked = currentSettings.enableSelectionTranslate !== false;
+    if (videoSubCheck) videoSubCheck.checked = currentSettings.enableVideoSubtitle !== false;
     if (imageTranslateCheck) imageTranslateCheck.checked = currentSettings.enableImageTranslate !== false;
     glossaryCheck.checked = currentSettings.useGlossary !== false;
     floatingBtnCheck.checked = currentSettings.showFloatingBtn !== false;
@@ -165,6 +187,13 @@ async function init() {
       }
     } catch {
       // 未注入时保持关闭状态，点击主按钮自动热注入
+    }
+    try {
+      const asrState = await chrome.runtime.sendMessage({ type: "GET_LIVE_ASR_STATE" });
+      liveAsrActive = !!(asrState?.ok && asrState.activeTabId === currentTabId);
+      updateLiveAsrUI();
+    } catch {
+      // 忽略状态读取异常
     }
   }
 }
@@ -199,7 +228,7 @@ targetLangSelect.addEventListener("change", () => {
 engineSelect.addEventListener("change", () => {
   updateAiVisibility();
   const eng = engineSelect.value;
-  if (eng === "pollinations" || eng === "edge" || eng === "google") {
+  if (eng === "pollinations" || eng === "browser" || eng === "google") {
     persistAndSync({ engine: eng }, "已切换翻译引擎");
   } else if (currentSettings?.aiProfiles?.[eng]?.apiKey) {
     // 如果该平台已经在 API 配置页存过 Key，切换即自动生效
@@ -258,6 +287,53 @@ selectionCheck.addEventListener("change", () => {
     { enableSelectionTranslate: selectionCheck.checked },
     selectionCheck.checked ? "已开启划词即译" : "已关闭划词即译"
   );
+});
+
+videoSubCheck?.addEventListener("change", () => {
+  persistAndSync(
+    { enableVideoSubtitle: videoSubCheck.checked },
+    videoSubCheck.checked ? "已开启视频双语字幕" : "已关闭视频双语字幕"
+  );
+});
+
+liveAsrBtn?.addEventListener("click", async () => {
+  if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
+    showStatus("当前页面不支持视频语音听译", true);
+    return;
+  }
+  if (liveAsrActive) {
+    await chrome.runtime.sendMessage({ type: "STOP_LIVE_ASR" });
+    liveAsrActive = false;
+    updateLiveAsrUI();
+    showStatus("已停止语音听译");
+    return;
+  }
+  try {
+    showStatus("正在获取当前标签页音频...");
+    const streamId = await new Promise((resolve, reject) => {
+      chrome.tabCapture.getMediaStreamId({ targetTabId: currentTabId }, (id) => {
+        if (chrome.runtime.lastError || !id) {
+          reject(new Error(chrome.runtime.lastError?.message || "无法捕获当前标签页音频"));
+        } else {
+          resolve(id);
+        }
+      });
+    });
+    const resp = await chrome.runtime.sendMessage({
+      type: "START_LIVE_ASR",
+      tabId: currentTabId,
+      streamId
+    });
+    if (resp?.ok) {
+      liveAsrActive = true;
+      updateLiveAsrUI();
+      showStatus("已启动免费开源语音听译（字幕将显示在视频下方）");
+    } else {
+      showStatus(resp?.error || "语音听译启动失败", true);
+    }
+  } catch (err) {
+    showStatus(err.message || "语音听译启动失败", true);
+  }
 });
 
 imageTranslateCheck?.addEventListener("change", () => {

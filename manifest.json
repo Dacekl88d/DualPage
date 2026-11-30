@@ -1,14 +1,19 @@
 {
   "manifest_version": 3,
   "name": "DualPage",
-  "version": "2.3.4",
-  "description": "DualPage — 轻量、零服务器的实时双语网页与图片翻译器：支持整段双语对照、划词沉浸对照、图片/框选截屏译图与免 Key/自定义 AI 双引擎。",
+  "version": "2.4.0",
+  "description": "DualPage — 轻量、零服务器的实时双语网页、图片与视频翻译器：支持整段双语对照、划词沉浸对照、图片/框选截屏译图、YouTube/HTML5 双语字幕与免费开源本地语音听译。",
   "permissions": [
     "storage",
     "activeTab",
     "scripting",
-    "contextMenus"
+    "contextMenus",
+    "tabCapture",
+    "offscreen"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
   "host_permissions": [
     "<all_urls>"
   ],

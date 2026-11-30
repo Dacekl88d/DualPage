@@ -969,9 +969,9 @@
   <section class="hero">
     <div class="inner">
       <img class="hero-icon hero-anim delay-1" src="icons/logo256.png" alt="DualPage Logo" />
-      <div class="hero-eyebrow hero-anim delay-2">DualPage 2.3 · 浏览器实时翻译扩展</div>
+      <div class="hero-eyebrow hero-anim delay-2">DualPage 2.4 · 网页、图片与视频实时翻译扩展</div>
       <h1 class="hero-anim delay-2">双面阅读，如原生般自然。</h1>
-      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、划词即译、图片与框选译图，纯本地零服务器。</p>
+      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、划词即译、图片译图、视频双语字幕与免费开源语音听译，纯本地零服务器。</p>
       <div class="hero-actions hero-anim delay-4">
         <a class="btn-apple" href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载安装包</a>
         <a class="link-apple" href="#install">30 秒安装指南 ›</a>
@@ -1169,15 +1169,15 @@
         <article class="release-card">
           <div class="release-head">
             <div class="release-ver">
-              <span>v2.3.4</span>
+              <span>v2.4.0</span>
               <span class="badge-latest">当前版本</span>
             </div>
             <span class="release-date">2026-11-30</span>
           </div>
           <ul class="release-list">
-            <li><strong>双语对照排版精修</strong>：智能识别横向 <code>flex</code> 按钮、单行导航与标题层级，按钮/菜单采用轻量 <code>· 译文</code> 防撑破，段落与大标题自动调整字重与行距、清除继承斜体/下划线并柔和淡入，深浅色网页均清晰易读。</li>
-            <li><strong>图标字体防误翻保护</strong>：自动跳过 Material Symbols / Material Icons / FontAwesome / <code>.notranslate</code> / <code>mat-icon</code> / <code>&lt;kbd&gt;</code> 与下划线图标连字代号，修复 Google AI Studio、Gmail、YouTube 等站点图标错乱。</li>
-            <li><strong>去翻译腔 AI 提示词 & Shadow DOM & 图片译图</strong>：上下文意译提示词、开放 Shadow DOM 监听、悬停译图与 <code>Alt + I</code> 框选截屏译图。</li>
+            <li><strong>全免费视频实时双语字幕</strong>：自动监听 YouTube 字幕与全网 HTML5 <code>&lt;video&gt;</code> 字幕轨，实时悬浮极简毛玻璃中英双语字幕，完整支持全屏与「双语 / 仅译文」一键切换。</li>
+            <li><strong>无字幕视频 · 免费开源本地语音听译</strong>：弹窗一键开启，通过 <code>tabCapture</code> + 浏览器本地开源 <strong>Moonshine ONNX（WebGPU / WASM）</strong> 模型离线听音转写并实时翻译成中文字幕，零费用、免 Key、支持国内 Hugging Face 镜像自动回退。</li>
+            <li><strong>双语排版与图标保护</strong>：精修双语层级与横向 Flex 防撑破，全面跳过 Material Symbols 等图标字体与 <code>.notranslate</code> 节点。</li>
           </ul>
         </article>
 

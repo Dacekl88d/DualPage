@@ -123,7 +123,7 @@
     } else if (
       el.getAttribute("translate") === "no" ||
       el.closest(
-        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-img-badge, #lwt-image-card, #lwt-region-overlay, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
+        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-img-badge, #lwt-image-card, #lwt-region-overlay, #lwt-video-sub-root, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
       )
     ) {
       skip = true;
@@ -1601,6 +1601,239 @@
     });
   }
 
+  // ==================== 视频实时双语字幕（YouTube / HTML5 视频 / 免费开源语音听译） ====================
+  let videoSubRoot = null;
+  let videoSubZhEl = null;
+  let videoSubEnEl = null;
+  let videoSubStopBtn = null;
+  let videoSubOnlyZh = false;
+  let videoSubHideTimer = null;
+  let videoSubLiveAsrActive = false;
+  let lastCaptionText = "";
+  let captionDebounceTimer = null;
+  const hookedVideos = new WeakSet();
+  let ytCaptionObserver = null;
+
+  function getSubtitleMountTarget() {
+    if (document.fullscreenElement) return document.fullscreenElement;
+    const ytPlayer = document.getElementById("movie_player");
+    if (ytPlayer) return ytPlayer;
+    return document.body;
+  }
+
+  function ensureVideoSubOverlay() {
+    if (!videoSubRoot || !videoSubRoot.isConnected) {
+      document.getElementById("lwt-video-sub-root")?.remove();
+      videoSubRoot = document.createElement("div");
+      videoSubRoot.id = "lwt-video-sub-root";
+      videoSubRoot.className = "lwt-sub-hidden";
+
+      const bar = document.createElement("div");
+      bar.className = "lwt-sub-bar";
+
+      const modeBtn = document.createElement("button");
+      modeBtn.type = "button";
+      modeBtn.className = "lwt-sub-pill";
+      modeBtn.textContent = videoSubOnlyZh ? "双语" : "仅译文";
+      modeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        videoSubOnlyZh = !videoSubOnlyZh;
+        videoSubRoot.classList.toggle("lwt-sub-only-zh", videoSubOnlyZh);
+        modeBtn.textContent = videoSubOnlyZh ? "双语" : "仅译文";
+      });
+
+      videoSubStopBtn = document.createElement("button");
+      videoSubStopBtn.type = "button";
+      videoSubStopBtn.className = "lwt-sub-pill";
+      videoSubStopBtn.textContent = "停止听译";
+      videoSubStopBtn.style.display = videoSubLiveAsrActive ? "inline-block" : "none";
+      videoSubStopBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        safeSendMessage({ type: "STOP_LIVE_ASR" }).catch(() => {});
+        videoSubLiveAsrActive = false;
+        hideVideoSubtitle();
+      });
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "lwt-sub-pill";
+      closeBtn.textContent = "隐藏";
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hideVideoSubtitle();
+      });
+
+      bar.appendChild(modeBtn);
+      bar.appendChild(videoSubStopBtn);
+      bar.appendChild(closeBtn);
+
+      videoSubZhEl = document.createElement("div");
+      videoSubZhEl.className = "lwt-sub-zh";
+      videoSubEnEl = document.createElement("div");
+      videoSubEnEl.className = "lwt-sub-en";
+
+      videoSubRoot.appendChild(bar);
+      videoSubRoot.appendChild(videoSubZhEl);
+      videoSubRoot.appendChild(videoSubEnEl);
+    }
+
+    const mount = getSubtitleMountTarget();
+    if (mount && videoSubRoot.parentElement !== mount) {
+      mount.appendChild(videoSubRoot);
+    }
+    videoSubRoot.classList.toggle("lwt-sub-in-player", mount !== document.body);
+    if (videoSubStopBtn) {
+      videoSubStopBtn.style.display = videoSubLiveAsrActive ? "inline-block" : "none";
+    }
+    return videoSubRoot;
+  }
+
+  function showVideoSubtitle(originalText, translatedText, autoHideMs = 7000) {
+    const root = ensureVideoSubOverlay();
+    videoSubZhEl.className = "lwt-sub-zh";
+    videoSubZhEl.textContent = translatedText || originalText || "";
+    videoSubEnEl.textContent = originalText || "";
+    videoSubEnEl.style.display = originalText && originalText !== translatedText ? "" : "none";
+    root.classList.remove("lwt-sub-hidden");
+    clearTimeout(videoSubHideTimer);
+    if (autoHideMs > 0) {
+      videoSubHideTimer = setTimeout(() => {
+        if (videoSubRoot) videoSubRoot.classList.add("lwt-sub-hidden");
+      }, autoHideMs);
+    }
+  }
+
+  function showVideoSubtitleStatus(statusText, autoHideMs = 0) {
+    const root = ensureVideoSubOverlay();
+    videoSubZhEl.className = "lwt-sub-status";
+    videoSubZhEl.textContent = statusText;
+    videoSubEnEl.textContent = "";
+    videoSubEnEl.style.display = "none";
+    root.classList.remove("lwt-sub-hidden");
+    clearTimeout(videoSubHideTimer);
+    if (autoHideMs > 0) {
+      videoSubHideTimer = setTimeout(() => {
+        if (videoSubRoot) videoSubRoot.classList.add("lwt-sub-hidden");
+      }, autoHideMs);
+    }
+  }
+
+  function hideVideoSubtitle() {
+    clearTimeout(videoSubHideTimer);
+    if (videoSubRoot) videoSubRoot.classList.add("lwt-sub-hidden");
+  }
+
+  async function translateAndRenderCaption(rawText) {
+    if (currentSettings && currentSettings.enableVideoSubtitle === false) return;
+    if (videoSubLiveAsrActive) return;
+    const text = (rawText || "").replace(/\s+/g, " ").trim();
+    if (!text) {
+      lastCaptionText = "";
+      hideVideoSubtitle();
+      return;
+    }
+    if (text === lastCaptionText) return;
+    const targetLang = currentSettings?.targetLang || "zh-CN";
+    if (!shouldTranslateText(text, targetLang)) return;
+    lastCaptionText = text;
+
+    const ck = getCacheKey(text);
+    const cached = translationCache.get(ck);
+    if (cached) {
+      showVideoSubtitle(text, cached, 6500);
+      return;
+    }
+
+    showVideoSubtitle(text, text, 6500);
+    try {
+      const resp = await safeSendMessage({ type: "TRANSLATE_BATCH", texts: [text] });
+      if (resp?.ok && resp.translations?.[0]) {
+        const trans = resp.translations[0];
+        translationCache.set(ck, trans);
+        if (lastCaptionText === text) {
+          showVideoSubtitle(text, trans, 6500);
+        }
+      }
+    } catch {
+      // 忽略单句字幕翻译异常
+    }
+  }
+
+  function readYouTubeCaptionText() {
+    const segs = document.querySelectorAll(".ytp-caption-window-container .ytp-caption-segment");
+    if (!segs || segs.length === 0) return "";
+    return Array.from(segs)
+      .map((s) => (s.textContent || "").trim())
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  function hookHtml5VideoTracks(video) {
+    if (!video || hookedVideos.has(video)) return;
+    hookedVideos.add(video);
+
+    const bindTrack = (track) => {
+      if (!track || track._dpBound) return;
+      track._dpBound = true;
+      track.addEventListener("cuechange", () => {
+        if (currentSettings && currentSettings.enableVideoSubtitle === false) return;
+        const cues = track.activeCues;
+        if (!cues || cues.length === 0) return;
+        const combined = Array.from(cues)
+          .map((c) => String(c.text || "").replace(/<[^>]+>/g, "").trim())
+          .filter(Boolean)
+          .join(" ");
+        if (combined) translateAndRenderCaption(combined);
+      });
+    };
+
+    try {
+      const tracks = video.textTracks;
+      if (!tracks) return;
+      for (let i = 0; i < tracks.length; i++) bindTrack(tracks[i]);
+      tracks.addEventListener?.("addtrack", (e) => {
+        if (e.track) bindTrack(e.track);
+      });
+    } catch {
+      // 忽略跨域视频 track 限制
+    }
+  }
+
+  function initVideoSubtitleWatchers() {
+    // 1. 全屏切换时自动重挂字幕层到全屏元素内
+    document.addEventListener("fullscreenchange", () => {
+      if (videoSubRoot && !videoSubRoot.classList.contains("lwt-sub-hidden")) {
+        ensureVideoSubOverlay();
+      }
+    });
+
+    // 2. YouTube 专属字幕监听
+    if (/(^|\.)youtube\.com$/i.test(window.location.hostname)) {
+      if (!ytCaptionObserver) {
+        ytCaptionObserver = new MutationObserver(() => {
+          if (currentSettings && currentSettings.enableVideoSubtitle === false) return;
+          clearTimeout(captionDebounceTimer);
+          captionDebounceTimer = setTimeout(() => {
+            const txt = readYouTubeCaptionText();
+            if (txt) translateAndRenderCaption(txt);
+          }, 70);
+        });
+        ytCaptionObserver.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+      }
+    }
+
+    // 3. 全网 HTML5 <video> TextTrack 字幕监听
+    const scanVideos = () => {
+      document.querySelectorAll("video").forEach(hookHtml5VideoTracks);
+    };
+    scanVideos();
+    setInterval(scanVideos, 3000);
+  }
+
   // ==================== 灵动岛轻提示 ====================
   let toastTimer = null;
   function showToast(msg, isError = false) {
@@ -1670,6 +1903,25 @@
       sendResponse({ ok: true });
       return true;
     }
+    if (message.type === "SHOW_LIVE_SUBTITLE") {
+      videoSubLiveAsrActive = true;
+      showVideoSubtitle(message.original || "", message.translated || "", 8000);
+      sendResponse({ ok: true });
+      return true;
+    }
+    if (message.type === "SHOW_LIVE_SUBTITLE_STATUS") {
+      videoSubLiveAsrActive = message.status !== "stopped" && message.status !== "error";
+      if (message.status === "stopped") {
+        hideVideoSubtitle();
+      } else {
+        showVideoSubtitleStatus(
+          message.text || "",
+          message.status === "error" ? 5000 : message.status === "ready" ? 3500 : 0
+        );
+      }
+      sendResponse({ ok: true });
+      return true;
+    }
     if (message.type === "APPLY_SETTINGS_AND_RETRANSLATE") {
       currentSettings = message.settings;
       updateFloatingBtnUI();
@@ -1686,6 +1938,7 @@
     if (chrome.runtime.lastError || !res?.ok) return;
     currentSettings = res.settings;
     ensureFloatingBtn();
+    initVideoSubtitleWatchers();
     chrome.runtime.sendMessage({ type: "WARMUP" });
 
     const host = window.location.hostname;
