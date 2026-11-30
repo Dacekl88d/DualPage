@@ -529,22 +529,10 @@ h3 > .lwt-bilingual-tag.lwt-bi-block {
     border-left-color: rgba(255, 255, 255, 0.16) !important;
   }
   #lwt-quick-menu,
-  #lwt-selection-card,
-  #lwt-image-card {
+  #lwt-selection-card {
     background: rgba(32, 32, 36, 0.94) !important;
     border-color: rgba(255, 255, 255, 0.14) !important;
     color: #F2F2F7 !important;
-  }
-  .lwt-ic-title,
-  .lwt-ic-trans {
-    color: #F2F2F7 !important;
-  }
-  .lwt-ic-orig {
-    color: #AEAEB2 !important;
-  }
-  .lwt-ic-head,
-  .lwt-ic-row {
-    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
   }
   .lwt-menu-item {
     color: #F2F2F7;

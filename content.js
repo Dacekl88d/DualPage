@@ -123,7 +123,7 @@
     } else if (
       el.getAttribute("translate") === "no" ||
       el.closest(
-        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-img-badge, #lwt-image-card, #lwt-region-overlay, #lwt-video-sub-root, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
+        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-video-sub-root, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
       )
     ) {
       skip = true;

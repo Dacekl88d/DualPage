@@ -45,8 +45,6 @@ const ECOMMERCE_GLOSSARY = {
   "ПВЗ": "自提点"
 };
 
-let edgeTokenCache = { token: "", expiresAt: 0 };
-let edgeTokenPromise = null;
 let cachedSettings = null;
 
 // 跨标签页 & 跨天持久化本地缓存（LRU，最多 5000 条，仅占 <1MB 硬盘，0% GPU）
@@ -59,13 +57,7 @@ async function ensureSessionCacheLoaded() {
   if (cacheLoaded) return;
   cacheLoaded = true;
   try {
-    const [sessionRes, localRes] = await Promise.all([
-      chrome.storage.session.get("lwtEdgeToken").catch(() => ({})),
-      chrome.storage.local.get("lwtPersistentCache").catch(() => ({}))
-    ]);
-    if (sessionRes?.lwtEdgeToken?.token && Date.now() < sessionRes.lwtEdgeToken.expiresAt) {
-      edgeTokenCache = sessionRes.lwtEdgeToken;
-    }
+    const localRes = await chrome.storage.local.get("lwtPersistentCache").catch(() => ({}));
     if (Array.isArray(localRes?.lwtPersistentCache)) {
       for (const [k, v] of localRes.lwtPersistentCache) {
         globalCache.set(k, v);
