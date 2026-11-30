@@ -69,18 +69,17 @@ window.addEventListener(
   { passive: true }
 );
 
-// Apple 风格滚动逐级浮现（Scroll Reveal）
+// Apple 风格渐进式滚动逐级浮现（Scroll Reveal）
 const revealTargets = document.querySelectorAll(
-  ".brand-story, .sec-head, .bento-card, .step-card, .spec-list, .release-card"
+  ".reveal, .brand-story, .sec-head, .chapter-inner, .step-card, .spec-list, .release-card"
 );
 
 revealTargets.forEach((el) => {
   el.classList.add("reveal");
-  // 同容器内卡片做微妙的错峰延迟
   const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
   const idx = siblings.indexOf(el);
-  if (idx > 0 && idx < 6 && (el.classList.contains("bento-card") || el.classList.contains("step-card"))) {
-    el.style.transitionDelay = `${idx * 70}ms`;
+  if (idx > 0 && idx < 6 && el.classList.contains("step-card")) {
+    el.style.transitionDelay = `${idx * 80}ms`;
   }
 });
 
@@ -94,7 +93,7 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
   );
   revealTargets.forEach((el) => io.observe(el));
 } else {

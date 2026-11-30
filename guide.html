@@ -251,6 +251,51 @@
       transform: translateY(0);
     }
 
+    /* 一页一功能：渐进式错峰入场 */
+    .chapter-inner.reveal .chapter-eyebrow,
+    .chapter-inner.reveal .chapter-copy h2,
+    .chapter-inner.reveal .chapter-copy p,
+    .chapter-inner.reveal .chapter-chips,
+    .chapter-inner.reveal .chapter-visual {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-inner.reveal .chapter-visual {
+      transform: translateY(28px) scale(0.97);
+    }
+
+    .chapter-inner.is-visible .chapter-eyebrow {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0ms;
+    }
+
+    .chapter-inner.is-visible .chapter-copy h2 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 90ms;
+    }
+
+    .chapter-inner.is-visible .chapter-copy p {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 180ms;
+    }
+
+    .chapter-inner.is-visible .chapter-chips {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 260ms;
+    }
+
+    .chapter-inner.is-visible .chapter-visual {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition-delay: 150ms;
+    }
+
     /* 卡片悬浮微交互 */
     .bento-card,
     .step-card,
