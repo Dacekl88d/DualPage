@@ -160,7 +160,7 @@
       try {
         const st = document.createElement("style");
         st.setAttribute("data-dp-shadow", "1");
-        st.textContent = `.lwt-bilingual-tag{font-weight:400;opacity:.86}.lwt-bi-block{display:block;margin-top:4px;line-height:1.55}.lwt-bi-inline{display:inline;margin-left:4px}`;
+        st.textContent = `.lwt-bilingual-tag{font-style:normal!important;text-transform:none!important;text-decoration:none!important;letter-spacing:.01em}.lwt-bilingual-tag.lwt-bi-block{display:block;margin:5px 0 2px;font-size:.94em;font-weight:400;line-height:1.62;white-space:normal;word-break:break-word;opacity:.88}h1>.lwt-bilingual-tag.lwt-bi-block,h2>.lwt-bilingual-tag.lwt-bi-block,h3>.lwt-bilingual-tag.lwt-bi-block{font-size:.82em;font-weight:500;line-height:1.42;margin-top:6px;opacity:.9}.lwt-bilingual-tag.lwt-bi-inline{display:inline;margin-left:5px;font-size:.88em;font-weight:400;opacity:.78}`;
         sr.appendChild(st);
       } catch {
         // 忽略只读 ShadowRoot
@@ -400,6 +400,37 @@
     return (clone.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  function shouldUseInlineBilingual(el, origTrimmed) {
+    if (!el) return true;
+    const tag = el.tagName;
+    const isHeading = /^H[1-6]$/.test(tag);
+    if (isHeading) return false;
+
+    const style = window.getComputedStyle(el);
+    const isHorizontalFlex =
+      style.display.includes("flex") && !style.flexDirection.startsWith("column");
+    const isInlineOrNoWrap =
+      style.display === "inline" ||
+      style.display.startsWith("inline-") ||
+      style.whiteSpace === "nowrap";
+
+    // 横向 flex 按钮、单行 nowrap 容器或 inline 元素必须使用行内模式，避免破坏布局
+    if (isHorizontalFlex || isInlineOrNoWrap) return true;
+
+    // 导航栏/按钮/菜单内的短标签也使用行内模式
+    if (
+      origTrimmed.length < 28 &&
+      (tag === "BUTTON" ||
+        tag === "A" ||
+        tag === "LABEL" ||
+        el.closest("button, nav, header, [role='button'], [role='tab'], [role='menuitem']"))
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
   function applyBilingualToBlock(el, translatedText) {
     if (!el || !el.isConnected) return;
     const origTrimmed = getCleanElementText(el);
@@ -409,9 +440,9 @@
       return;
     }
 
-    const compact = isCompactInlineContext(el) && origTrimmed.length < 24;
+    const compact = shouldUseInlineBilingual(el, origTrimmed);
     const className = compact ? "lwt-bilingual-tag lwt-bi-inline" : "lwt-bilingual-tag lwt-bi-block";
-    const displayText = compact ? ` (${transTrimmed})` : transTrimmed;
+    const displayText = compact ? ` · ${transTrimmed}` : transTrimmed;
 
     const existing = el.querySelector(":scope > .lwt-bilingual-tag");
     if (existing) {
