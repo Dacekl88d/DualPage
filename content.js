@@ -1357,14 +1357,12 @@
     }
   });
 
-  // ==================== 视频实时双语字幕（YouTube / HTML5 视频 / 免费开源语音听译） ====================
+  // ==================== 视频实时双语字幕（YouTube / HTML5 视频） ====================
   let videoSubRoot = null;
   let videoSubZhEl = null;
   let videoSubEnEl = null;
-  let videoSubStopBtn = null;
   let videoSubOnlyZh = false;
   let videoSubHideTimer = null;
-  let videoSubLiveAsrActive = false;
   let lastCaptionText = "";
   let captionDebounceTimer = null;
   const hookedVideos = new WeakSet();
@@ -1398,18 +1396,6 @@
         modeBtn.textContent = videoSubOnlyZh ? "双语" : "仅译文";
       });
 
-      videoSubStopBtn = document.createElement("button");
-      videoSubStopBtn.type = "button";
-      videoSubStopBtn.className = "lwt-sub-pill";
-      videoSubStopBtn.textContent = "停止听译";
-      videoSubStopBtn.style.display = videoSubLiveAsrActive ? "inline-block" : "none";
-      videoSubStopBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        safeSendMessage({ type: "STOP_LIVE_ASR" }).catch(() => {});
-        videoSubLiveAsrActive = false;
-        hideVideoSubtitle();
-      });
-
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.className = "lwt-sub-pill";
@@ -1420,7 +1406,6 @@
       });
 
       bar.appendChild(modeBtn);
-      bar.appendChild(videoSubStopBtn);
       bar.appendChild(closeBtn);
 
       videoSubZhEl = document.createElement("div");
@@ -1438,9 +1423,6 @@
       mount.appendChild(videoSubRoot);
     }
     videoSubRoot.classList.toggle("lwt-sub-in-player", mount !== document.body);
-    if (videoSubStopBtn) {
-      videoSubStopBtn.style.display = videoSubLiveAsrActive ? "inline-block" : "none";
-    }
     return videoSubRoot;
   }
 
@@ -1459,21 +1441,6 @@
     }
   }
 
-  function showVideoSubtitleStatus(statusText, autoHideMs = 0) {
-    const root = ensureVideoSubOverlay();
-    videoSubZhEl.className = "lwt-sub-status";
-    videoSubZhEl.textContent = statusText;
-    videoSubEnEl.textContent = "";
-    videoSubEnEl.style.display = "none";
-    root.classList.remove("lwt-sub-hidden");
-    clearTimeout(videoSubHideTimer);
-    if (autoHideMs > 0) {
-      videoSubHideTimer = setTimeout(() => {
-        if (videoSubRoot) videoSubRoot.classList.add("lwt-sub-hidden");
-      }, autoHideMs);
-    }
-  }
-
   function hideVideoSubtitle() {
     clearTimeout(videoSubHideTimer);
     if (videoSubRoot) videoSubRoot.classList.add("lwt-sub-hidden");
@@ -1481,7 +1448,6 @@
 
   async function translateAndRenderCaption(rawText) {
     if (currentSettings && currentSettings.enableVideoSubtitle === false) return;
-    if (videoSubLiveAsrActive) return;
     const text = (rawText || "").replace(/\s+/g, " ").trim();
     if (!text) {
       lastCaptionText = "";
@@ -1638,25 +1604,6 @@
           width: 280,
           height: 30
         });
-      }
-      sendResponse({ ok: true });
-      return true;
-    }
-    if (message.type === "SHOW_LIVE_SUBTITLE") {
-      videoSubLiveAsrActive = true;
-      showVideoSubtitle(message.original || "", message.translated || "", 8000);
-      sendResponse({ ok: true });
-      return true;
-    }
-    if (message.type === "SHOW_LIVE_SUBTITLE_STATUS") {
-      videoSubLiveAsrActive = message.status !== "stopped" && message.status !== "error";
-      if (message.status === "stopped") {
-        hideVideoSubtitle();
-      } else {
-        showVideoSubtitleStatus(
-          message.text || "",
-          message.status === "error" ? 5000 : message.status === "ready" ? 3500 : 0
-        );
       }
       sendResponse({ ok: true });
       return true;

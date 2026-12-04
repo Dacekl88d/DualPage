@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip">
-    <img src="https://img.shields.io/badge/一键下载最新安装包-v2.4.1%20ZIP-0071E3?style=for-the-badge&logo=github" alt="一键下载 DualPage 最新安装包" />
+    <img src="https://img.shields.io/badge/一键下载最新安装包-v2.4.2%20ZIP-0071E3?style=for-the-badge&logo=github" alt="一键下载 DualPage 最新安装包" />
   </a>
   <a href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest">
     <img src="https://img.shields.io/badge/查看历史版本-Releases-1D1D1F?style=for-the-badge" alt="查看 Releases" />
@@ -25,9 +25,7 @@
 - **真正零服务器（Zero-Server Privacy）**：无账号、无后端、无追踪、无会员锁；你的 API Key 与自定义术语表仅保存在本机浏览器中。
 - **首屏极速秒翻**：首屏 12 条可见文本优先极速出字 + 5 路并发大包 + 5000 条跨天本地缓存（0% GPU 占用），常逛网站切页 0ms 秒出中文。
 - **整段无感双语对照**：按完整语义段落翻译，无色块、无竖线，融入网页原本排版，按钮与导航栏不撑破布局。
-- **全免费视频实时双语字幕 + 本地开源语音听译**：
-  - **有字幕视频（YouTube / 全网 HTML5 `<video>`）**：开启视频 CC 字幕即自动叠加极简毛玻璃中英双语字幕，支持全屏与「双语 / 仅译文」切换。
-  - **无字幕纯语音视频**：弹窗一键开启「免费语音听译」开关，使用浏览器本地开源 **Moonshine ONNX（Transformers.js + WebGPU/WASM）** 实时听音转文字并翻译，100% 免费免 Key、零服务器。
+- **全免费视频实时双语字幕（YouTube / 全网 HTML5 `<video>`）**：开启视频 CC 字幕即自动叠加极简毛玻璃中英双语字幕，支持全屏与「双语 / 仅译文」切换，0 延迟、0 显卡占用。
 - **划词沉浸式对照**：选中任意外语片段弹出双按钮毛玻璃条——`划词翻译`（弹窗支持复制与朗读）或 `沉浸对照`（直接在该段下方插入双语译文）。
 - **可拖动毛玻璃悬浮球 & 右键菜单**：内置 DualPage 矢量 Logo，支持全屏拖动、左右贴边吸附、跨页记住位置，点 `⋯` 或右键菜单即可一键控制。
 - **多引擎 + 开放任意自定义 API**：

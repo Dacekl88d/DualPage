@@ -1307,7 +1307,7 @@
       <img class="hero-icon hero-anim delay-1" src="icons/logo256.png" alt="DualPage Logo" />
       <div class="hero-eyebrow hero-anim delay-2">DualPage 2.4 · 网页与视频实时翻译扩展</div>
       <h1 class="hero-anim delay-2">双面阅读，如原生般自然。</h1>
-      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、划词即译、视频双语字幕与免费开源语音听译，纯本地零服务器。</p>
+      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、划词即译、YouTube/HTML5 视频双语字幕，纯本地零服务器。</p>
       <div class="hero-actions hero-anim delay-4">
         <a class="btn-apple" href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载安装包</a>
         <a class="link-apple" href="#install">30 秒安装指南 ›</a>
@@ -1420,17 +1420,17 @@
       </div>
     </section>
 
-    <!-- 第 2 页：视频双语字幕与免费开源语音听译（纯黑影院屏） -->
+    <!-- 第 2 页：视频实时双语字幕（纯黑影院屏） -->
     <section class="chapter-band is-dark">
       <div class="chapter-inner reveal">
-        <div class="chapter-eyebrow">视频实时翻译</div>
-        <h2 class="chapter-title">有字幕秒翻。<br /><span class="tone-glow">无字幕，也能听译。</span></h2>
-        <p class="chapter-lead">YouTube 与全网 HTML5 视频自动悬浮全屏双语字幕；无字幕英文视频一键启动本地开源 Moonshine 语音模型，完全免费、免 Key、离线听音出字幕。</p>
+        <div class="chapter-eyebrow">视频双语字幕</div>
+        <h2 class="chapter-title">看外语视频，<br /><span class="tone-glow">双语字幕自然悬浮。</span></h2>
+        <p class="chapter-lead">自动监听 YouTube 与全网 HTML5 视频字幕轨，0 延迟叠加极简毛玻璃中英双语字幕，完整支持全屏与一键切换「双语 / 仅译文」。</p>
         <div class="chapter-stage">
           <div class="apple-cinema">
             <div class="cinema-top">
               <span>全屏自适应 · 双语 / 仅译文</span>
-              <span class="cinema-pill"><span class="cinema-dot"></span>Moonshine 开源本地听译</span>
+              <span class="cinema-pill"><span class="cinema-dot"></span>YouTube & HTML5 CC</span>
             </div>
             <div class="cinema-sub">
               <div class="cinema-sub-zh">欢迎体验 DualPage 免费实时双语字幕</div>
@@ -1555,13 +1555,6 @@
         </div>
         <div class="spec-row">
           <div>
-            <div class="spec-title">本地开源语音模型（无字幕视频）</div>
-            <div class="spec-desc">内置 Transformers.js + Moonshine ONNX（WebGPU / WASM），首次缓存后离线听音出字幕</div>
-          </div>
-          <span class="kbd">全免费离线</span>
-        </div>
-        <div class="spec-row">
-          <div>
             <div class="spec-title">常用快捷键</div>
             <div class="spec-desc"><code>Alt + T</code> 开关网页翻译 · <code>Esc</code> 关闭弹窗</div>
           </div>
@@ -1582,15 +1575,15 @@
         <article class="release-card">
           <div class="release-head">
             <div class="release-ver">
-              <span>v2.4.1</span>
+              <span>v2.4.2</span>
               <span class="badge-latest">当前版本</span>
             </div>
-            <span class="release-date">2026-11-30</span>
+            <span class="release-date">2026-12-04</span>
           </div>
           <ul class="release-list">
-            <li><strong>修复隐藏弹窗文案泄漏与窄栏错乱</strong>：双语采集改为只读取真实可见节点，彻底跳过 <code>display: none</code> 隐藏下拉菜单与极窄竖排侧栏，修复公众号后台等复杂 Web 应用顶部叠字问题。</li>
-            <li><strong>悬浮球闲置半透明</strong>：平时自动柔和淡化不挡阅读视线，鼠标移上立刻恢复清晰。</li>
-            <li><strong>全免费视频双语字幕 & 本地开源语音听译</strong>：YouTube / HTML5 全屏双语字幕 + 无字幕视频本地开源 Moonshine AI 离线听译。</li>
+            <li><strong>极致轻量回归（~65 KB）</strong>：移除冗余本地语音模型与额外权限，扩展包体积回归 65 KB，加载秒开、零显卡占用。</li>
+            <li><strong>YouTube / HTML5 视频双语字幕</strong>：自动监听视频字幕轨，全屏自适应毛玻璃双语字幕条，支持「双语 / 仅译文」一键切换。</li>
+            <li><strong>双语排版与隐藏弹窗防护</strong>：彻底过滤 <code>display: none</code> 隐藏弹窗、极窄侧栏与 Material Symbols 图标字体；悬浮球支持闲置柔和半透明。</li>
           </ul>
         </article>
 
@@ -1624,10 +1617,6 @@
         <details>
           <summary>如何让常用外语网站每次打开都自动翻译？</summary>
           <div class="faq-body">打开目标网站后，点击右上角 DualPage 图标（或悬浮球右侧的 <code>⋯</code>），打开「始终自动翻译当前网站」开关即可，也可以在 API 配置页统一管理白名单。</div>
-        </details>
-        <details>
-          <summary>怎么给没有字幕的英文视频开启免费实时字幕？</summary>
-          <div class="faq-body">在播放视频的网页点击右上角 DualPage 图标，打开「无字幕视频 · 免费语音听译」开关即可。首次开启会自动下载开源 Moonshine 语音模型并缓存到本机，之后即可离线实时听音并翻译成中英双语字幕，不上传音频至任何服务器。</div>
         </details>
         <details>
           <summary>想发给团队同事一起用，怎么分享最方便？</summary>

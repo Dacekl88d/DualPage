@@ -10,8 +10,6 @@ const saveAiBtn = document.getElementById("saveAiBtn");
 const testEngineBtn = document.getElementById("testEngineBtn");
 const selectionCheck = document.getElementById("selectionCheck");
 const videoSubCheck = document.getElementById("videoSubCheck");
-const liveAsrCheck = document.getElementById("liveAsrCheck");
-const liveAsrSub = document.getElementById("liveAsrSub");
 const glossaryCheck = document.getElementById("glossaryCheck");
 const floatingBtnCheck = document.getElementById("floatingBtnCheck");
 const autoDomainCheck = document.getElementById("autoDomainCheck");
@@ -33,7 +31,6 @@ let currentTabUrl = "";
 let currentHostname = "";
 let currentSettings = null;
 let pageActive = false;
-let liveAsrActive = false;
 let selectedDisplayMode = "replace";
 
 const ENGINE_PRESETS = {
@@ -84,15 +81,6 @@ function updateAiVisibility() {
     if (eng !== "gemini") {
       aiBaseUrl.value = prof.baseUrl || preset.baseUrl;
     }
-  }
-}
-
-function updateLiveAsrUI() {
-  if (liveAsrCheck) liveAsrCheck.checked = liveAsrActive;
-  if (liveAsrSub) {
-    liveAsrSub.textContent = liveAsrActive
-      ? "本地开源 Moonshine AI 正在实时听音翻译"
-      : "本地开源 AI 实时听音出中文字幕";
   }
 }
 
@@ -177,13 +165,6 @@ async function init() {
       }
     } catch {
       // 未注入时保持关闭状态，点击主按钮自动热注入
-    }
-    try {
-      const asrState = await chrome.runtime.sendMessage({ type: "GET_LIVE_ASR_STATE" });
-      liveAsrActive = !!(asrState?.ok && asrState.activeTabId === currentTabId);
-      updateLiveAsrUI();
-    } catch {
-      // 忽略状态读取异常
     }
   }
 }
@@ -284,53 +265,6 @@ videoSubCheck?.addEventListener("change", () => {
     { enableVideoSubtitle: videoSubCheck.checked },
     videoSubCheck.checked ? "已开启视频双语字幕" : "已关闭视频双语字幕"
   );
-});
-
-liveAsrCheck?.addEventListener("change", async () => {
-  const wantOn = liveAsrCheck.checked;
-  if (!wantOn) {
-    await chrome.runtime.sendMessage({ type: "STOP_LIVE_ASR" });
-    liveAsrActive = false;
-    updateLiveAsrUI();
-    showStatus("已停止语音听译");
-    return;
-  }
-  if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
-    liveAsrActive = false;
-    updateLiveAsrUI();
-    showStatus("当前页面不支持视频语音听译", true);
-    return;
-  }
-  try {
-    showStatus("正在获取当前标签页音频...");
-    const streamId = await new Promise((resolve, reject) => {
-      chrome.tabCapture.getMediaStreamId({ targetTabId: currentTabId }, (id) => {
-        if (chrome.runtime.lastError || !id) {
-          reject(new Error(chrome.runtime.lastError?.message || "无法捕获当前标签页音频"));
-        } else {
-          resolve(id);
-        }
-      });
-    });
-    const resp = await chrome.runtime.sendMessage({
-      type: "START_LIVE_ASR",
-      tabId: currentTabId,
-      streamId
-    });
-    if (resp?.ok) {
-      liveAsrActive = true;
-      updateLiveAsrUI();
-      showStatus("已启动免费开源语音听译（字幕将显示在视频下方）");
-    } else {
-      liveAsrActive = false;
-      updateLiveAsrUI();
-      showStatus(resp?.error || "语音听译启动失败", true);
-    }
-  } catch (err) {
-    liveAsrActive = false;
-    updateLiveAsrUI();
-    showStatus(err.message || "语音听译启动失败", true);
-  }
 });
 
 glossaryCheck.addEventListener("change", () => {
