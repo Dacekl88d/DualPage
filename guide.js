@@ -100,94 +100,12 @@ if ("IntersectionObserver" in window) {
   revealTargets.forEach((el) => el.classList.add("is-visible"));
 }
 
-// Hero 区交互式双语/仅译文/原文预览切换（带丝滑淡入淡出）
-const demoSwitch = document.getElementById("demoSwitch");
-const demoBody = document.getElementById("demoBody");
-const demoTitle = document.getElementById("demoTitle");
-const demoText = document.getElementById("demoText");
-const demoPill = document.getElementById("demoPill");
-const demoPillText = document.getElementById("demoPillText");
-let currentDemoMode = "bilingual";
-
-const DEMO_CONTENT = {
-  bilingual: {
-    titleOrig: "Read the web in any language, effortlessly.",
-    titleTrans: "轻松无障碍地阅读任意语言的网页内容。",
-    textOrig:
-      "DualPage translates entire paragraphs naturally without breaking layouts or interrupting your flow. Switch between bilingual reading, clean translation, or original text in a single click.",
-    textTrans:
-      "DualPage 以自然的方式整段翻译网页内容，不破坏页面排版，也不打断阅读心流。只需轻点一下，即可在双语对照、纯译文与原文之间自由切换。"
-  },
-  replace: {
-    titleOrig: "轻松无障碍地阅读任意语言的网页内容。",
-    titleTrans: "",
-    textOrig:
-      "DualPage 以自然的方式整段翻译网页内容，不破坏页面排版，也不打断阅读心流。只需轻点一下，即可在双语对照、纯译文与原文之间自由切换。",
-    textTrans: ""
-  },
-  original: {
-    titleOrig: "Read the web in any language, effortlessly.",
-    titleTrans: "",
-    textOrig:
-      "DualPage translates entire paragraphs naturally without breaking layouts or interrupting your flow. Switch between bilingual reading, clean translation, or original text in a single click.",
-    textTrans: ""
-  }
-};
-
-function renderDemo(mode) {
-  currentDemoMode = mode;
-  const data = DEMO_CONTENT[mode] || DEMO_CONTENT.bilingual;
-  if (demoBody) demoBody.classList.add("switching");
-  setTimeout(() => {
-    if (demoTitle) {
-      demoTitle.textContent = data.titleOrig;
-      if (data.titleTrans) {
-        const s = document.createElement("span");
-        s.className = "demo-trans";
-        s.textContent = data.titleTrans;
-        demoTitle.appendChild(s);
-      }
-    }
-    if (demoText) {
-      demoText.textContent = data.textOrig;
-      if (data.textTrans) {
-        const s = document.createElement("span");
-        s.className = "demo-trans";
-        s.textContent = data.textTrans;
-        demoText.appendChild(s);
-      }
-    }
-    if (demoPill && demoPillText) {
-      const isOrig = mode === "original";
-      demoPill.classList.toggle("is-orig", isOrig);
-      demoPillText.textContent = isOrig ? "翻译" : "原文";
-    }
-    if (demoBody) demoBody.classList.remove("switching");
-  }, 150);
-}
-
-demoSwitch?.addEventListener("click", (e) => {
-  const btn = e.target.closest(".demo-mode-btn");
-  if (!btn || btn.classList.contains("active")) return;
-  demoSwitch.querySelectorAll(".demo-mode-btn").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderDemo(btn.dataset.demo);
-});
-
-demoPill?.addEventListener("click", () => {
-  const next = currentDemoMode === "original" ? "bilingual" : "original";
-  demoSwitch?.querySelectorAll(".demo-mode-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.demo === next);
-  });
-  renderDemo(next);
-});
-
 // ==================== Apple 级交互动效：3D 微倾 + 滚动缩放 + 数字计数 ====================
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 if (!prefersReducedMotion) {
-  // 1. 展示舞台鼠标 3D 轻微透视倾斜
-  const tiltTargets = document.querySelectorAll(".apple-window, .apple-cinema, .stage-poster");
+  // 1. 展示舞台与首屏悬浮卡鼠标 3D 轻微透视倾斜
+  const tiltTargets = document.querySelectorAll(".hb-card, .apple-window, .apple-cinema, .stage-poster");
   tiltTargets.forEach((card) => {
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();

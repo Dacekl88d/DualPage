@@ -97,52 +97,63 @@
       line-height: 1.5;
     }
 
-    /* Apple 顶部全局毛玻璃导航栏 */
+    /* 顶部悬浮纯黑胶囊导航栏（复刻参考图版式） */
     .nav {
-      position: sticky;
-      top: 0;
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
       z-index: 100;
-      background: var(--nav-bg);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 0.5px solid var(--sep);
+      padding: 0 20px;
+      pointer-events: none;
     }
 
     .scroll-progress {
-      position: absolute;
+      position: fixed;
       left: 0;
-      bottom: 0;
-      height: 2px;
+      top: 0;
+      height: 2.5px;
       width: 0%;
-      background: linear-gradient(90deg, #3898FF, var(--blue));
+      background: linear-gradient(90deg, #3898FF, #0071E3);
       transition: width 0.08s linear;
+      z-index: 101;
     }
 
     .nav-inner {
-      max-width: 1020px;
+      pointer-events: auto;
+      max-width: 820px;
       margin: 0 auto;
-      height: 52px;
-      padding: 0 24px;
+      height: 54px;
+      padding: 0 10px 0 20px;
+      border-radius: 999px;
+      background: rgba(11, 12, 16, 0.9);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(10, 30, 65, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
       letter-spacing: -0.3px;
-      color: var(--text);
+      color: #FFFFFF;
       text-decoration: none;
     }
 
     .brand-icon {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 7px;
+      background: #FFFFFF;
+      padding: 2px;
       object-fit: contain;
       display: block;
     }
@@ -150,18 +161,368 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
-      font-size: 12.5px;
+      gap: 20px;
+      font-size: 13px;
     }
 
     .nav-links a {
-      color: var(--text-sec);
+      color: rgba(255, 255, 255, 0.72);
       text-decoration: none;
       transition: color 0.18s ease;
     }
 
     .nav-links a:hover {
-      color: var(--text);
+      color: #FFFFFF;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-pill-dark {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF !important;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: background 0.18s ease;
+    }
+
+    .nav-pill-dark:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-pill-white {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #0B0C10 !important;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .nav-pill-white:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    /* 天空蓝渐变首屏 + 3 列悬浮纯白 Bento 矩阵 */
+    .sky-hero {
+      position: relative;
+      padding: 132px 24px 72px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 10%, #4EA8FF 0%, #3996FF 38%, rgba(120, 194, 255, 0.55) 68%, transparent 100%),
+        linear-gradient(180deg, #3B99FF 0%, #6EB9FF 36%, #C4E4FF 70%, #F4F9FF 89%, var(--bg-white) 100%);
+      overflow: hidden;
+    }
+
+    .sky-hero::before {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 360px;
+      right: 6%;
+      top: 110px;
+      border-radius: 56px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04));
+      transform: rotate(-18deg) skewX(-12deg);
+      pointer-events: none;
+      filter: blur(1px);
+    }
+
+    .sky-hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .sky-hero h1 {
+      font-size: clamp(38px, 5.8vw, 64px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      color: #FFFFFF;
+      text-shadow: 0 8px 32px rgba(15, 78, 168, 0.2);
+      margin-bottom: 18px;
+    }
+
+    .sky-hero-sub {
+      font-size: clamp(15.5px, 1.9vw, 18.5px);
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 600px;
+      margin: 0 auto 28px;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+
+    .sky-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+
+    .btn-pill-black {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: #111318;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(10, 25, 55, 0.24);
+      transition: transform 0.16s ease, background 0.18s ease;
+    }
+
+    .btn-pill-black:hover {
+      background: #1D1F26;
+      transform: translateY(-2px);
+    }
+
+    .btn-pill-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111318;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(15, 70, 150, 0.12);
+      transition: transform 0.16s ease, background 0.18s ease;
+    }
+
+    .btn-pill-white:hover {
+      background: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    /* 复刻参考图的 3 列不对称纯白悬浮 Bento 网格 */
+    .hero-bento {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .hb-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 22px;
+      padding: 22px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 20px 50px rgba(20, 72, 145, 0.1), 0 2px 6px rgba(0, 0, 0, 0.03);
+      color: #14161A;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .hb-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 26px 60px rgba(20, 72, 145, 0.15);
+    }
+
+    .hb-left-tall {
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hb-mid-top {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+    }
+
+    .hb-mid-main {
+      grid-column: 2;
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 186px;
+    }
+
+    .hb-right-tall {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hb-bottom-wide {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 22px;
+    }
+
+    .hb-app-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0071E3, #38A1FF);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 113, 227, 0.3);
+    }
+
+    .hb-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #14161A;
+      margin-bottom: 8px;
+    }
+
+    .hb-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #6B7280;
+    }
+
+    .hb-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 0.5px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .hb-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #F3F6FA;
+      color: #14161A;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .hb-toggle {
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #0071E3;
+      position: relative;
+      display: inline-block;
+    }
+
+    .hb-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .hb-avatars {
+      display: flex;
+      gap: 6px;
+    }
+
+    .hb-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #F3F6FA;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0071E3;
+    }
+
+    .hb-big-num {
+      font-size: clamp(38px, 4.4vw, 50px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #0B0C10;
+      margin: 14px 0;
+    }
+
+    .hb-keys {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hb-key {
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: #F3F6FA;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #14161A;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .sky-trust {
+      margin-top: 30px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-sec);
+    }
+
+    @media (max-width: 820px) {
+      .hero-bento {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .hb-left-tall, .hb-mid-top, .hb-mid-main, .hb-right-tall, .hb-bottom-wide {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .nav-links { display: none; }
     }
 
     .nav-cta {
@@ -1365,6 +1726,7 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress"></div>
   <nav class="nav">
     <div class="nav-inner">
       <a class="brand" href="#">
@@ -1372,70 +1734,107 @@
         <span>DualPage</span>
       </a>
       <div class="nav-links">
-        <a href="#brand">品牌</a>
-        <a href="#features">亮点</a>
+        <a href="#features">功能</a>
         <a href="#install">安装</a>
-        <a href="#api">引擎与 API</a>
-        <a href="#changelog">更新日志</a>
-        <button type="button" id="themeToggleBtn" class="theme-btn" title="切换浅色 / 深色模式">☾</button>
-        <a href="options.html" class="nav-cta">打开 API 配置</a>
+        <a href="#api">引擎</a>
+        <a href="#changelog">日志</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-right">
+        <button type="button" id="themeToggleBtn" class="theme-btn" title="切换浅色 / 深色模式" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.16);">☾</button>
+        <a href="options.html" class="nav-pill-dark">API 配置</a>
+        <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" class="nav-pill-white">一键下载</a>
       </div>
     </div>
-    <div class="scroll-progress" id="scrollProgress"></div>
   </nav>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="inner">
-      <img class="hero-icon hero-anim delay-1" src="icons/logo256.png" alt="DualPage Logo" />
-      <div class="hero-eyebrow hero-anim delay-2">DualPage 2.5 · 网页、图片与视频实时翻译扩展</div>
-      <h1 class="hero-anim delay-2">双面阅读，如原生般自然。</h1>
-      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、随页大图自动译图、划词即译与视频双语字幕，纯本地零服务器。</p>
-      <div class="hero-actions hero-anim delay-4">
-        <a class="btn-apple" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载安装包</a>
-        <a class="link-apple" href="#install">30 秒安装指南 ›</a>
-        <a class="link-apple" href="https://github.com/Dacekl88d/DualPage" target="_blank" rel="noopener">GitHub 仓库 ›</a>
+  <!-- 天空蓝渐变首屏 + 3 列悬浮 Bento 矩阵 -->
+  <section class="sky-hero">
+    <div class="sky-hero-inner">
+      <h1 class="hero-anim delay-1">双面阅读，如原生般自然。</h1>
+      <p class="sky-hero-sub hero-anim delay-2">整段无感双语对照、随页大图自动译图、YouTube / HTML5 视频双语字幕，纯本地零服务器。</p>
+      <div class="sky-actions hero-anim delay-3">
+        <a class="btn-pill-black" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 v2.5</a>
+        <a class="btn-pill-white" href="#install">30 秒安装指南</a>
       </div>
 
-      <!-- 交互式实时效果预览 -->
-      <div class="demo-frame hero-anim delay-5">
-        <div class="demo-bar">
-          <div class="demo-dots">
-            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+      <div class="hero-bento hero-anim delay-4">
+        <!-- 左侧高卡 -->
+        <div class="hb-card hb-left-tall">
+          <div>
+            <div class="hb-app-badge">
+              <svg viewBox="0 0 100 100" width="22" height="22" aria-hidden="true">
+                <g transform="translate(50 50) skewY(-22) translate(-50 -50)">
+                  <rect x="34" y="42" width="46" height="36" rx="10" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+                  <rect x="16" y="20" width="48" height="38" rx="10" fill="#FFFFFF"/>
+                </g>
+              </svg>
+            </div>
+            <div class="hb-title">整段双语 · 随页译图</div>
+            <p class="hb-desc">按完整段落柔和排布译文，全面跳过图标字体与隐藏弹窗；开启图片开关即可随页自动翻译大图与产品截图文字。</p>
           </div>
-          <div class="demo-url">example.com/article</div>
-          <div class="demo-switch" id="demoSwitch">
-            <button type="button" class="demo-mode-btn active" data-demo="bilingual">双语对照</button>
-            <button type="button" class="demo-mode-btn" data-demo="replace">仅译文</button>
-            <button type="button" class="demo-mode-btn" data-demo="original">原文</button>
+          <div class="hb-footer-row">
+            <a class="hb-mini-btn" href="options.html">⚙ 配置引擎</a>
+            <span class="hb-toggle" title="独立开关可控"></span>
           </div>
         </div>
-        <div class="demo-body" id="demoBody">
-          <div class="demo-kicker">实时网页阅读预览</div>
-          <div class="demo-title" id="demoTitle">
-            Read the web in any language, effortlessly.
-            <span class="demo-trans">轻松无障碍地阅读任意语言的网页内容。</span>
+
+        <!-- 中上小卡 -->
+        <div class="hb-card hb-mid-top">
+          <div>
+            <div class="hb-title" style="margin-bottom:2px;font-size:14.5px;">多引擎自由切换</div>
+            <div style="font-size:12px;color:#86868B;">免 Key 直连 / 自定义 AI</div>
           </div>
-          <div class="demo-text" id="demoText">
-            DualPage translates entire paragraphs naturally without breaking layouts or interrupting your flow. Switch between bilingual reading, clean translation, or original text in a single click.
-            <span class="demo-trans">DualPage 以自然的方式整段翻译网页内容，不破坏页面排版，也不打断阅读心流。只需轻点一下，即可在双语对照、纯译文与原文之间自由切换。</span>
+          <div class="hb-avatars">
+            <span class="hb-avatar">G</span>
+            <span class="hb-avatar">AI</span>
+            <span class="hb-avatar">智</span>
           </div>
-          <div class="demo-pill-wrap" id="demoPill" title="点击体验悬浮球一键切换">
-            <span class="demo-pill-main">
-              <span class="demo-pill-logo">
-                <svg viewBox="0 0 100 100" width="13" height="13" aria-hidden="true">
-                  <g transform="translate(50 50) skewY(-22) translate(-50 -50)">
-                    <rect x="34" y="42" width="46" height="36" rx="10" fill="none" stroke="#18181A" stroke-width="8"/>
-                    <rect x="16" y="20" width="48" height="38" rx="10" fill="#18181A"/>
-                  </g>
-                </svg>
-              </span>
-              <span id="demoPillText">原文</span>
-            </span>
-            <span class="demo-pill-more">⋯</span>
+        </div>
+
+        <!-- 中间大数字卡 -->
+        <div class="hb-card hb-mid-main">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div class="hb-title" style="margin-bottom:2px;font-size:15px;">切页极速响应</div>
+              <div style="font-size:12px;color:#86868B;">本地跨天 LRU 缓存</div>
+            </div>
+            <span style="font-size:11.5px;color:#0071E3;font-weight:600;">5,000 条</span>
+          </div>
+          <div class="hb-big-num">0ms</div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#86868B;">
+            <span>首屏 12 段优先</span>
+            <span style="color:#14161A;font-weight:600;">零显卡占用</span>
+          </div>
+        </div>
+
+        <!-- 右侧高卡 -->
+        <div class="hb-card hb-right-tall">
+          <div class="hb-big-num" style="margin-top:4px;">72 KB</div>
+          <div>
+            <div class="hb-title">极致轻量 · 零服务器</div>
+            <p class="hb-desc">无账号、无追踪、无付费墙。你的 API Key 与专属术语表只保存在本机浏览器中。</p>
+          </div>
+        </div>
+
+        <!-- 底部宽条卡 -->
+        <div class="hb-card hb-bottom-wide">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="width:30px;height:30px;border-radius:9px;background:#EAF4FF;color:#0071E3;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">⌘</span>
+            <div>
+              <div class="hb-title" style="margin-bottom:1px;font-size:14.5px;">快捷键一键直达</div>
+              <div style="font-size:12px;color:#86868B;">任意外语网页瞬间切换原文与双语译文</div>
+            </div>
+          </div>
+          <div class="hb-keys">
+            <span class="hb-key">Alt</span>
+            <span style="color:#86868B;font-size:12px;">+</span>
+            <span class="hb-key">T</span>
           </div>
         </div>
       </div>
+
+      <div class="sky-trust hero-anim delay-5">完全免费开源 · 支持 Chrome、Edge 及所有 Chromium 浏览器</div>
     </div>
   </section>
 
