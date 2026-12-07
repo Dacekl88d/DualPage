@@ -124,13 +124,15 @@
       max-width: 820px;
       margin: 0 auto;
       height: 54px;
-      padding: 0 10px 0 20px;
+      padding: 0 10px 0 18px;
       border-radius: 999px;
-      background: rgba(11, 12, 16, 0.9);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border: 0.5px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 16px 40px rgba(10, 30, 65, 0.22);
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: saturate(200%) blur(28px);
+      -webkit-backdrop-filter: saturate(200%) blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow:
+        0 14px 36px rgba(15, 55, 120, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -144,7 +146,7 @@
       font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.3px;
-      color: #FFFFFF;
+      color: #14161A;
       text-decoration: none;
     }
 
@@ -152,7 +154,7 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.9);
       padding: 2px;
       object-fit: contain;
       display: block;
@@ -163,16 +165,17 @@
       align-items: center;
       gap: 20px;
       font-size: 13px;
+      font-weight: 500;
     }
 
     .nav-links a {
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(20, 22, 26, 0.74);
       text-decoration: none;
       transition: color 0.18s ease;
     }
 
     .nav-links a:hover {
-      color: #FFFFFF;
+      color: #000000;
     }
 
     .nav-right {
@@ -185,11 +188,11 @@
       height: 36px;
       padding: 0 15px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 0.5px solid rgba(255, 255, 255, 0.16);
-      color: #FFFFFF !important;
+      background: rgba(255, 255, 255, 0.55);
+      border: 0.5px solid rgba(20, 22, 26, 0.12);
+      color: #14161A !important;
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       text-decoration: none;
@@ -197,26 +200,55 @@
     }
 
     .nav-pill-dark:hover {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.85);
     }
 
     .nav-pill-white {
       height: 36px;
       padding: 0 16px;
       border-radius: 999px;
-      background: #FFFFFF;
-      color: #0B0C10 !important;
+      background: #14161A;
+      color: #FFFFFF !important;
       font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .nav-pill-white:hover {
       transform: translateY(-1px);
-      opacity: 0.94;
+      opacity: 0.92;
+    }
+
+    :root[data-theme="dark"] .nav-inner {
+      background: rgba(28, 30, 36, 0.58);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    :root[data-theme="dark"] .brand,
+    :root[data-theme="dark"] .nav-links a:hover {
+      color: #F5F5F7;
+    }
+
+    :root[data-theme="dark"] .nav-links a {
+      color: rgba(245, 245, 247, 0.74);
+    }
+
+    :root[data-theme="dark"] .nav-pill-dark {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #F5F5F7 !important;
+    }
+
+    :root[data-theme="dark"] .nav-pill-white {
+      background: #FFFFFF;
+      color: #14161A !important;
     }
 
     /* 天空蓝渐变首屏 + 3 列悬浮纯白 Bento 矩阵 */
@@ -1867,7 +1899,7 @@
         <a href="#faq">FAQ</a>
       </div>
       <div class="nav-right">
-        <button type="button" id="themeToggleBtn" class="theme-btn" title="切换浅色 / 深色模式" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.16);">☾</button>
+        <button type="button" id="themeToggleBtn" class="theme-btn" title="切换浅色 / 深色模式">☾</button>
         <a href="options.html" class="nav-pill-dark">API 配置</a>
         <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" class="nav-pill-white">一键下载</a>
       </div>
