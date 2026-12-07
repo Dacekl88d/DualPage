@@ -123,7 +123,7 @@
     } else if (
       el.getAttribute("translate") === "no" ||
       el.closest(
-        '#lwt-floating-root, .lwt-bilingual-tag, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-video-sub-root, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
+        '#lwt-floating-root, .lwt-bilingual-tag, .lwt-img-trans-box, #lwt-toast, #lwt-selection-chip, #lwt-selection-card, #lwt-video-sub-root, [translate="no"], .notranslate, mat-icon, [class*="material-symbols"], [class*="material-icons"], [class*="google-symbols"]'
       )
     ) {
       skip = true;
@@ -827,8 +827,166 @@
       if (el.isConnected) el.remove();
     }
     injectedBilingualEls.clear();
+    clearImageTranslations();
 
     updateFloatingBtnUI();
+  }
+
+  // ==================== 随整页翻译自动翻译大图文字（受独立开关控制） ====================
+  let imageObserver = null;
+  let imgQueue = [];
+  let imgInFlight = 0;
+  const MAX_IMG_CONCURRENCY = 2;
+  let processedImages = new WeakSet();
+  const injectedImageBoxes = new Set();
+
+  function clearImageTranslations() {
+    if (imageObserver) {
+      imageObserver.disconnect();
+      imageObserver = null;
+    }
+    imgQueue = [];
+    processedImages = new WeakSet();
+    for (const box of injectedImageBoxes) {
+      if (box.isConnected) box.remove();
+    }
+    injectedImageBoxes.clear();
+  }
+
+  function isTranslatableImage(img) {
+    if (!img || img.tagName !== "IMG" || !img.isConnected) return false;
+    if (processedImages.has(img) || isSkippedElement(img)) return false;
+    const src = img.currentSrc || img.src || "";
+    if (!src || /^data:image\/svg|\.svg(\?|$)/i.test(src)) return false;
+    const rect = img.getBoundingClientRect();
+    if (rect.width < 200 || rect.height < 120) return false;
+    return true;
+  }
+
+  function createImageTransBox(img) {
+    const box = document.createElement("div");
+    box.className = "lwt-img-trans-box";
+    box.setAttribute("translate", "no");
+    box.innerHTML = `
+      <div class="lwt-itb-head">
+        <span class="lwt-itb-title">图片译文</span>
+        <div class="lwt-itb-actions">
+          <button type="button" class="lwt-itb-btn" data-act="mode">仅译文</button>
+          <button type="button" class="lwt-itb-btn" data-act="copy">复制</button>
+          <button type="button" class="lwt-itb-btn" data-act="fold">收起</button>
+        </div>
+      </div>
+      <div class="lwt-itb-body"><span class="lwt-itb-loading">正在识别图片中的文字...</span></div>
+    `;
+    img.insertAdjacentElement("afterend", box);
+    injectedImageBoxes.add(box);
+    return box;
+  }
+
+  function pumpImageQueue() {
+    if (!isActive || currentSettings?.enableImageTranslate === false) return;
+    while (imgInFlight < MAX_IMG_CONCURRENCY && imgQueue.length > 0) {
+      const img = imgQueue.shift();
+      if (!img || !img.isConnected) continue;
+      const srcUrl = img.currentSrc || img.src || "";
+      if (!srcUrl) continue;
+
+      imgInFlight++;
+      const box = createImageTransBox(img);
+      const bodyEl = box.querySelector(".lwt-itb-body");
+      const modeBtn = box.querySelector('[data-act="mode"]');
+      const foldBtn = box.querySelector('[data-act="fold"]');
+      let items = [];
+      let showOrig = true;
+      let folded = false;
+
+      const render = () => {
+        if (!bodyEl) return;
+        bodyEl.innerHTML = "";
+        items.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "lwt-itb-row";
+          if (showOrig && it.original && it.original !== it.translated) {
+            const o = document.createElement("div");
+            o.className = "lwt-itb-orig";
+            o.textContent = it.original;
+            row.appendChild(o);
+          }
+          const t = document.createElement("div");
+          t.className = "lwt-itb-trans";
+          t.textContent = it.translated;
+          row.appendChild(t);
+          bodyEl.appendChild(row);
+        });
+      };
+
+      box.addEventListener("click", (e) => {
+        const act = e.target.closest("[data-act]")?.dataset.act;
+        if (act === "mode") {
+          showOrig = !showOrig;
+          if (modeBtn) modeBtn.textContent = showOrig ? "仅译文" : "双语";
+          render();
+        } else if (act === "copy" && items.length > 0) {
+          navigator.clipboard?.writeText(items.map((x) => x.translated).join("\n"));
+          showToast("图片译文已复制");
+        } else if (act === "fold") {
+          folded = !folded;
+          bodyEl.style.display = folded ? "none" : "";
+          if (foldBtn) foldBtn.textContent = folded ? "展开" : "收起";
+        }
+      });
+
+      safeSendMessage({ type: "TRANSLATE_IMAGE", srcUrl })
+        .then((resp) => {
+          if (!isActive || !box.isConnected) return;
+          if (!resp || !resp.ok || !Array.isArray(resp.items) || resp.items.length === 0) {
+            box.remove();
+            injectedImageBoxes.delete(box);
+            return;
+          }
+          items = resp.items;
+          render();
+        })
+        .catch(() => {
+          if (box.isConnected) {
+            box.remove();
+            injectedImageBoxes.delete(box);
+          }
+        })
+        .finally(() => {
+          imgInFlight = Math.max(0, imgInFlight - 1);
+          pumpImageQueue();
+        });
+    }
+  }
+
+  function startImageTranslation() {
+    clearImageTranslations();
+    if (!isActive || currentSettings?.enableImageTranslate === false) return;
+
+    imageObserver = new IntersectionObserver(
+      (entries) => {
+        if (!isActive || currentSettings?.enableImageTranslate === false) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            imageObserver.unobserve(img);
+            if (isTranslatableImage(img)) {
+              processedImages.add(img);
+              imgQueue.push(img);
+            }
+          }
+        }
+        pumpImageQueue();
+      },
+      { rootMargin: "180px 0px" }
+    );
+
+    document.querySelectorAll("img").forEach((img) => {
+      if (isTranslatableImage(img)) {
+        imageObserver.observe(img);
+      }
+    });
   }
 
   async function startTranslation(overrideSettings) {
@@ -857,6 +1015,7 @@
       enqueueNodes(collectTextNodes(document.body), true);
     }
     enqueuePlaceholders(collectPlaceholderInputs(document.body));
+    startImageTranslation();
   }
 
   async function toggleTranslation() {

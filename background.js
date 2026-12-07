@@ -6,6 +6,7 @@ const DEFAULT_SETTINGS = {
   showFloatingBtn: true,
   floatingAutoFade: true,
   enableSelectionTranslate: true,
+  enableImageTranslate: true,
   enableVideoSubtitle: true,
   useGlossary: true,
   customGlossary: "",
@@ -543,7 +544,227 @@ async function handleTranslateBatch(texts, options = {}) {
   return { translations: results, engineUsed };
 }
 
+// ==================== 网页图片文字自动识别与翻译（带缓存 + 多视觉引擎路由） ====================
+const imageTransCache = new Map();
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function fetchImageAsDataUrl(srcUrl) {
+  if (/^data:image\//i.test(srcUrl)) return srcUrl;
+  const resp = await fetchWithTimeout(srcUrl, {}, 12000);
+  if (!resp.ok) throw new Error(`图片读取失败 (${resp.status})`);
+  const contentType = resp.headers.get("content-type") || "image/jpeg";
+  const mime = contentType.split(";")[0].trim() || "image/jpeg";
+  if (/svg/i.test(mime)) return "";
+  const buf = await resp.arrayBuffer();
+  if (buf.byteLength > 8 * 1024 * 1024) {
+    throw new Error("图片体积超过 8MB，已跳过");
+  }
+  return `data:${mime};base64,${arrayBufferToBase64(buf)}`;
+}
+
+function buildImagePrompt(targetLang, glossaryMap) {
+  const langName =
+    targetLang === "zh-CN" ? "简体中文" : targetLang === "en" ? "English" : targetLang;
+  const entries = Object.entries(glossaryMap).slice(0, 16);
+  const gloss = entries.length
+    ? `参考术语：${entries.map(([k, v]) => `${k}=>${v}`).join("；")}。`
+    : "";
+  return `你是精准的网页图片文字识别与翻译助手。请从上到下识别图片中的所有可见文字，并翻译为自然地道的${langName}。${gloss}
+请严格返回合法 JSON：{"items":[{"original":"原文片段","translated":"对应译文"}]}
+要求：1. 按阅读顺序合并同一行或同一界面项的完整文案；2. 如果图片中没有可翻译文字（如纯风景/纯商品无字图），返回 {"items":[]}；3. 只返回 JSON，不要输出任何额外说明或 Markdown 代码块。`;
+}
+
+function parseImageJsonResult(rawText) {
+  const cleaned = (rawText || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  const tryParse = (str) => {
+    const obj = JSON.parse(str);
+    if (Array.isArray(obj?.items)) {
+      return obj.items
+        .filter((it) => it && (it.translated || it.original))
+        .map((it) => ({
+          original: String(it.original || "").trim(),
+          translated: String(it.translated || it.original || "").trim()
+        }));
+    }
+    return null;
+  };
+
+  try {
+    const direct = tryParse(cleaned);
+    if (direct) return direct;
+  } catch {
+    // 尝试提取 JSON 子串
+  }
+  const sIdx = cleaned.indexOf("{");
+  const eIdx = cleaned.lastIndexOf("}");
+  if (sIdx !== -1 && eIdx > sIdx) {
+    try {
+      const sub = tryParse(cleaned.slice(sIdx, eIdx + 1));
+      if (sub) return sub;
+    } catch {
+      // 忽略
+    }
+  }
+  return [];
+}
+
+async function translateImageWithGemini(dataUrl, settings, glossaryMap) {
+  const { apiKey, model } = getActiveAiConfig(settings);
+  const match = dataUrl.match(/^data:(image\/[^;]+);base64,(.+)$/i);
+  if (!match) return [];
+  const [, mimeType, base64Data] = match;
+  const modelName = model || "gemini-2.0-flash";
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetchWithTimeout(
+    endpoint,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: buildImagePrompt(settings.targetLang, glossaryMap) },
+              { inlineData: { mimeType, data: base64Data } }
+            ]
+          }
+        ],
+        generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+      })
+    },
+    28000
+  );
+  if (!resp.ok) throw new Error(formatApiHttpError("Gemini 视觉 API", resp.status, await resp.text()));
+  const data = await resp.json();
+  return parseImageJsonResult(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
+}
+
+async function translateImageWithOpenAIVision(dataUrl, endpoint, apiKey, model, settings, glossaryMap) {
+  const headers = { "Content-Type": "application/json" };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  const resp = await fetchWithTimeout(
+    endpoint,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: buildImagePrompt(settings.targetLang, glossaryMap) },
+              { type: "image_url", image_url: { url: dataUrl } }
+            ]
+          }
+        ]
+      })
+    },
+    28000
+  );
+  if (!resp.ok) throw new Error(formatApiHttpError("视觉翻译接口", resp.status, await resp.text()));
+  const data = await resp.json();
+  return parseImageJsonResult(data?.choices?.[0]?.message?.content || "");
+}
+
+async function handleTranslateImage(srcUrl) {
+  const settings = await getSettings();
+  const cacheKey = `${settings.targetLang}:${srcUrl}`;
+  if (imageTransCache.has(cacheKey)) {
+    return { items: imageTransCache.get(cacheKey), engineUsed: "cache" };
+  }
+
+  const dataUrl = await fetchImageAsDataUrl(srcUrl);
+  if (!dataUrl) return { items: [], engineUsed: "skip" };
+  const glossaryMap = buildMergedGlossary(settings);
+  const eng = settings.engine;
+
+  let items = [];
+  let engineUsed = "pollinations-vision";
+
+  if (eng === "gemini" && settings.aiProfiles?.gemini?.apiKey) {
+    items = await translateImageWithGemini(dataUrl, settings, glossaryMap);
+    engineUsed = "gemini";
+  } else if (eng === "zhipu" && settings.aiProfiles?.zhipu?.apiKey) {
+    const prof = settings.aiProfiles.zhipu;
+    const visionModel = /v/i.test(prof.model || "") ? prof.model : "glm-4v-flash";
+    items = await translateImageWithOpenAIVision(
+      dataUrl,
+      resolveChatCompletionsUrl(prof.baseUrl),
+      prof.apiKey,
+      visionModel,
+      settings,
+      glossaryMap
+    );
+    engineUsed = `zhipu (${visionModel})`;
+  } else if (eng === "siliconflow" && settings.aiProfiles?.siliconflow?.apiKey) {
+    const prof = settings.aiProfiles.siliconflow;
+    const visionModel = /vl|vision/i.test(prof.model || "") ? prof.model : "Qwen/Qwen2.5-VL-7B-Instruct";
+    items = await translateImageWithOpenAIVision(
+      dataUrl,
+      resolveChatCompletionsUrl(prof.baseUrl),
+      prof.apiKey,
+      visionModel,
+      settings,
+      glossaryMap
+    );
+    engineUsed = `siliconflow (${visionModel})`;
+  } else if (settings.aiProfiles?.zhipu?.apiKey) {
+    const prof = settings.aiProfiles.zhipu;
+    items = await translateImageWithOpenAIVision(
+      dataUrl,
+      resolveChatCompletionsUrl(prof.baseUrl),
+      prof.apiKey,
+      "glm-4v-flash",
+      settings,
+      glossaryMap
+    );
+    engineUsed = "zhipu (glm-4v-flash)";
+  } else if (settings.aiProfiles?.gemini?.apiKey) {
+    items = await translateImageWithGemini(dataUrl, { ...settings, engine: "gemini" }, glossaryMap);
+    engineUsed = "gemini";
+  } else {
+    items = await translateImageWithOpenAIVision(
+      dataUrl,
+      "https://text.pollinations.ai/openai/v1/chat/completions",
+      "",
+      "openai",
+      settings,
+      glossaryMap
+    );
+  }
+
+  if (imageTransCache.size > 100) {
+    imageTransCache.delete(imageTransCache.keys().next().value);
+  }
+  imageTransCache.set(cacheKey, items);
+  return { items, engineUsed };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "TRANSLATE_IMAGE") {
+    handleTranslateImage(message.srcUrl || "")
+      .then((res) => sendResponse({ ok: true, ...res }))
+      .catch((err) => sendResponse({ ok: false, error: err.message || String(err) }));
+    return true;
+  }
+
   if (message.type === "TRANSLATE_BATCH") {
     handleTranslateBatch(message.texts || [])
       .then((res) => sendResponse({ ok: true, ...res }))
