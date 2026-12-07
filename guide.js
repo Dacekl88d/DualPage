@@ -181,3 +181,73 @@ demoPill?.addEventListener("click", () => {
   });
   renderDemo(next);
 });
+
+// ==================== Apple 级交互动效：3D 微倾 + 滚动缩放 + 数字计数 ====================
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (!prefersReducedMotion) {
+  // 1. 展示舞台鼠标 3D 轻微透视倾斜
+  const tiltTargets = document.querySelectorAll(".apple-window, .apple-cinema, .stage-poster");
+  tiltTargets.forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rx = (-y * 4.5).toFixed(2);
+      const ry = (x * 4.5).toFixed(2);
+      card.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.012)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+
+  // 2. 滚动驱动大舞台微妙视差缩放
+  const stages = Array.from(document.querySelectorAll(".chapter-stage"));
+  let scrollRaf = 0;
+  function updateStageScroll() {
+    scrollRaf = 0;
+    const vh = window.innerHeight || 800;
+    stages.forEach((st) => {
+      const parent = st.closest(".chapter-inner");
+      if (!parent || !parent.classList.contains("is-visible")) return;
+      const rect = st.getBoundingClientRect();
+      const centerDist = Math.abs(rect.top + rect.height / 2 - vh / 2);
+      const ratio = Math.max(0, 1 - centerDist / (vh * 0.95));
+      const scale = (0.965 + ratio * 0.035).toFixed(4);
+      st.style.transform = `scale(${scale})`;
+    });
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateStageScroll);
+    },
+    { passive: true }
+  );
+
+  // 3. 第 5 页 5,000 本地缓存数字丝滑滚动计数
+  const statNums = document.querySelectorAll(".apple-stat strong");
+  const countTarget = Array.from(statNums).find((el) => el.textContent.includes("5,000"));
+  if (countTarget && "IntersectionObserver" in window) {
+    const countIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          countIo.unobserve(entry.target);
+          const start = performance.now();
+          const duration = 1100;
+          const step = (now) => {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            countTarget.textContent = Math.round(eased * 5000).toLocaleString();
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      },
+      { threshold: 0.4 }
+    );
+    countIo.observe(countTarget);
+  }
+}

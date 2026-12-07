@@ -289,6 +289,89 @@
       transition-delay: 220ms;
     }
 
+    /* Apple 级精细动效：Logo 轻盈悬浮、影院流光、图片扫描光束、3D 卡片微倾 */
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes cinemaPulse {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes dotRipple {
+      0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(48, 209, 88, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+    }
+
+    @keyframes ocrScan {
+      0% { top: -8%; opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { top: 104%; opacity: 0; }
+    }
+
+    .hero-icon {
+      animation: appleFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards,
+                 heroFloat 4.8s ease-in-out 1s infinite;
+    }
+
+    .cinema-dot {
+      animation: dotRipple 2.2s infinite;
+    }
+
+    .apple-cinema::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at 30% 25%, rgba(41, 151, 255, 0.22), transparent 52%);
+      pointer-events: none;
+      animation: cinemaPulse 6.5s ease-in-out infinite;
+    }
+
+    .stage-poster {
+      overflow: hidden;
+    }
+
+    .stage-poster::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(56, 152, 255, 0.95), rgba(90, 200, 250, 0.95), transparent);
+      box-shadow: 0 0 18px 4px rgba(56, 152, 255, 0.45);
+      pointer-events: none;
+      animation: ocrScan 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    .apple-window,
+    .apple-cinema,
+    .stage-poster,
+    .stage-ocr-card,
+    .apple-stat {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .apple-stat:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.09);
+    }
+
+    .chapter-inner.reveal .stage-ocr-item {
+      opacity: 0;
+      transform: translateX(14px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-inner.is-visible .stage-ocr-item:nth-child(1) { opacity: 1; transform: none; transition-delay: 260ms; }
+    .chapter-inner.is-visible .stage-ocr-item:nth-child(2) { opacity: 1; transform: none; transition-delay: 380ms; }
+    .chapter-inner.is-visible .stage-ocr-item:nth-child(3) { opacity: 1; transform: none; transition-delay: 500ms; }
+
     /* 卡片悬浮微交互 */
     .bento-card,
     .step-card,
@@ -1305,13 +1388,13 @@
   <section class="hero">
     <div class="inner">
       <img class="hero-icon hero-anim delay-1" src="icons/logo256.png" alt="DualPage Logo" />
-      <div class="hero-eyebrow hero-anim delay-2">DualPage 2.4 · 网页与视频实时翻译扩展</div>
+      <div class="hero-eyebrow hero-anim delay-2">DualPage 2.5 · 网页、图片与视频实时翻译扩展</div>
       <h1 class="hero-anim delay-2">双面阅读，如原生般自然。</h1>
-      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、划词即译、YouTube/HTML5 视频双语字幕，纯本地零服务器。</p>
+      <p class="hero-sub hero-anim delay-3">装好即用。整段无感双语对照、随页大图自动译图、划词即译与视频双语字幕，纯本地零服务器。</p>
       <div class="hero-actions hero-anim delay-4">
-        <a class="btn-apple" href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载安装包</a>
+        <a class="btn-apple" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载安装包</a>
         <a class="link-apple" href="#install">30 秒安装指南 ›</a>
-        <a class="link-apple" href="https://github.com/zoe88dackel-rgb/DualPage" target="_blank" rel="noopener">GitHub 仓库 ›</a>
+        <a class="link-apple" href="https://github.com/Dacekl88d/DualPage" target="_blank" rel="noopener">GitHub 仓库 ›</a>
       </div>
 
       <!-- 交互式实时效果预览 -->
@@ -1441,8 +1524,40 @@
       </div>
     </section>
 
-    <!-- 第 3 页：划词即译与沉浸对照 -->
+    <!-- 第 3 页：随页大图自动译图 -->
     <section class="chapter-band">
+      <div class="chapter-inner reveal">
+        <div class="chapter-eyebrow">随页图片翻译</div>
+        <h2 class="chapter-title">图里的英文，<span class="tone-muted">翻页时自动翻好。</span></h2>
+        <p class="chapter-lead">开启整页翻译时自动识别屏幕内的大图与产品截图，在图片下方生成清晰可折叠的毛玻璃译文条；弹窗内置独立开关，随时一键启停。</p>
+        <div class="chapter-stage">
+          <div class="stage-img-wrap">
+            <div class="stage-poster">
+              <span class="stage-poster-badge">自动译图 · 开关可控</span>
+              <div style="font-size:11.5px;letter-spacing:1.2px;opacity:.65;margin-bottom:6px;">SCHEDULING</div>
+              <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;line-height:1.25;">Rollout name<br />BFCM - North America</div>
+            </div>
+            <div class="stage-ocr-card">
+              <div class="stage-ocr-item">
+                <div style="font-size:15px;font-weight:600;">发布计划名称</div>
+                <div style="font-size:12px;color:var(--text-tert);margin-top:2px;">Rollout name</div>
+              </div>
+              <div class="stage-ocr-item">
+                <div style="font-size:15px;font-weight:600;">黑五网一 - 北美区</div>
+                <div style="font-size:12px;color:var(--text-tert);margin-top:2px;">BFCM - North America</div>
+              </div>
+              <div class="stage-ocr-item">
+                <div style="font-size:15px;font-weight:600;">排期设置 · 活动时间</div>
+                <div style="font-size:12px;color:var(--text-tert);margin-top:2px;">Scheduling · Event runs from</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 页：划词即译与沉浸对照 -->
+    <section class="chapter-band is-gray">
       <div class="chapter-inner reveal">
         <div class="chapter-eyebrow">划词即译</div>
         <h2 class="chapter-title">选中就翻。<span class="tone-muted">不打断阅读心流。</span></h2>
@@ -1468,8 +1583,8 @@
       </div>
     </section>
 
-    <!-- 第 4 页：速度、词库与零服务器隐私 -->
-    <section class="chapter-band is-gray">
+    <!-- 第 5 页：速度、词库与零服务器隐私 -->
+    <section class="chapter-band">
       <div class="chapter-inner reveal">
         <div class="chapter-eyebrow">速度与隐私</div>
         <h2 class="chapter-title">全功能免费。<span class="tone-muted">数据只留你电脑。</span></h2>
@@ -1519,7 +1634,7 @@
           <h3>一键下载并加载目录</h3>
           <p>下载最新安装包并解压，点击左上角「加载已解压的扩展程序」选中解压后的文件夹即刻生效。</p>
           <div class="copy-row">
-            <a class="copy-pill" href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" style="text-decoration:none;">一键下载 DualPage-latest.zip ›</a>
+            <a class="copy-pill" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" style="text-decoration:none;">一键下载 DualPage-latest.zip ›</a>
           </div>
         </div>
         <div class="step-card">
@@ -1575,15 +1690,15 @@
         <article class="release-card">
           <div class="release-head">
             <div class="release-ver">
-              <span>v2.4.2</span>
+              <span>v2.5.0</span>
               <span class="badge-latest">当前版本</span>
             </div>
-            <span class="release-date">2026-12-04</span>
+            <span class="release-date">2026-12-07</span>
           </div>
           <ul class="release-list">
-            <li><strong>极致轻量回归（~65 KB）</strong>：移除冗余本地语音模型与额外权限，扩展包体积回归 65 KB，加载秒开、零显卡占用。</li>
-            <li><strong>YouTube / HTML5 视频双语字幕</strong>：自动监听视频字幕轨，全屏自适应毛玻璃双语字幕条，支持「双语 / 仅译文」一键切换。</li>
-            <li><strong>双语排版与隐藏弹窗防护</strong>：彻底过滤 <code>display: none</code> 隐藏弹窗、极窄侧栏与 Material Symbols 图标字体；悬浮球支持闲置柔和半透明。</li>
+            <li><strong>随页大图自动译图（带独立开关）</strong>：开启整页翻译后自动识别视口内大图与产品截图，在图片下方生成清晰可折叠毛玻璃译文条，支持「双语 / 仅译文」与复制；弹窗内可随时一键关闭。</li>
+            <li><strong>极致轻量（~72 KB）</strong>：最小权限集，加载秒开、零显卡占用，完整支持 Chrome 与 Edge。</li>
+            <li><strong>YouTube / HTML5 视频双语字幕 & 防错位双语</strong>：全屏双语字幕条、隐藏弹窗过滤、图标字体防误翻与悬浮球闲置半透明。</li>
           </ul>
         </article>
 
@@ -1627,7 +1742,7 @@
   </section>
 
   <footer>
-    DualPage v2.4 · 你的 API Key 与自定义术语表仅保存在本机浏览器中，不上传至任何第三方服务器 · <a class="link-apple" href="https://github.com/zoe88dackel-rgb/DualPage" target="_blank" rel="noopener" style="font-size:12.5px;">GitHub 开源仓库</a>
+    DualPage v2.5 · 你的 API Key 与自定义术语表仅保存在本机浏览器中，不上传至任何第三方服务器 · <a class="link-apple" href="https://github.com/Dacekl88d/DualPage" target="_blank" rel="noopener" style="font-size:12.5px;">GitHub 开源仓库</a>
   </footer>
 
   <div id="guideToast">已复制到剪贴板</div>

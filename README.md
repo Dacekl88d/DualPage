@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip">
+  <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip">
     <img src="https://img.shields.io/badge/一键下载最新安装包-v2.5.0%20ZIP-0071E3?style=for-the-badge&logo=github" alt="一键下载 DualPage 最新安装包" />
   </a>
-  <a href="https://github.com/zoe88dackel-rgb/DualPage/releases/latest">
+  <a href="https://github.com/Dacekl88d/DualPage/releases/latest">
     <img src="https://img.shields.io/badge/查看历史版本-Releases-1D1D1F?style=for-the-badge" alt="查看 Releases" />
   </a>
 </p>
@@ -37,7 +37,7 @@
 
 ## 一键下载 & 30 秒安装（Chrome / Edge）
 
-1. **[👉 点此一键下载最新版压缩包 (`DualPage-latest.zip`)](https://github.com/zoe88dackel-rgb/DualPage/releases/latest/download/DualPage-latest.zip)** 并解压到本地任意文件夹。
+1. **[👉 点此一键下载最新版压缩包 (`DualPage-latest.zip`)](https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip)** 并解压到本地任意文件夹。
 2. 在浏览器地址栏打开 `chrome://extensions/` 或 `edge://extensions/`。
 3. 打开右上角 **「开发者模式」** 开关（浏览器自带功能，完全免费）。
 4. 点击左上角 **「加载已解压的扩展程序」**，选择刚刚解压出的文件夹即可立即使用。
