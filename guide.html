@@ -441,24 +441,150 @@
     }
 
     .hb-toggle {
-      width: 40px;
-      height: 22px;
+      width: 42px;
+      height: 24px;
       border-radius: 999px;
       background: #0071E3;
       position: relative;
       display: inline-block;
+      border: none;
+      cursor: pointer;
+      transition: background 0.25s ease;
     }
 
     .hb-toggle::after {
       content: "";
       position: absolute;
-      top: 2px;
-      right: 2px;
+      top: 3px;
+      left: 21px;
       width: 18px;
       height: 18px;
       border-radius: 50%;
       background: #FFFFFF;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hb-toggle.is-off {
+      background: #CBD5E1;
+    }
+
+    .hb-toggle.is-off::after {
+      left: 3px;
+    }
+
+    /* 首屏动态胶囊徽章、按键按压循环、引擎徽章波浪、影院字幕轮播、3D 仰角展平 */
+    .sky-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      border: 0.5px solid rgba(255, 255, 255, 0.4);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .sky-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5CE18A;
+      box-shadow: 0 0 10px #5CE18A;
+      animation: dotRipple 2s infinite;
+    }
+
+    @keyframes keyPress {
+      0%, 60%, 100% { transform: translateY(0); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12); background: #F3F6FA; color: #14161A; }
+      72%, 82% { transform: translateY(2.5px); box-shadow: 0 0 0 rgba(0, 0, 0, 0.12); background: #0071E3; color: #FFFFFF; }
+    }
+
+    .hb-key {
+      animation: keyPress 3.4s ease-in-out infinite;
+    }
+
+    .hb-key:last-child {
+      animation-delay: 0.12s;
+    }
+
+    @keyframes avatarBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .hb-avatar {
+      animation: avatarBob 2.8s ease-in-out infinite;
+    }
+    .hb-avatar:nth-child(2) { animation-delay: 0.25s; }
+    .hb-avatar:nth-child(3) { animation-delay: 0.5s; }
+
+    .hb-meter {
+      height: 5px;
+      border-radius: 999px;
+      background: #EDF2F7;
+      overflow: hidden;
+      margin: 4px 0 10px;
+    }
+
+    .hb-meter-fill {
+      height: 100%;
+      width: 78%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0071E3, #5AC8FA);
+      animation: meterFlow 3s ease-in-out infinite;
+    }
+
+    @keyframes meterFlow {
+      0%, 100% { width: 68%; }
+      50% { width: 96%; }
+    }
+
+    .hb-live-sample {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F6F9FC;
+      border: 0.5px solid rgba(0, 113, 227, 0.12);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #14161A;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .hb-live-sample span {
+      display: block;
+      color: #0071E3;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    /* 多样化章节入场：第 1 页 3D 仰角展平，第 4 页弹性弹出 */
+    #features .chapter-band:nth-child(1) .chapter-inner.reveal .chapter-stage {
+      transform: perspective(1200px) rotateX(12deg) translateY(46px) scale(0.94);
+    }
+
+    #features .chapter-band:nth-child(1) .chapter-inner.is-visible .chapter-stage {
+      transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
+    }
+
+    .cinema-sub-zh,
+    .cinema-sub-en {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .cinema-sub.is-switching .cinema-sub-zh,
+    .cinema-sub.is-switching .cinema-sub-en {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .btn-pill-black,
+    .btn-pill-white {
+      will-change: transform;
     }
 
     .hb-avatars {
@@ -1749,17 +1875,21 @@
   </nav>
 
   <!-- 天空蓝渐变首屏 + 3 列悬浮 Bento 矩阵 -->
-  <section class="sky-hero">
+  <section class="sky-hero" id="skyHero">
     <div class="sky-hero-inner">
+      <div class="sky-pill-badge hero-anim delay-1">
+        <span class="sky-pill-dot"></span>
+        <span>DualPage v2.5 · 网页 · 大图 · 视频双语翻译</span>
+      </div>
       <h1 class="hero-anim delay-1">双面阅读，如原生般自然。</h1>
       <p class="sky-hero-sub hero-anim delay-2">整段无感双语对照、随页大图自动译图、YouTube / HTML5 视频双语字幕，纯本地零服务器。</p>
       <div class="sky-actions hero-anim delay-3">
-        <a class="btn-pill-black" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 v2.5</a>
-        <a class="btn-pill-white" href="#install">30 秒安装指南</a>
+        <a class="btn-pill-black magnetic-btn" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 v2.5</a>
+        <a class="btn-pill-white magnetic-btn" href="#install">30 秒安装指南</a>
       </div>
 
       <div class="hero-bento hero-anim delay-4">
-        <!-- 左侧高卡 -->
+        <!-- 左侧高卡（带真实可点开关） -->
         <div class="hb-card hb-left-tall">
           <div>
             <div class="hb-app-badge">
@@ -1771,11 +1901,15 @@
               </svg>
             </div>
             <div class="hb-title">整段双语 · 随页译图</div>
-            <p class="hb-desc">按完整段落柔和排布译文，全面跳过图标字体与隐藏弹窗；开启图片开关即可随页自动翻译大图与产品截图文字。</p>
+            <p class="hb-desc">保留原网页排版，自动跳过图标字体与隐藏弹窗；开启开关即可随页翻译大图文字。</p>
+            <div class="hb-live-sample" id="heroLiveSample">
+              Read the web effortlessly.
+              <span>轻松无障碍地阅读外语网页。</span>
+            </div>
           </div>
           <div class="hb-footer-row">
             <a class="hb-mini-btn" href="options.html">⚙ 配置引擎</a>
-            <span class="hb-toggle" title="独立开关可控"></span>
+            <button type="button" id="heroDemoToggle" class="hb-toggle" title="点击体验双语 / 原文切换"></button>
           </div>
         </div>
 
@@ -1802,6 +1936,7 @@
             <span style="font-size:11.5px;color:#0071E3;font-weight:600;">5,000 条</span>
           </div>
           <div class="hb-big-num">0ms</div>
+          <div class="hb-meter"><div class="hb-meter-fill"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#86868B;">
             <span>首屏 12 段优先</span>
             <span style="color:#14161A;font-weight:600;">零显卡占用</span>

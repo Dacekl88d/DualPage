@@ -168,4 +168,57 @@ if (!prefersReducedMotion) {
     );
     countIo.observe(countTarget);
   }
+
+  // 4. 首屏主按钮磁吸微跟手动效
+  document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+      btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "";
+    });
+  });
+
+  // 5. 第 2 页影院双语字幕真实循环轮播
+  const cinemaSub = document.querySelector(".cinema-sub");
+  const subZh = document.querySelector(".cinema-sub-zh");
+  const subEn = document.querySelector(".cinema-sub-en");
+  if (cinemaSub && subZh && subEn) {
+    const lines = [
+      { zh: "欢迎体验 DualPage 免费实时双语字幕", en: "Welcome to DualPage free real-time bilingual subtitles" },
+      { zh: "开启视频 CC 字幕，自动悬浮毛玻璃对照", en: "Turn on video captions for instant frosted bilingual subtitles" },
+      { zh: "支持全屏自适应，随时一键切换仅译文", en: "Fullscreen ready — switch between bilingual and target-only anytime" }
+    ];
+    let idx = 0;
+    setInterval(() => {
+      idx = (idx + 1) % lines.length;
+      cinemaSub.classList.add("is-switching");
+      setTimeout(() => {
+        subZh.textContent = lines[idx].zh;
+        subEn.textContent = lines[idx].en;
+        cinemaSub.classList.remove("is-switching");
+      }, 320);
+    }, 3600);
+  }
+}
+
+// 6. 首屏左卡可交互开关：现场切换原文 / 中英双语小样
+const heroDemoToggle = document.getElementById("heroDemoToggle");
+const heroLiveSample = document.getElementById("heroLiveSample");
+if (heroDemoToggle && heroLiveSample) {
+  let bilingualOn = true;
+  heroDemoToggle.addEventListener("click", () => {
+    bilingualOn = !bilingualOn;
+    heroDemoToggle.classList.toggle("is-off", !bilingualOn);
+    heroLiveSample.style.opacity = "0";
+    setTimeout(() => {
+      heroLiveSample.innerHTML = bilingualOn
+        ? `Read the web effortlessly.<span>轻松无障碍地阅读外语网页。</span>`
+        : `Read the web effortlessly.<span style="color:#86868B;font-weight:400;">已切换为纯原文显示</span>`;
+      heroLiveSample.style.opacity = "1";
+    }, 160);
+  });
 }
