@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DualPage",
-  "version": "2.5.0",
-  "description": "DualPage — 轻量、零服务器的实时双语网页、图片与视频字幕翻译器：支持整段双语对照、随页大图自动译图（带独立开关）、划词沉浸对照与 YouTube/HTML5 双语字幕。",
+  "version": "3.0.0",
+  "description": "DualPage v3.0 — 轻量、零服务器的实时网页双语翻译扩展：模块化整段双语对照、Shadow DOM 隔离悬浮球、划词即译与多引擎免 Key/自定义 AI。",
   "permissions": [
     "storage",
     "activeTab",
@@ -35,7 +35,9 @@
         "<all_urls>"
       ],
       "js": [
-        "content.js"
+        "content/dom-translator.js",
+        "content/floating-ui.js",
+        "content/main.js"
       ],
       "css": [
         "content.css"

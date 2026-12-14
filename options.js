@@ -54,14 +54,8 @@ themeToggleBtn?.addEventListener("click", () => {
   applyTheme(next);
 });
 
-const FREE_ENGINES = new Set(["google", "browser", "pollinations"]);
-const DEFAULTS = {
-  zhipu: { baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4-flash" },
-  siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "Qwen/Qwen2.5-7B-Instruct" },
-  deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
-  openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-  gemini: { baseUrl: "", model: "gemini-2.0-flash" }
-};
+const FREE_ENGINES = new Set(window.DUALPAGE_CONFIG.FREE_ENGINES);
+const DEFAULTS = window.DUALPAGE_CONFIG.AI_PRESETS;
 
 let settings = null;
 let selectedEngine = "google";

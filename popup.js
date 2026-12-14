@@ -9,8 +9,6 @@ const aiModel = document.getElementById("aiModel");
 const saveAiBtn = document.getElementById("saveAiBtn");
 const testEngineBtn = document.getElementById("testEngineBtn");
 const selectionCheck = document.getElementById("selectionCheck");
-const imageTranslateCheck = document.getElementById("imageTranslateCheck");
-const videoSubCheck = document.getElementById("videoSubCheck");
 const glossaryCheck = document.getElementById("glossaryCheck");
 const floatingBtnCheck = document.getElementById("floatingBtnCheck");
 const autoDomainCheck = document.getElementById("autoDomainCheck");
@@ -34,13 +32,7 @@ let currentSettings = null;
 let pageActive = false;
 let selectedDisplayMode = "replace";
 
-const ENGINE_PRESETS = {
-  zhipu: { baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4-flash" },
-  siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "Qwen/Qwen2.5-7B-Instruct" },
-  deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
-  openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-  gemini: { baseUrl: "", model: "gemini-2.0-flash" }
-};
+const ENGINE_PRESETS = window.DUALPAGE_CONFIG.AI_PRESETS;
 
 function isInjectableUrl(url) {
   return /^https?:\/\//i.test(url || "");
@@ -54,7 +46,10 @@ async function sendMessageWithAutoInject(tabId, message) {
       throw new Error("浏览器系统页面不支持注入翻译");
     }
     await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
-    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["content/dom-translator.js", "content/floating-ui.js", "content/main.js"]
+    });
     await new Promise((r) => setTimeout(r, 90));
     return await chrome.tabs.sendMessage(tabId, message);
   }
@@ -149,8 +144,6 @@ async function init() {
     aiBaseUrl.value = currentSettings.ai?.baseUrl || "https://api.deepseek.com/v1";
     aiModel.value = currentSettings.ai?.model || "deepseek-chat";
     selectionCheck.checked = currentSettings.enableSelectionTranslate !== false;
-    if (imageTranslateCheck) imageTranslateCheck.checked = currentSettings.enableImageTranslate !== false;
-    if (videoSubCheck) videoSubCheck.checked = currentSettings.enableVideoSubtitle !== false;
     glossaryCheck.checked = currentSettings.useGlossary !== false;
     floatingBtnCheck.checked = currentSettings.showFloatingBtn !== false;
     customGlossaryInput.value = currentSettings.customGlossary || "";
@@ -259,20 +252,6 @@ selectionCheck.addEventListener("change", () => {
   persistAndSync(
     { enableSelectionTranslate: selectionCheck.checked },
     selectionCheck.checked ? "已开启划词即译" : "已关闭划词即译"
-  );
-});
-
-imageTranslateCheck?.addEventListener("change", () => {
-  persistAndSync(
-    { enableImageTranslate: imageTranslateCheck.checked },
-    imageTranslateCheck.checked ? "已开启网页图片文字翻译" : "已关闭网页图片文字翻译"
-  );
-});
-
-videoSubCheck?.addEventListener("change", () => {
-  persistAndSync(
-    { enableVideoSubtitle: videoSubCheck.checked },
-    videoSubCheck.checked ? "已开启视频双语字幕" : "已关闭视频双语字幕"
   );
 });
 
