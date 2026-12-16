@@ -147,9 +147,9 @@
     if (demoMockLabel) demoMockLabel.textContent = isOrig ? "翻译" : "原文";
     if (demoStatus) {
       demoStatus.textContent =
-        mode === "bilingual" ? "双语对照运行中 · 0ms" :
-        mode === "replace" ? "仅译文模式运行中 · 0ms" :
-        "已恢复网页原文";
+        mode === "bilingual" ? "双语对照 · 0ms" :
+        mode === "replace" ? "仅译文 · 0ms" :
+        "网页原文";
     }
   }
 
@@ -168,9 +168,9 @@
   const stepPanels = Array.from(document.querySelectorAll(".ist-panel"));
   const istTitle = document.getElementById("istTitle");
   const STEP_TITLES = {
-    "1": "Step 01 · 解压到本地目录",
-    "2": "Step 02 · 开启浏览器开发者模式",
-    "3": "Step 03 · 加载完成，Alt + T 启动"
+    "1": "01 · 解压目录",
+    "2": "02 · 开发者模式",
+    "3": "03 · 加载启用"
   };
 
   function selectStep(stepNum) {

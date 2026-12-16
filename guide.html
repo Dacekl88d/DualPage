@@ -8,15 +8,18 @@
   <style>
     :root {
       --bg: #FFFFFF;
-      --bg-alt: #F5F7FB;
-      --surface: rgba(255, 255, 255, 0.88);
+      --bg-alt: #F5F5F7;
+      --surface: #FFFFFF;
       --surface-solid: #FFFFFF;
-      --surface-sub: #EFF3F9;
-      --text: #0F1218;
-      --text-sec: #565E6E;
-      --text-tert: #8790A1;
-      --sep: rgba(15, 18, 24, 0.08);
-      --sep-strong: rgba(15, 18, 24, 0.14);
+      --surface-bento: #F5F5F7;
+      --surface-sub: #ECECEF;
+      --text: #1D1D1F;
+      --text-sec: #6E6E73;
+      --text-tert: #86868B;
+      --sep: rgba(0, 0, 0, 0.06);
+      --sep-strong: rgba(0, 0, 0, 0.1);
+      --radius-bento: 32px;
+      --radius-inner: 20px;
       --blue: #0071E3;
       --blue-bright: #2B95FF;
       --blue-soft: rgba(0, 113, 227, 0.1);
@@ -69,16 +72,17 @@
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #040508;
-        --bg-alt: #080A10;
-        --surface: rgba(20, 24, 34, 0.82);
-        --surface-solid: #131722;
-        --surface-sub: #1B2130;
-        --text: #F4F6FA;
-        --text-sec: #9BA3B5;
-        --text-tert: #6B7386;
-        --sep: rgba(255, 255, 255, 0.09);
-        --sep-strong: rgba(255, 255, 255, 0.16);
+        --bg: #000000;
+        --bg-alt: #0A0A0C;
+        --surface: #161618;
+        --surface-solid: #161618;
+        --surface-bento: #161618;
+        --surface-sub: #222226;
+        --text: #F5F5F7;
+        --text-sec: #A1A1A6;
+        --text-tert: #86868B;
+        --sep: rgba(255, 255, 255, 0.08);
+        --sep-strong: rgba(255, 255, 255, 0.14);
         --blue: #3B9EFF;
         --blue-bright: #60B2FF;
         --blue-soft: rgba(59, 158, 255, 0.16);
@@ -128,16 +132,17 @@
     }
 
     :root[data-theme="dark"] {
-      --bg: #040508;
-      --bg-alt: #080A10;
-      --surface: rgba(20, 24, 34, 0.82);
-      --surface-solid: #131722;
-      --surface-sub: #1B2130;
-      --text: #F4F6FA;
-      --text-sec: #9BA3B5;
-      --text-tert: #6B7386;
-      --sep: rgba(255, 255, 255, 0.09);
-      --sep-strong: rgba(255, 255, 255, 0.16);
+      --bg: #000000;
+      --bg-alt: #0A0A0C;
+      --surface: #161618;
+      --surface-solid: #161618;
+      --surface-bento: #161618;
+      --surface-sub: #222226;
+      --text: #F5F5F7;
+      --text-sec: #A1A1A6;
+      --text-tert: #86868B;
+      --sep: rgba(255, 255, 255, 0.08);
+      --sep-strong: rgba(255, 255, 255, 0.14);
       --blue: #3B9EFF;
       --blue-bright: #60B2FF;
       --blue-soft: rgba(59, 158, 255, 0.16);
@@ -640,25 +645,25 @@
 
     .btn-pri:hover, .btn-sec:hover { transform: translateY(-2px); }
 
-    /* 3 列不对称悬浮 Bento */
+    /* 3 列不对称悬浮 Bento（大圆角连续曲率风） */
     .hero-bento {
       display: grid;
       grid-template-columns: 1.08fr 1fr 1fr;
       grid-template-rows: auto auto auto;
-      gap: 12px;
+      gap: 16px;
       text-align: left;
     }
 
     .hb-card {
       background: var(--card-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-radius: 20px;
-      padding: 18px 20px;
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-radius: var(--radius-bento);
+      padding: 24px 26px;
       border: 1px solid var(--card-border-hero);
       box-shadow: var(--card-shadow);
       color: var(--text);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
       transform-style: preserve-3d;
     }
 
@@ -667,32 +672,42 @@
     }
 
     .hb-left { grid-column: 1; grid-row: 1 / span 3; display: flex; flex-direction: column; justify-content: space-between; }
-    .hb-mid-top { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; }
-    .hb-mid-main { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 156px; }
+    .hb-mid-top { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 22px; }
+    .hb-mid-main { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 158px; }
     .hb-right { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: space-between; }
-    .hb-bottom { grid-column: 2 / span 2; grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; }
+    .hb-bottom { grid-column: 2 / span 2; grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; }
 
     .hb-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       background: linear-gradient(135deg, #0071E3, #38A1FF);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
-      box-shadow: 0 8px 18px rgba(0, 113, 227, 0.3);
+      margin-bottom: 14px;
+      box-shadow: 0 8px 18px rgba(0, 113, 227, 0.28);
     }
 
-    .hb-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.25px; margin-bottom: 4px; }
+    .hb-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
     .hb-desc { font-size: 13px; color: var(--text-sec); line-height: 1.5; }
-    .hb-num { font-size: clamp(32px, 3.6vw, 44px); font-weight: 700; letter-spacing: -2px; line-height: 1; margin: 8px 0; }
-    .hb-meta { font-size: 11.5px; color: var(--text-tert); }
+    .hb-num {
+      font-size: clamp(38px, 4.2vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      margin: 8px 0;
+      background: linear-gradient(135deg, var(--text) 35%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hb-meta { font-size: 12px; color: var(--text-tert); }
 
     .hb-sample {
       margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 12px 14px;
+      border-radius: 16px;
       background: var(--sample-bg);
       border: 0.5px solid var(--sample-border);
       font-size: 12.5px;
@@ -826,8 +841,8 @@
     .stage-browser {
       background: var(--surface);
       backdrop-filter: blur(20px);
-      border: 1px solid var(--sep-strong);
-      border-radius: 24px;
+      border: 0.5px solid var(--sep-strong);
+      border-radius: var(--radius-bento);
       box-shadow: var(--card-shadow);
       overflow: hidden;
       position: relative;
@@ -1019,66 +1034,84 @@
     }
 
     /* ============================================================
-       第 3 屏：杂志级不对称 Bento 工艺矩阵（告别平庸 3 列文字卡）
+       第 3 屏：旗舰级 32px 大圆角便当盒矩阵（Apple Bento 风格）
        ============================================================ */
     .craft-bento {
       display: grid;
       grid-template-columns: 1.35fr 1fr 1fr;
       grid-template-rows: auto auto;
-      gap: 14px;
+      gap: 18px;
     }
 
     .craft-card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 22px 24px;
+      background: var(--surface-bento);
+      border: 0.5px solid var(--sep);
+      border-radius: var(--radius-bento);
+      padding: 28px 30px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.24s ease, box-shadow 0.24s ease;
+      gap: 18px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
 
     .craft-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       box-shadow: var(--card-shadow-hover);
     }
 
     .craft-wide { grid-column: 1 / span 2; grid-row: 1; }
-    .craft-tall { grid-column: 3; grid-row: 1 / span 2; }
+    .craft-tall {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      background: linear-gradient(160deg, #16171B 0%, #090C14 100%);
+      color: #F5F5F7;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .craft-tall p, .craft-tall .hb-meta { color: #A1A1A6; }
+    .craft-tall .speed-bars { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); }
+    .craft-tall .sbar-track { background: rgba(255, 255, 255, 0.1); }
+    .craft-tall-num {
+      font-size: clamp(46px, 4.8vw, 60px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      background: linear-gradient(135deg, #60B2FF 0%, #34D399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
     .craft-c1 { grid-column: 1; grid-row: 2; }
     .craft-c2 { grid-column: 2; grid-row: 2; }
 
-    .craft-card h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
-    .craft-card p { font-size: 13px; color: var(--text-sec); line-height: 1.55; }
+    .craft-card h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; }
+    .craft-card p { font-size: 13.5px; color: var(--text-sec); line-height: 1.5; }
 
     /* 迷你 UI 1：DOM 保护盾扫描条 */
     .shield-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
 
     .shield-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: var(--surface-sub);
+      padding: 12px 15px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-solid);
       border: 0.5px solid var(--sep);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
     }
 
     .shield-badge {
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--green-soft);
       color: var(--green);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
     }
 
@@ -1087,8 +1120,8 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding: 14px;
-      border-radius: 16px;
+      padding: 16px;
+      border-radius: var(--radius-inner);
       background: var(--surface-sub);
       border: 0.5px solid var(--sep);
     }
@@ -1105,10 +1138,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--surface-sub);
-      border: 0.5px dashed var(--sep-strong);
+      padding: 14px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-solid);
+      border: 0.5px solid var(--sep);
     }
 
     .shadow-pill-preview {
@@ -1116,9 +1149,9 @@
       align-items: center;
       gap: 6px;
       height: 30px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
-      background: var(--surface-solid);
+      background: var(--surface-sub);
       border: 0.5px solid var(--sep-strong);
       font-size: 12px;
       font-weight: 600;
@@ -1130,11 +1163,11 @@
 
     /* 迷你 UI 4：划词即译高亮卡 */
     .sel-demo {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: var(--surface-sub);
+      padding: 14px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--surface-solid);
       border: 0.5px solid var(--sep);
-      font-size: 12.5px;
+      font-size: 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1179,9 +1212,9 @@
       text-align: left;
       width: 100%;
       background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 16px 20px;
+      border: 0.5px solid var(--sep);
+      border-radius: 24px;
+      padding: 18px 22px;
       cursor: pointer;
       transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
       color: var(--text);
@@ -1248,8 +1281,8 @@
     /* 右侧安装步骤实时视觉窗 */
     .install-stage {
       background: var(--surface);
-      border: 1px solid var(--sep-strong);
-      border-radius: 24px;
+      border: 0.5px solid var(--sep-strong);
+      border-radius: var(--radius-bento);
       box-shadow: var(--card-shadow);
       overflow: hidden;
       min-height: 330px;
@@ -1404,11 +1437,11 @@
 
     .finale-card {
       position: relative;
-      border-radius: 30px;
+      border-radius: 36px;
       padding: 46px 32px;
       text-align: center;
-      background: var(--surface);
-      border: 1px solid var(--sep-strong);
+      background: var(--surface-bento);
+      border: 0.5px solid var(--sep);
       box-shadow: var(--card-shadow);
       overflow: hidden;
     }
@@ -1548,13 +1581,13 @@
       <div class="container">
         <div class="hero-badge stagger d1">
           <span class="hero-dot"></span>
-          <span>DualPage v3.0 · 专注网页双语对照阅读</span>
+          <span>DualPage v3.0</span>
         </div>
-        <h1 class="stagger d1">双面阅读，如原生般自然。</h1>
-        <p class="hero-sub stagger d2">整段无感双语对照、防错位与图标字体保护、划词即译，纯本地零服务器。</p>
+        <h1 class="stagger d1">双面阅读，如原生。</h1>
+        <p class="hero-sub stagger d2">网页双语对照 · 划词即译 · 纯本地零服务器</p>
         <div class="hero-actions stagger d2">
           <a class="btn-pri" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 v3.0</a>
-          <a class="btn-sec" href="#install" data-jump="install">30 秒安装指南</a>
+          <a class="btn-sec" href="#install" data-jump="install">安装指南</a>
         </div>
 
         <div class="hero-bento stagger d3">
@@ -1569,22 +1602,22 @@
                 </svg>
               </div>
               <div class="hb-title">整段双语对照</div>
-              <p class="hb-desc">保留原网页字体与排版，自动跳过图标字体、代码块与隐藏弹窗，阅读不跳行。</p>
+              <p class="hb-desc">保留原排版，不乱图标与代码。</p>
               <div class="hb-sample" id="heroLiveSample">
                 Read the web effortlessly.
                 <span>轻松无障碍地阅读外语网页。</span>
               </div>
             </div>
             <div class="hb-foot">
-              <a class="hb-mini-btn" href="options.html">⚙ 配置引擎</a>
-              <button type="button" id="heroDemoToggle" class="hb-toggle" title="点击体验双语 / 原文切换"></button>
+              <a class="hb-mini-btn" href="options.html">⚙ 引擎配置</a>
+              <button type="button" id="heroDemoToggle" class="hb-toggle" title="切换双语 / 原文"></button>
             </div>
           </div>
 
           <div class="hb-card hb-mid-top tilt-card">
             <div>
-              <div class="hb-title" style="margin-bottom:2px;font-size:14px;">多引擎自由切换</div>
-              <div class="hb-meta">免 Key 直连 / 自定义 AI</div>
+              <div class="hb-title" style="margin-bottom:2px;font-size:14px;">多引擎切换</div>
+              <div class="hb-meta">免 Key / 自定义 AI</div>
             </div>
             <div class="hb-avatars">
               <span class="hb-avatar">G</span>
@@ -1596,24 +1629,24 @@
           <div class="hb-card hb-mid-main tilt-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;">
               <div>
-                <div class="hb-title" style="margin-bottom:2px;font-size:14.5px;">切页极速响应</div>
-                <div class="hb-meta">本地跨天 LRU 缓存</div>
+                <div class="hb-title" style="margin-bottom:2px;font-size:14.5px;">切页秒出</div>
+                <div class="hb-meta">本地 LRU 缓存</div>
               </div>
               <span style="font-size:11.5px;color:var(--blue);font-weight:600;">5,000 条</span>
             </div>
             <div class="hb-num">0ms</div>
             <div class="hb-meter"><div class="hb-meter-fill"></div></div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-tert);">
-              <span>首屏 12 段优先</span>
-              <span style="color:var(--text);font-weight:600;">零显卡占用</span>
+              <span>首屏优先</span>
+              <span style="color:var(--text);font-weight:600;">零占用</span>
             </div>
           </div>
 
           <div class="hb-card hb-right tilt-card">
             <div class="hb-num" style="margin-top:2px;">68 KB</div>
             <div>
-              <div class="hb-title">极致轻量 · 零服务器</div>
-              <p class="hb-desc">无账号、无追踪、无付费墙。API Key 与专属术语表只保存在本机浏览器中。</p>
+              <div class="hb-title">极致轻量</div>
+              <p class="hb-desc">无账号、无追踪、数据全留本地。</p>
             </div>
           </div>
 
@@ -1621,8 +1654,8 @@
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="hb-cmd">⌘</span>
               <div>
-                <div class="hb-title" style="margin-bottom:1px;font-size:14px;">快捷键一键直达</div>
-                <div class="hb-meta">任意外语网页瞬间切换原文与双语译文</div>
+                <div class="hb-title" style="margin-bottom:1px;font-size:14px;">快捷键直达</div>
+                <div class="hb-meta">一键切换原文与译文</div>
               </div>
             </div>
             <div class="hb-keys">
@@ -1634,22 +1667,21 @@
         </div>
       </div>
 
-      <button type="button" class="scroll-cue" data-jump="demo">向下滚动吸附浏览 ↓</button>
+      <button type="button" class="scroll-cue" data-jump="demo">向下滚动 ↓</button>
     </section>
 
     <!-- ================= 第 2 屏：实战双语对照交互舞台 ================= -->
     <section class="screen screen-alt" id="demo">
       <div class="container">
         <div class="sec-head stagger d1">
-          <span class="sec-kicker">02 · Live Bilingual Stage</span>
           <h2 class="sec-title">原文与译文，自然共生。</h2>
-          <p class="sec-sub">点击下方模式或右侧悬浮球亲自体验：译文自动继承字号与深浅色，图标与代码原封不动。</p>
+          <p class="sec-sub">点右上角或右侧悬浮球实时切换。</p>
         </div>
 
         <div class="stage-browser stagger d2">
           <div class="stage-topbar">
             <div class="stage-dots"><span></span><span></span><span></span></div>
-            <div class="stage-url">developer.mozilla.org / docs / web-reading</div>
+            <div class="stage-url">developer.mozilla.org</div>
             <div class="stage-seg" id="demoModeSeg">
               <button type="button" data-mode="bilingual" class="active">双语对照</button>
               <button type="button" data-mode="replace">仅译文</button>
@@ -1661,29 +1693,29 @@
             <div class="stage-article" id="demoArticle" data-mode="bilingual">
               <div class="stage-toolbar-mini">
                 <span class="mini-chip">≡ menu_open</span>
-                <span class="mini-chip safe">✓ 图标字体已自动保护</span>
-                <span class="mini-chip safe">✓ 代码块已跳过</span>
+                <span class="mini-chip safe">✓ 图标保护</span>
+                <span class="mini-chip safe">✓ 代码跳过</span>
               </div>
 
               <div class="stage-h">
-                <span class="stage-en">Designing interfaces that stay out of your way</span>
-                <span class="stage-zh">设计真正“隐身”的阅读界面</span>
+                <span class="stage-en">Interfaces that stay out of your way</span>
+                <span class="stage-zh">真正“隐身”的阅读界面</span>
               </div>
 
               <div class="stage-p">
-                <span class="stage-en">Great translation tools feel native to every site. DualPage reads only visible DOM nodes, preserves inline tokens like <code class="stage-code">LRU(5000)</code>, and keeps flex buttons cleanly aligned.</span>
-                <span class="stage-zh">出色的翻译工具在每个网站上都如原生般自然。DualPage 只采集可见 DOM 节点，完整保留 <code class="stage-code">LRU(5000)</code> 等代码片段，并确保横向按钮始终整齐不换行。</span>
+                <span class="stage-en">DualPage translates only visible prose, keeping <code class="stage-code">LRU(5000)</code> and icons untouched.</span>
+                <span class="stage-zh">只翻译可见正文，<code class="stage-code">LRU(5000)</code> 与图标原封不动。</span>
               </div>
             </div>
 
             <div class="stage-aside">
               <div class="aside-stat">
-                <div class="aside-stat-k">当前页面状态</div>
-                <div class="aside-stat-v" id="demoStatusText">双语对照运行中 · 0ms</div>
+                <div class="aside-stat-k">状态</div>
+                <div class="aside-stat-v" id="demoStatusText">双语对照 · 0ms</div>
               </div>
               <div class="aside-stat">
-                <div class="aside-stat-k">排版防错位保护</div>
-                <div class="aside-stat-v">已跳过 14 个图标与隐藏弹窗</div>
+                <div class="aside-stat-k">保护</div>
+                <div class="aside-stat-v">已跳过 14 个图标</div>
               </div>
               <button type="button" class="mock-pill" id="demoMockPill" title="点击切换双语 / 原文">
                 <span class="mock-pill-badge">
@@ -1706,62 +1738,61 @@
     <section class="screen screen-mesh" id="craft">
       <div class="container">
         <div class="sec-head stagger d1">
-          <span class="sec-kicker">03 · Core Craft</span>
-          <h2 class="sec-title">删繁就简，把细节打磨到底。</h2>
-          <p class="sec-sub">v3.0 模块化重写，去掉所有臃肿负担，只为让每一次外语阅读都顺滑无感。</p>
+          <h2 class="sec-title">只译正文，不乱排版。</h2>
         </div>
 
         <div class="craft-bento stagger d2">
           <div class="craft-card craft-wide">
             <div>
-              <h3>DOM 智能过滤与防错位保护</h3>
-              <p>针对 Google AI Studio、微信公众号后台、GitHub 等复杂单页应用深度调优，只译真正可见的正文。</p>
+              <h3>DOM 防错位保护</h3>
+              <p>只译可见正文，跳过图标与隐藏元素。</p>
             </div>
             <div class="shield-grid">
-              <div class="shield-item"><span>Material / FA 图标字体</span><span class="shield-badge">自动跳过</span></div>
-              <div class="shield-item"><span>隐藏 Popover / Tooltip</span><span class="shield-badge">零泄露</span></div>
-              <div class="shield-item"><span>横向 Flex 导航按钮</span><span class="shield-badge">行内对齐</span></div>
-              <div class="shield-item"><span>.notranslate / 代码块</span><span class="shield-badge">原样保留</span></div>
+              <div class="shield-item"><span>图标字体</span><span class="shield-badge">跳过</span></div>
+              <div class="shield-item"><span>隐藏弹窗</span><span class="shield-badge">屏蔽</span></div>
+              <div class="shield-item"><span>横向按钮</span><span class="shield-badge">不换行</span></div>
+              <div class="shield-item"><span>代码块</span><span class="shield-badge">保留</span></div>
             </div>
           </div>
 
           <div class="craft-card craft-tall">
             <div>
-              <h3>可视区优先 + 0ms 缓存</h3>
-              <p>首屏 12 段高优并发直出，内置 5,000 条持久化 LRU 缓存，切回页面瞬间呈现。</p>
+              <h3>本地缓存</h3>
+              <p>5,000 条跨天 LRU，首屏优先。</p>
             </div>
+            <div class="craft-tall-num">0ms</div>
             <div class="speed-bars">
               <div class="sbar-row">
-                <div class="sbar-head"><span>常规在线翻译</span><span style="color:var(--text-tert);">~420ms</span></div>
+                <div class="sbar-head"><span>常规请求</span><span style="color:#86868B;">420ms</span></div>
                 <div class="sbar-track"><div class="sbar-fill slow"></div></div>
               </div>
               <div class="sbar-row">
-                <div class="sbar-head"><span>DualPage 缓存命中</span><span style="color:var(--blue);">0ms</span></div>
+                <div class="sbar-head"><span>缓存命中</span><span style="color:#60B2FF;">0ms</span></div>
                 <div class="sbar-track"><div class="sbar-fill fast"></div></div>
               </div>
             </div>
-            <div class="hb-meta">支持 Open Shadow DOM 现代站点与动态加载内容</div>
+            <div class="hb-meta">兼容 Open Shadow DOM</div>
           </div>
 
           <div class="craft-card craft-c1">
             <div>
-              <h3>Shadow DOM 悬浮球</h3>
-              <p>彻底隔离宿主网站样式，支持拖拽贴边与闲置自动半透明隐身。</p>
+              <h3>隔离悬浮球</h3>
+              <p>闲置半透明，不受网页样式污染。</p>
             </div>
             <div class="shadow-demo">
-              <span class="hb-meta">悬停唤醒清晰态 →</span>
+              <span class="hb-meta">悬停唤醒 →</span>
               <span class="shadow-pill-preview">DualPage · 翻译</span>
             </div>
           </div>
 
           <div class="craft-card craft-c2">
             <div>
-              <h3>划词即译 · 朗读复制</h3>
-              <p>选中任意外语单词或句子，轻点气泡弹出毛玻璃译文卡片。</p>
+              <h3>划词即译</h3>
+              <p>选中即弹译文，支持朗读与复制。</p>
             </div>
             <div class="sel-demo">
-              <div>Read <span class="sel-mark">effortlessly</span> on any site.</div>
-              <div class="sel-pop">译：轻松自然地 · 🔊 朗读 · 复制</div>
+              <div>Read <span class="sel-mark">effortlessly</span></div>
+              <div class="sel-pop">轻松自然 · 🔊 · 复制</div>
             </div>
           </div>
         </div>
@@ -1772,37 +1803,36 @@
     <section class="screen screen-alt" id="install">
       <div class="container">
         <div class="sec-head stagger d1">
-          <span class="sec-kicker">04 · Quick Install</span>
-          <h2 class="sec-title">30 秒装好，打开即用。</h2>
-          <p class="sec-sub">点击左侧任意步骤，右侧实时演示操作位置；支持 Chrome、Edge 及所有 Chromium 浏览器。</p>
+          <h2 class="sec-title">三步装好。</h2>
+          <p class="sec-sub">支持 Chrome / Edge / Arc / Brave</p>
         </div>
 
         <div class="install-split stagger d2">
           <div class="stepper" id="installStepper">
             <div class="step-item is-active" data-step="1" role="button" tabindex="0">
-              <div class="step-head"><span class="step-idx">1</span><h3>下载并解压扩展包</h3></div>
-              <p>点击顶部「一键下载」拿到最新 ZIP，右键解压到一个固定文件夹（请勿删除该文件夹）。</p>
+              <div class="step-head"><span class="step-idx">1</span><h3>下载并解压</h3></div>
+              <p>解压到任意固定目录。</p>
             </div>
 
             <div class="step-item" data-step="2" role="button" tabindex="0">
-              <div class="step-head"><span class="step-idx">2</span><h3>打开扩展页并开启开发者模式</h3></div>
-              <p>复制下方地址粘贴到浏览器地址栏回车，打开右上角「开发者模式」。</p>
+              <div class="step-head"><span class="step-idx">2</span><h3>打开开发者模式</h3></div>
+              <p>打开扩展页并开启开关。</p>
               <div class="copy-row">
-                <button type="button" class="copy-pill" data-copy="chrome://extensions">复制 chrome://extensions</button>
-                <button type="button" class="copy-pill" data-copy="edge://extensions">复制 edge://extensions</button>
+                <button type="button" class="copy-pill" data-copy="chrome://extensions">chrome://extensions</button>
+                <button type="button" class="copy-pill" data-copy="edge://extensions">edge://extensions</button>
               </div>
             </div>
 
             <div class="step-item" data-step="3" role="button" tabindex="0">
-              <div class="step-head"><span class="step-idx">3</span><h3>加载已解压文件夹，按下 Alt + T</h3></div>
-              <p>点击「加载已解压的扩展程序」，选中解压出的文件夹即完成安装。</p>
+              <div class="step-head"><span class="step-idx">3</span><h3>加载文件夹</h3></div>
+              <p>选中解压目录，按 Alt + T 开译。</p>
             </div>
           </div>
 
           <div class="install-stage">
             <div class="ist-bar">
               <div class="stage-dots"><span></span><span></span><span></span></div>
-              <span id="istTitle">Step 01 · 解压到本地目录</span>
+              <span id="istTitle">01 · 解压目录</span>
             </div>
             <div class="ist-canvas">
               <div class="ist-panel is-active" data-panel="1">
@@ -1810,16 +1840,16 @@
                   <div style="color:var(--blue);font-weight:700;">📁 DualPage-v3.0.0/</div>
                   <div style="padding-left:18px;color:var(--text-sec);">├── manifest.json</div>
                   <div style="padding-left:18px;color:var(--text-sec);">├── background.js</div>
-                  <div style="padding-left:18px;color:var(--text-sec);">├── content/ &nbsp;(双语引擎 + 悬浮球)</div>
-                  <div style="padding-left:18px;color:var(--text-sec);">└── shared/ &nbsp;&nbsp;(配置与术语库)</div>
+                  <div style="padding-left:18px;color:var(--text-sec);">├── content/</div>
+                  <div style="padding-left:18px;color:var(--text-sec);">└── shared/</div>
                 </div>
               </div>
 
               <div class="ist-panel" data-panel="2">
                 <div class="dev-toggle-card">
                   <div>
-                    <div style="font-weight:700;font-size:15px;margin-bottom:3px;">开发者模式 (Developer mode)</div>
-                    <div class="hb-meta">位于扩展管理页右上角 / 左侧栏</div>
+                    <div style="font-weight:700;font-size:15px;">开发者模式</div>
+                    <div class="hb-meta">Developer mode</div>
                   </div>
                   <div class="dev-switch" aria-hidden="true"></div>
                 </div>
@@ -1834,7 +1864,7 @@
                     </div>
                     <span class="shield-badge">已启用</span>
                   </div>
-                  <div style="font-size:13px;color:var(--text-sec);">网页双语对照引擎已就绪。在任意外语网页按下 <strong>Alt + T</strong> 即可瞬间展开译文。</div>
+                  <div style="font-size:13px;color:var(--text-sec);">按 <strong>Alt + T</strong> 立即翻译</div>
                 </div>
               </div>
             </div>
@@ -1847,49 +1877,40 @@
     <section class="screen screen-mesh" id="engines">
       <div class="container">
         <div class="sec-head stagger d1">
-          <span class="sec-kicker">05 · Engines & Download</span>
-          <h2 class="sec-title">免 Key 开箱用，也能接你的 AI。</h2>
-          <p class="sec-sub">内置免费稳定直连引擎与专业术语表，也随时支持接入你自己的大模型 Key。</p>
+          <h2 class="sec-title">免 Key 用，也能接 AI。</h2>
         </div>
 
         <div class="marquee-wrap stagger d2">
           <div class="marquee-track">
-            <div class="engine-chip">Google 翻译<span>免 Key 默认</span></div>
-            <div class="engine-chip">浏览器原生 Translator<span>离线</span></div>
-            <div class="engine-chip">Pollinations AI<span>免 Key</span></div>
-            <div class="engine-chip">智谱 GLM-4-Flash<span>免费额度</span></div>
-            <div class="engine-chip">硅基流动<span>Qwen / DeepSeek</span></div>
+            <div class="engine-chip">Google 翻译<span>免 Key</span></div>
+            <div class="engine-chip">浏览器原生 AI<span>离线</span></div>
+            <div class="engine-chip">Pollinations<span>免 Key</span></div>
+            <div class="engine-chip">智谱 GLM-4</div>
+            <div class="engine-chip">硅基流动</div>
             <div class="engine-chip">DeepSeek</div>
-            <div class="engine-chip">OpenAI GPT</div>
-            <div class="engine-chip">Google Gemini</div>
-            <div class="engine-chip">专属术语库<span>CSV / JSON</span></div>
+            <div class="engine-chip">OpenAI</div>
+            <div class="engine-chip">Gemini</div>
+            <div class="engine-chip">术语库<span>CSV</span></div>
             <!-- 无缝循环副本 -->
-            <div class="engine-chip">Google 翻译<span>免 Key 默认</span></div>
-            <div class="engine-chip">浏览器原生 Translator<span>离线</span></div>
-            <div class="engine-chip">Pollinations AI<span>免 Key</span></div>
-            <div class="engine-chip">智谱 GLM-4-Flash<span>免费额度</span></div>
-            <div class="engine-chip">硅基流动<span>Qwen / DeepSeek</span></div>
+            <div class="engine-chip">Google 翻译<span>免 Key</span></div>
+            <div class="engine-chip">浏览器原生 AI<span>离线</span></div>
+            <div class="engine-chip">Pollinations<span>免 Key</span></div>
+            <div class="engine-chip">智谱 GLM-4</div>
+            <div class="engine-chip">硅基流动</div>
             <div class="engine-chip">DeepSeek</div>
-            <div class="engine-chip">OpenAI GPT</div>
-            <div class="engine-chip">Google Gemini</div>
-            <div class="engine-chip">专属术语库<span>CSV / JSON</span></div>
+            <div class="engine-chip">OpenAI</div>
+            <div class="engine-chip">Gemini</div>
+            <div class="engine-chip">术语库<span>CSV</span></div>
           </div>
         </div>
 
         <div class="finale-card stagger d3">
           <img class="finale-logo" src="icons/icon128.png" alt="DualPage" />
-          <h2>现在，把外语网页变成母语。</h2>
-          <p>完全免费开源 · 仅 68 KB · 零账号、零广告、零中转服务器</p>
+          <h2>把外语网页变成母语。</h2>
+          <p>免费开源 · 68 KB · 零服务器</p>
           <div class="finale-actions">
-            <a class="btn-pri" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 DualPage v3.0</a>
-            <a class="btn-sec" href="options.html">打开 API 与术语配置</a>
-          </div>
-          <div class="finale-meta">
-            <span>Manifest V3 纯本地</span>
-            <span>·</span>
-            <span>支持 Chrome / Edge / Arc / Brave</span>
-            <span>·</span>
-            <span>GitHub Open Source</span>
+            <a class="btn-pri" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">一键下载 v3.0</a>
+            <a class="btn-sec" href="options.html">API 配置</a>
           </div>
         </div>
       </div>
