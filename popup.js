@@ -30,12 +30,23 @@ let currentTabUrl = "";
 let currentHostname = "";
 let currentSettings = null;
 let pageActive = false;
-let selectedDisplayMode = "replace";
+let selectedDisplayMode = "bilingual";
 
 const ENGINE_PRESETS = window.DUALPAGE_CONFIG.AI_PRESETS;
 
 function isInjectableUrl(url) {
   return /^https?:\/\//i.test(url || "");
+}
+
+function formatInjectError(err) {
+  const raw = String(err?.message || err || "");
+  if (/blocked|cannot access|extensions gallery|policy|restricted/i.test(raw)) {
+    return "浏览器拦截了当前页注入：请检查扩展「网站访问权限→所有网站」或刷新页面";
+  }
+  if (/receiving end does not exist/i.test(raw)) {
+    return "页面脚本未就绪，请刷新一下当前网页再点翻译";
+  }
+  return raw || "当前页面不支持翻译";
 }
 
 async function sendMessageWithAutoInject(tabId, message) {
@@ -45,13 +56,23 @@ async function sendMessageWithAutoInject(tabId, message) {
     if (!isInjectableUrl(currentTabUrl)) {
       throw new Error("浏览器系统页面不支持注入翻译");
     }
-    await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    } catch {
+      // 忽略 insertCSS 限制，正文脚本内置样式兜底
+    }
     await chrome.scripting.executeScript({
       target: { tabId },
       files: ["content/dom-translator.js", "content/floating-ui.js", "content/main.js"]
     });
-    await new Promise((r) => setTimeout(r, 90));
-    return await chrome.tabs.sendMessage(tabId, message);
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 85));
+      try {
+        return await chrome.tabs.sendMessage(tabId, message);
+      } catch (e) {
+        if (i === 3) throw e;
+      }
+    }
   }
 }
 
@@ -138,7 +159,7 @@ async function init() {
   if (res?.ok) {
     currentSettings = res.settings;
     engineSelect.value = currentSettings.engine || "google";
-    setSegmentUI(currentSettings.displayMode || "replace");
+    setSegmentUI(currentSettings.displayMode || "bilingual");
     targetLangSelect.value = currentSettings.targetLang || "zh-CN";
     aiApiKey.value = currentSettings.ai?.apiKey || "";
     aiBaseUrl.value = currentSettings.ai?.baseUrl || "https://api.deepseek.com/v1";
@@ -172,9 +193,11 @@ toggleBtn.addEventListener("click", async () => {
       pageActive = !!resp.isActive;
       updateToggleBtnUI();
       showStatus(pageActive ? "已开启实时翻译" : "已恢复原文");
+    } else if (resp?.error) {
+      showStatus(formatInjectError(resp.error), true);
     }
   } catch (err) {
-    showStatus(err.message || "当前页面不支持翻译", true);
+    showStatus(formatInjectError(err), true);
   }
 });
 

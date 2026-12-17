@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DualPage",
-  "version": "3.0.0",
-  "description": "DualPage v3.0 — 轻量、零服务器的实时网页双语翻译扩展：模块化整段双语对照、Shadow DOM 隔离悬浮球、划词即译与多引擎免 Key/自定义 AI。",
+  "version": "3.1.0",
+  "description": "DualPage v3.1 — 轻量、零服务器的实时网页双语翻译扩展：支持 x.com 与复杂 SPA 整段双语对照、零 innerHTML 隔离悬浮球、划词即译与四级免 Key/自定义 AI 引擎。",
   "permissions": [
     "storage",
     "activeTab",

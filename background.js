@@ -72,13 +72,23 @@ async function sendTabMsgWithInject(tabId, msg) {
   try {
     return await chrome.tabs.sendMessage(tabId, msg);
   } catch {
-    await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId }, files: ["content.css"] });
+    } catch {
+      // content/dom-translator.js 内置样式兜底，insertCSS 被拦截不阻断翻译
+    }
     await chrome.scripting.executeScript({
       target: { tabId },
       files: ["content/dom-translator.js", "content/floating-ui.js", "content/main.js"]
     });
-    await new Promise((r) => setTimeout(r, 90));
-    return await chrome.tabs.sendMessage(tabId, msg);
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      try {
+        return await chrome.tabs.sendMessage(tabId, msg);
+      } catch (e) {
+        if (i === 3) throw e;
+      }
+    }
   }
 }
 
@@ -136,12 +146,20 @@ function buildMergedGlossary(settings) {
   return merged;
 }
 
-// 1. Google 免费网页翻译
+// 1. Google 免费网页翻译（POST 表单防长句 414 截断）
 async function translateWithGoogle(texts, targetLang) {
   const sep = "\n⟪DP9X⟫\n";
   const joined = texts.join(sep);
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(joined)}`;
-  const resp = await fetchWithTimeout(url, {}, 6000);
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t`;
+  const resp = await fetchWithTimeout(
+    url,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams({ q: joined }).toString()
+    },
+    6500
+  );
   if (!resp.ok) throw new Error(`Google 翻译失败 (${resp.status})`);
   const data = await resp.json();
   const full = (data[0] || []).map((s) => s[0] || "").join("");
@@ -154,8 +172,17 @@ async function translateWithGoogle(texts, targetLang) {
     const slice = texts.slice(i, i + 5);
     const chunk = await Promise.all(
       slice.map(async (t) => {
-        const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(t)}`;
-        const r = await fetchWithTimeout(u, {}, 4500);
+        const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t`;
+        const r = await fetchWithTimeout(
+          u,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: new URLSearchParams({ q: t }).toString()
+          },
+          4500
+        );
+        if (!r.ok) throw new Error(`Google 翻译失败 (${r.status})`);
         const d = await r.json();
         return (d[0] || []).map((s) => s[0] || "").join("") || t;
       })
@@ -163,6 +190,30 @@ async function translateWithGoogle(texts, targetLang) {
     chunk.forEach((v, j) => (results[i + j] = v));
   }
   return results;
+}
+
+// 1B. Chrome 扩展专用 Google 备用节点（clients5，主节点受限时自动接管）
+async function translateWithGoogleClient5(texts, targetLang) {
+  const url = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=${encodeURIComponent(targetLang)}`;
+  const body = texts.map((t) => `q=${encodeURIComponent(t)}`).join("&");
+  const resp = await fetchWithTimeout(
+    url,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body
+    },
+    6500
+  );
+  if (!resp.ok) throw new Error(`Google 备用节点失败 (${resp.status})`);
+  const data = await resp.json();
+  if (Array.isArray(data) && data.length === texts.length) {
+    return data.map((item, i) => (Array.isArray(item) ? item[0] : typeof item === "string" ? item : texts[i]));
+  }
+  if (texts.length === 1 && Array.isArray(data) && typeof data[0] === "string") {
+    return [data[0]];
+  }
+  throw new Error("Google 备用节点返回异常");
 }
 
 // 2. 浏览器原生本地离线翻译（Chrome 138+ Translator API）
@@ -380,8 +431,18 @@ async function handleTranslateBatch(texts, options = {}) {
         translated = await translateWithGoogle(pendingTexts, settings.targetLang);
       } catch (err) {
         if (noFallback) throw err;
-        engineUsed = "pollinations-fallback";
-        translated = await translateWithPollinations(pendingTexts, settings, glossaryMap);
+        try {
+          engineUsed = "google-c5-fallback";
+          translated = await translateWithGoogleClient5(pendingTexts, settings.targetLang);
+        } catch {
+          try {
+            engineUsed = "browser-fallback";
+            translated = await translateWithBrowserLocal(pendingTexts, settings.targetLang);
+          } catch {
+            engineUsed = "pollinations-fallback";
+            translated = await translateWithPollinations(pendingTexts, settings, glossaryMap);
+          }
+        }
       }
     } else if (settings.engine === "gemini") {
       translated = await translateWithGemini(pendingTexts, settings, glossaryMap);

@@ -1,4 +1,4 @@
-// DualPage v3.0 — 模块 2：Shadow DOM 彻底隔离的毛玻璃悬浮球 + 划词即译 + 轻提示
+// DualPage v3.1 — 模块 2：Shadow DOM 彻底隔离的毛玻璃悬浮球 + 划词即译 + 轻提示（零 innerHTML，100% 兼容 x.com Trusted Types）
 (() => {
   if (window.self !== window.top) return;
   const DP = (window.__DP__ = window.__DP__ || {});
@@ -61,8 +61,49 @@
     }
   `;
 
+  function createEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function createBtn(className, text, act) {
+    const btn = createEl("button", className, text);
+    btn.type = "button";
+    if (act) btn.dataset.act = act;
+    return btn;
+  }
+
+  function createLogoBadge() {
+    const wrap = createEl("span", "pill-logo");
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("transform", "translate(50 50) skewY(-22) translate(-50 -50)");
+    const r1 = document.createElementNS(ns, "rect");
+    r1.setAttribute("x", "34"); r1.setAttribute("y", "42");
+    r1.setAttribute("width", "46"); r1.setAttribute("height", "36");
+    r1.setAttribute("rx", "10"); r1.setAttribute("fill", "none");
+    r1.setAttribute("stroke", "#18181A"); r1.setAttribute("stroke-width", "8");
+    const r2 = document.createElementNS(ns, "rect");
+    r2.setAttribute("x", "16"); r2.setAttribute("y", "20");
+    r2.setAttribute("width", "48"); r2.setAttribute("height", "38");
+    r2.setAttribute("rx", "10"); r2.setAttribute("fill", "#18181A");
+    g.appendChild(r1);
+    g.appendChild(r2);
+    svg.appendChild(g);
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
   function ensureHost() {
-    if (host && host.isConnected) return;
+    if (host && host.isConnected) return true;
+    const mountTarget = document.body || document.documentElement;
+    if (!mountTarget) return false;
     document.querySelectorAll("#dualpage-ui-host").forEach((el) => el.remove());
     host = document.createElement("div");
     host.id = "dualpage-ui-host";
@@ -70,20 +111,20 @@
     const style = document.createElement("style");
     style.textContent = SHADOW_CSS;
     shadow.appendChild(style);
-    document.body.appendChild(host);
+    mountTarget.appendChild(host);
+    return true;
   }
 
   function toast(msg, isErr = false) {
-    ensureHost();
-    if (!toastEl) {
-      toastEl = document.createElement("div");
-      toastEl.className = "toast";
+    if (!ensureHost()) return;
+    if (!toastEl || !toastEl.isConnected) {
+      toastEl = createEl("div", "toast");
       shadow.appendChild(toastEl);
     }
     toastEl.textContent = msg;
     toastEl.className = isErr ? "toast err show" : "toast show";
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl?.classList.remove("show"), 2500);
+    toastTimer = setTimeout(() => toastEl?.classList.remove("show"), 2600);
   }
 
   function closeMenu() {
@@ -106,26 +147,23 @@
   }
 
   async function openSelectionCard(text, rect) {
-    ensureHost();
+    if (!ensureHost()) return;
     hideSelection();
-    selCard = document.createElement("div");
-    selCard.className = "sel-card";
-    selCard.innerHTML = `
-      <div class="sc-head">
-        <span class="sc-title">DualPage 译文</span>
-        <div class="sc-acts">
-          <button type="button" class="sc-btn" data-act="speak">朗读</button>
-          <button type="button" class="sc-btn" data-act="copy">复制</button>
-          <button type="button" class="sc-close" data-act="close">✕</button>
-        </div>
-      </div>
-      <div class="sc-body">翻译中...</div>
-    `;
+    selCard = createEl("div", "sel-card");
+    const head = createEl("div", "sc-head");
+    head.appendChild(createEl("span", "sc-title", "DualPage 译文"));
+    const acts = createEl("div", "sc-acts");
+    acts.appendChild(createBtn("sc-btn", "朗读", "speak"));
+    acts.appendChild(createBtn("sc-btn", "复制", "copy"));
+    acts.appendChild(createBtn("sc-close", "✕", "close"));
+    head.appendChild(acts);
+    const body = createEl("div", "sc-body", "翻译中...");
+    selCard.appendChild(head);
+    selCard.appendChild(body);
     shadow.appendChild(selCard);
     positionNear(selCard, rect);
 
     let translated = "";
-    const body = selCard.querySelector(".sc-body");
     selCard.addEventListener("click", (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "close") hideSelection();
@@ -135,14 +173,18 @@
       }
     });
 
-    const resp = await DP.safeSendMessage({ type: "TRANSLATE_BATCH", texts: [text] });
-    if (!selCard) return;
-    if (resp?.ok && resp.translations?.[0]) {
-      translated = resp.translations[0];
-      body.textContent = translated;
-      positionNear(selCard, rect);
-    } else {
-      body.textContent = resp?.error || "翻译失败";
+    try {
+      const resp = await DP.safeSendMessage({ type: "TRANSLATE_BATCH", texts: [text] });
+      if (!selCard) return;
+      if (resp?.ok && resp.translations?.[0]) {
+        translated = resp.translations[0];
+        body.textContent = translated;
+        positionNear(selCard, rect);
+      } else {
+        body.textContent = resp?.error || "翻译失败";
+      }
+    } catch (err) {
+      if (selCard) body.textContent = err?.message || "翻译失败";
     }
   }
 
@@ -151,11 +193,22 @@
     if (!quickMenu || !s) return;
     const isBi = s.displayMode === "bilingual";
     const isAuto = (s.autoTranslateDomains || []).includes(window.location.hostname);
-    quickMenu.innerHTML = `
-      <button type="button" class="m-item" data-act="mode"><span>显示模式</span><span class="m-val on">${isBi ? "双语对照" : "仅译文"}</span></button>
-      <button type="button" class="m-item" data-act="auto"><span>自动翻译本站</span><span class="m-val ${isAuto ? "on" : ""}">${isAuto ? "已开" : "关闭"}</span></button>
-      <button type="button" class="m-item m-danger" data-act="hide"><span>隐藏悬浮球</span></button>
-    `;
+    quickMenu.replaceChildren();
+
+    const modeBtn = createBtn("m-item", null, "mode");
+    modeBtn.appendChild(createEl("span", null, "显示模式"));
+    modeBtn.appendChild(createEl("span", "m-val on", isBi ? "双语对照" : "仅译文"));
+
+    const autoBtn = createBtn("m-item", null, "auto");
+    autoBtn.appendChild(createEl("span", null, "自动翻译本站"));
+    autoBtn.appendChild(createEl("span", isAuto ? "m-val on" : "m-val", isAuto ? "已开" : "关闭"));
+
+    const hideBtn = createBtn("m-item m-danger", null, "hide");
+    hideBtn.appendChild(createEl("span", null, "隐藏悬浮球"));
+
+    quickMenu.appendChild(modeBtn);
+    quickMenu.appendChild(autoBtn);
+    quickMenu.appendChild(hideBtn);
   }
 
   function updatePill() {
@@ -170,13 +223,11 @@
   }
 
   function mountPill(signal) {
-    ensureHost();
+    if (!ensureHost()) return;
     if (pillRoot && pillRoot.isConnected) return;
-    pillRoot = document.createElement("div");
-    pillRoot.className = "pill-root";
+    pillRoot = createEl("div", "pill-root");
 
-    quickMenu = document.createElement("div");
-    quickMenu.className = "menu";
+    quickMenu = createEl("div", "menu");
     quickMenu.addEventListener("click", async (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       const s = DP.translator.getState().settings;
@@ -208,20 +259,13 @@
       }
     });
 
-    pill = document.createElement("div");
-    pill.className = "pill";
-    const btn = document.createElement("button");
-    btn.className = "pill-btn";
-    btn.type = "button";
-    btn.innerHTML = `<span class="pill-logo"><svg viewBox="0 0 100 100" width="14" height="14"><g transform="translate(50 50) skewY(-22) translate(-50 -50)"><rect x="34" y="42" width="46" height="36" rx="10" fill="none" stroke="#18181A" stroke-width="8"/><rect x="16" y="20" width="48" height="38" rx="10" fill="#18181A"/></g></svg></span>`;
-    pillLabel = document.createElement("span");
-    pillLabel.textContent = "翻译";
+    pill = createEl("div", "pill");
+    const btn = createBtn("pill-btn");
+    btn.appendChild(createLogoBadge());
+    pillLabel = createEl("span", null, "翻译");
     btn.appendChild(pillLabel);
 
-    const more = document.createElement("button");
-    more.className = "pill-more";
-    more.type = "button";
-    more.textContent = "⋯";
+    const more = createBtn("pill-more", "⋯");
     more.addEventListener("click", (e) => {
       e.stopPropagation();
       menuOpen = !menuOpen;
@@ -300,9 +344,8 @@
         if (!rect.width && !rect.height) return;
         lastSelText = txt;
         hideSelection();
-        selChip = document.createElement("div");
-        selChip.className = "sel-chip";
-        selChip.innerHTML = `<button type="button" class="chip-btn">划词翻译</button>`;
+        selChip = createEl("div", "sel-chip");
+        selChip.appendChild(createBtn("chip-btn", "划词翻译"));
         selChip.addEventListener("click", (ev) => { ev.stopPropagation(); openSelectionCard(lastSelText, rect); });
         shadow.appendChild(selChip);
         positionNear(selChip, rect);
@@ -323,6 +366,9 @@
     host?.remove();
     host = null;
     shadow = null;
+    pillRoot = null;
+    pill = null;
+    toastEl = null;
   }
 
   DP.ui = { mountPill, updatePill, toast, openSelectionCard, destroy };

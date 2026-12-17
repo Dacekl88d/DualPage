@@ -1,4 +1,4 @@
-// DualPage v3.0 — 模块 1：专注网页整页替换 & 整段双语对照引擎（无任何悬浮 UI 耦合）
+// DualPage v3.1 — 模块 1：专注网页整页替换 & 整段双语对照引擎（针对 x.com / SPA 虚拟滚动与严格站点深度加固）
 (() => {
   const DP = (window.__DP__ = window.__DP__ || {});
 
@@ -11,7 +11,10 @@
     /\b(notranslate|material-icons|material-symbols|google-symbols|google-material-icons|mat-icon|fa|fas|far|fab|fa-[\w-]+|bi-[\w-]+|ri-[\w-]+|codicon|iconfont|glyphicon|lucide)\b/i;
   const ICON_FONT_RE =
     /(material\s*(icons|symbols)|google\s*(symbols|material\s*icons)|font\s*awesome|icomoon|iconfont|codicon|bootstrap-icons|remixicon|ionicons|segoe\s*(fluent|mdl2)|octicon|glyphicon)/i;
-  const BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote, dt, dd, figcaption, td, th, button, a, label, summary, div";
+  // 针对 X/Twitter、Reddit 等重型 SPA 显式识别原子正文容器
+  const ATOMIC_BLOCK_SELECTOR = '[data-testid="tweetText"], [data-testid="UserDescription"], [data-testid="card.layoutSmall.detail"]';
+  const BLOCK_SELECTOR =
+    '[data-testid="tweetText"], [data-testid="UserDescription"], p, h1, h2, h3, h4, h5, h6, li, blockquote, dt, dd, figcaption, td, th, button, a, label, summary, div';
   const NESTED_BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote, table, ul, ol, section, article, div, nav, header, footer";
 
   let isActive = false;
@@ -19,6 +22,8 @@
   let inFlightBatches = 0;
   let hasSentFirstBatch = false;
   let flushTimer = null;
+  let mutTimer = null;
+  const mutQueue = new Set();
 
   const originalTextMap = new WeakMap();
   const originalPlaceholderMap = new WeakMap();
@@ -37,6 +42,24 @@
   let observedElements = new WeakSet();
   let observedShadowRoots = new WeakSet();
 
+  const BI_STYLE_TEXT =
+    `.dp-bi-tag{font-style:normal!important;text-transform:none!important;text-decoration:none!important;letter-spacing:.01em;user-select:text}` +
+    `.dp-bi-tag.dp-bi-block{display:block;margin:5px 0 2px;padding:0;background:none;border:none;color:inherit;font-size:.94em;font-weight:400;line-height:1.62;white-space:normal;word-break:break-word;opacity:.88}` +
+    `h1>.dp-bi-tag.dp-bi-block,h2>.dp-bi-tag.dp-bi-block,h3>.dp-bi-tag.dp-bi-block{font-size:.82em;font-weight:500;line-height:1.42;margin-top:6px;opacity:.9}` +
+    `.dp-bi-tag.dp-bi-inline{display:inline;margin-left:5px;color:inherit;font-size:.88em;font-weight:400;opacity:.78}`;
+
+  function ensurePageStyle() {
+    if (document.getElementById("dp-bi-fallback-style")) return;
+    const parent = document.head || document.documentElement;
+    if (!parent) return;
+    try {
+      const st = document.createElement("style");
+      st.id = "dp-bi-fallback-style";
+      st.textContent = BI_STYLE_TEXT;
+      parent.appendChild(st);
+    } catch {}
+  }
+
   function shouldTranslateText(text, targetLang) {
     if (!text) return false;
     const trimmed = text.trim();
@@ -44,6 +67,7 @@
     if (/^[\d\s.,:%+\-–—/\\|()[\]{}<>@#$^&*_=~`'"!?₽€$¥£·•]+$/.test(trimmed)) return false;
     if (/^(https?:\/\/|www\.|[\w.-]+@[\w.-]+\.\w+)/i.test(trimmed)) return false;
     if (/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/i.test(trimmed)) return false;
+    if (/^@[A-Za-z0-9_]{1,30}$/.test(trimmed)) return false;
 
     if (targetLang === "zh-CN" || targetLang === "zh-TW") {
       const cjk = (trimmed.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -91,14 +115,14 @@
       try {
         const st = document.createElement("style");
         st.setAttribute("data-dp-shadow", "1");
-        st.textContent = `.dp-bi-tag{font-style:normal!important;text-transform:none!important;text-decoration:none!important}.dp-bi-tag.dp-bi-block{display:block;margin:5px 0 2px;font-size:.94em;font-weight:400;line-height:1.62;white-space:normal;word-break:break-word;opacity:.88}.dp-bi-tag.dp-bi-inline{display:inline;margin-left:5px;font-size:.88em;font-weight:400;opacity:.78}`;
+        st.textContent = BI_STYLE_TEXT;
         sr.appendChild(st);
       } catch {}
     }
     if (mutationObserver && !observedShadowRoots.has(sr)) {
       observedShadowRoots.add(sr);
       try {
-        mutationObserver.observe(sr, { childList: true, subtree: true, characterData: true });
+        mutationObserver.observe(sr, { childList: true, subtree: true });
       } catch {}
     }
   }
@@ -137,11 +161,13 @@
 
   function shouldUseInlineBilingual(el, orig) {
     if (!el) return true;
-    if (/^H[1-6]$/.test(el.tagName)) return false;
-    const st = window.getComputedStyle(el);
-    const isRowFlex = st.display.includes("flex") && !st.flexDirection.startsWith("column");
-    const isInline = st.display === "inline" || st.display.startsWith("inline-") || st.whiteSpace === "nowrap";
-    if (isRowFlex || isInline) return true;
+    if (/^H[1-6]$/.test(el.tagName) || el.matches?.(ATOMIC_BLOCK_SELECTOR)) return false;
+    try {
+      const st = window.getComputedStyle(el);
+      const isRowFlex = st.display.includes("flex") && !st.flexDirection.startsWith("column");
+      const isInline = st.display === "inline" || st.display.startsWith("inline-") || st.whiteSpace === "nowrap";
+      if (isRowFlex || isInline) return true;
+    } catch {}
     if (orig.length < 28 && (el.tagName === "BUTTON" || el.tagName === "A" || el.tagName === "LABEL" || el.closest("button, nav, header, [role='button'], [role='tab'], [role='menuitem']"))) {
       return true;
     }
@@ -189,7 +215,7 @@
     return nodes;
   }
 
-  function collectBilingualBlocks(root) {
+  function collectBilingualBlocks(root, scanShadow = false) {
     const blocks = [];
     if (!root || (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) {
       return blocks;
@@ -199,22 +225,35 @@
 
     if (scope.nodeType === Node.ELEMENT_NODE && scope.shadowRoot && !isSkippedElement(scope)) {
       ensureShadowSupport(scope.shadowRoot);
-      blocks.push(...collectBilingualBlocks(scope.shadowRoot));
+      blocks.push(...collectBilingualBlocks(scope.shadowRoot, true));
     }
 
     const candidates = [];
     if (scope.matches?.(BLOCK_SELECTOR)) candidates.push(scope);
     scope.querySelectorAll(BLOCK_SELECTOR).forEach((el) => candidates.push(el));
-    scope.querySelectorAll("*").forEach((el) => {
-      if (el.shadowRoot && !isSkippedElement(el)) {
-        ensureShadowSupport(el.shadowRoot);
-        blocks.push(...collectBilingualBlocks(el.shadowRoot));
-      }
-    });
+
+    if (scanShadow) {
+      scope.querySelectorAll("*").forEach((el) => {
+        if (el.shadowRoot && !isSkippedElement(el)) {
+          ensureShadowSupport(el.shadowRoot);
+          blocks.push(...collectBilingualBlocks(el.shadowRoot, true));
+        }
+      });
+    }
 
     const picked = new Set();
     for (const el of candidates) {
-      if (translatedBlocks.has(el) || isSkippedElement(el) || isElementHidden(el)) continue;
+      if (isSkippedElement(el) || isElementHidden(el)) continue;
+
+      // 兼容 x.com 等 React 虚拟列表回收 DOM：若内容变化则重新翻译
+      const visibleTxt = getVisibleElementText(el);
+      if (!visibleTxt) continue;
+      if (translatedBlocks.has(el)) {
+        if (el.dataset?.dpOrig === visibleTxt) continue;
+        translatedBlocks.delete(el);
+        el.querySelector(":scope > .dp-bi-tag")?.remove();
+      }
+
       let anc = el.parentElement;
       let inside = false;
       while (anc) {
@@ -222,13 +261,14 @@
         anc = anc.parentElement;
       }
       if (inside) continue;
-      if ((el.tagName === "DIV" || el.tagName === "LI" || el.tagName === "TD") && el.querySelector(NESTED_BLOCK_SELECTOR)) {
+
+      const isAtomic = !!el.matches?.(ATOMIC_BLOCK_SELECTOR);
+      if (!isAtomic && (el.tagName === "DIV" || el.tagName === "LI" || el.tagName === "TD") && el.querySelector(NESTED_BLOCK_SELECTOR)) {
         continue;
       }
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      if (rect.width < 42 && rect.height > rect.width * 1.5) continue;
-      if (!getVisibleElementText(el)) continue;
+      if (!isAtomic && rect.width < 42 && rect.height > rect.width * 1.5) continue;
 
       picked.add(el);
       blocks.push(el);
@@ -259,7 +299,11 @@
     if (!el?.isConnected) return;
     const orig = getVisibleElementText(el);
     const t = (trans || "").trim();
-    if (!t || t.toLowerCase() === orig.toLowerCase()) { translatedBlocks.add(el); return; }
+    if (!t || t.toLowerCase() === orig.toLowerCase()) {
+      el.dataset.dpOrig = orig;
+      translatedBlocks.add(el);
+      return;
+    }
     const inline = shouldUseInlineBilingual(el, orig);
     const cls = inline ? "dp-bi-tag dp-bi-inline" : "dp-bi-tag dp-bi-block";
     const text = inline ? ` · ${t}` : t;
@@ -274,6 +318,7 @@
       el.appendChild(span);
       injectedBiEls.add(span);
     }
+    el.dataset.dpOrig = orig;
     translatedBlocks.add(el);
   }
 
@@ -345,9 +390,9 @@
     if (!isActive || (!pendingNodes.size && !pendingBlocks.size && !pendingPlaceholders.size)) return;
     const isFree = !currentSettings || currentSettings.engine === "google" || currentSettings.engine === "browser";
     const isPoll = currentSettings?.engine === "pollinations";
-    const maxItems = !hasSentFirstBatch ? 12 : isFree ? 55 : isPoll ? 16 : 22;
-    const maxChars = !hasSentFirstBatch ? 900 : isFree ? 4200 : isPoll ? 1400 : 1800;
-    const maxConc = isPoll ? 2 : 5;
+    const maxItems = !hasSentFirstBatch ? 12 : isFree ? 28 : isPoll ? 14 : 20;
+    const maxChars = !hasSentFirstBatch ? 800 : isFree ? 1800 : isPoll ? 1200 : 1600;
+    const maxConc = isPoll ? 2 : 4;
 
     while (inFlightBatches < maxConc && (pendingNodes.size || pendingBlocks.size || pendingPlaceholders.size)) {
       const unique = [];
@@ -418,8 +463,29 @@
     } finally {
       inFlightBatches = Math.max(0, inFlightBatches - 1);
       DP.ui?.updatePill?.();
-      if (isActive && (pendingNodes.size || pendingBlocks.size || pendingPlaceholders.size)) scheduleFlush(10);
+      if (isActive && (pendingNodes.size || pendingBlocks.size || pendingPlaceholders.size)) scheduleFlush(15);
     }
+  }
+
+  function flushMutationQueue() {
+    mutTimer = null;
+    if (!isActive || !mutQueue.size) return;
+    const isBi = currentSettings?.displayMode === "bilingual";
+    const fn = [], fb = [], fi = [];
+    for (const node of mutQueue) {
+      if (!node?.isConnected) continue;
+      if (node.nodeType === Node.ELEMENT_NODE && !isSkippedElement(node)) {
+        if (isBi) fb.push(...collectBilingualBlocks(node, false));
+        else fn.push(...collectTextNodes(node));
+        fi.push(...collectPlaceholders(node));
+      } else if (node.nodeType === Node.TEXT_NODE && !isBi) {
+        fn.push(...collectTextNodes(node));
+      }
+    }
+    mutQueue.clear();
+    if (fb.length) enqueueBlocks(fb, true);
+    if (fn.length) enqueueNodes(fn, true);
+    if (fi.length) enqueuePlaceholders(fi);
   }
 
   function startObservers() {
@@ -442,27 +508,23 @@
         { rootMargin: "600px 0px" }
       );
     }
-    if (!mutationObserver) {
+    if (!mutationObserver && document.body) {
       mutationObserver = new MutationObserver((muts) => {
         if (!isActive) return;
-        const isBi = currentSettings?.displayMode === "bilingual";
-        const fn = [], fb = [], fi = [];
         for (const m of muts) {
           if (m.type === "childList") {
             for (const added of m.addedNodes) {
-              if (added.nodeType === Node.ELEMENT_NODE && !isSkippedElement(added)) {
-                if (isBi) fb.push(...collectBilingualBlocks(added));
-                else fn.push(...collectTextNodes(added));
-                fi.push(...collectPlaceholders(added));
-              } else if (added.nodeType === Node.TEXT_NODE && !isBi) {
-                fn.push(...collectTextNodes(added));
+              if (added.nodeType === Node.ELEMENT_NODE && added.id !== "dualpage-ui-host" && !added.classList?.contains("dp-bi-tag")) {
+                mutQueue.add(added);
+              } else if (added.nodeType === Node.TEXT_NODE) {
+                mutQueue.add(added);
               }
             }
           }
         }
-        if (fb.length) enqueueBlocks(fb, true);
-        if (fn.length) enqueueNodes(fn, true);
-        if (fi.length) enqueuePlaceholders(fi);
+        if (mutQueue.size && !mutTimer) {
+          mutTimer = setTimeout(flushMutationQueue, 70);
+        }
       });
       mutationObserver.observe(document.body, { childList: true, subtree: true });
     }
@@ -473,6 +535,9 @@
     mutationObserver = null;
     intersectionObserver?.disconnect();
     intersectionObserver = null;
+    clearTimeout(mutTimer);
+    mutTimer = null;
+    mutQueue.clear();
     observedElements = new WeakSet();
     observedShadowRoots = new WeakSet();
   }
@@ -489,6 +554,9 @@
       if (n.isConnected && originalTextMap.has(n)) n.nodeValue = originalTextMap.get(n);
     }
     translatedNodes.clear();
+    for (const el of translatedBlocks) {
+      if (el?.dataset) delete el.dataset.dpOrig;
+    }
     translatedBlocks.clear();
     for (const el of translatedPlaceholders) {
       if (el.isConnected && originalPlaceholderMap.has(el)) el.setAttribute("placeholder", originalPlaceholderMap.get(el));
@@ -508,13 +576,15 @@
       if (!res?.ok) return;
       currentSettings = res.settings;
     }
+    if (!document.body) return;
+    ensurePageStyle();
     if (isActive) restore();
     isActive = true;
     hasSentFirstBatch = false;
     DP.ui?.updatePill?.();
     startObservers();
     if (currentSettings?.displayMode === "bilingual") {
-      enqueueBlocks(collectBilingualBlocks(document.body), true);
+      enqueueBlocks(collectBilingualBlocks(document.body, true), true);
     } else {
       enqueueNodes(collectTextNodes(document.body), true);
     }
