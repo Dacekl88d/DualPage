@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "workspaceId": "2733b14c-a2a7-4968-adb7-358183505a7c",
+  "repo": {
+    "url": "https://github.com/Dacekl88d/DualPage.git",
+    "owner": "Dacekl88d",
+    "name": "DualPage"
+  },
+  "stitch": {
+    "projectId": "324926589798790018",
+    "projectName": "[Stitch] - DualPage",
+    "referenceScreen": {
+      "id": "node_10117153907799389726",
+      "route": "/guide",
+      "title": "DualPage Guide",
+      "deviceType": "DESKTOP",
+      "extractedAt": "2026-12-28T03:50:03.614Z"
+    },
+    "referenceScreens": [
+      {
+        "id": "node_12686322668735679282",
+        "route": "/popup",
+        "title": "DualPage Popup",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-28T03:49:59.532Z"
+      },
+      {
+        "id": "node_516619033385979570",
+        "route": "/options",
+        "title": "DualPage Options & API",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-28T03:50:01.512Z"
+      },
+      {
+        "id": "node_10117153907799389726",
+        "route": "/guide",
+        "title": "DualPage Guide",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-12-28T03:50:03.614Z"
+      }
+    ]
+  }
+}

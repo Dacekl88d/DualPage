@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip">
-    <img src="https://img.shields.io/badge/一键下载最新安装包-v3.0.0%20ZIP-0071E3?style=for-the-badge&logo=github" alt="一键下载 DualPage 最新安装包" />
+    <img src="https://img.shields.io/badge/一键下载最新安装包-v3.2.0%20ZIP-0071E3?style=for-the-badge&logo=github" alt="一键下载 DualPage 最新安装包" />
   </a>
   <a href="https://github.com/Dacekl88d/DualPage/releases/latest">
     <img src="https://img.shields.io/badge/查看历史版本-Releases-1D1D1F?style=for-the-badge" alt="查看 Releases" />
@@ -27,7 +27,8 @@
 - **整段无感双语对照**：按完整语义段落翻译，无色块、无竖线，融入网页原本排版，按钮与导航栏不撑破布局。
 - **全免费视频实时双语字幕（YouTube / 全网 HTML5 `<video>`）**：开启视频 CC 字幕即自动叠加极简毛玻璃中英双语字幕，支持全屏与「双语 / 仅译文」切换，0 延迟、0 显卡占用。
 - **划词沉浸式对照**：选中任意外语片段弹出双按钮毛玻璃条——`划词翻译`（弹窗支持复制与朗读）或 `沉浸对照`（直接在该段下方插入双语译文）。
-- **可拖动毛玻璃悬浮球 & 右键菜单**：内置 DualPage 矢量 Logo，支持全屏拖动、左右贴边吸附、跨页记住位置，点 `⋯` 或右键菜单即可一键控制。
+- **Apple 风格液态玻璃悬浮胶囊**：无边框矢量 Logo，翻译中有流光、完成时轻弹，支持全屏拖动、左右弹性贴边、跨页记住位置，点 `⋯` 可切换显示模式、自动翻译本站或重新扫描本页。
+- **深度适配 x.com**：推文、引用推、简介和长文按原段落换行对照翻译，点「显示更多」展开后自动重译，滚动加载与虚拟列表回收也不漏翻；严格 CSP / Trusted Types 下同样可用。
 - **多引擎 + 开放任意自定义 API**：
   - **免 Key 开箱即用**：Google 网页（默认极速）、浏览器原生本地离线翻译（Chrome/Edge 内置 AI）、Pollinations 开源 AI（含文字与视觉识图），支持三级自动切换兜底。
   - **自带 Key / 自定义 API**：独立极简配置页，多平台 Key 独立保存，支持智谱 GLM（自动复用免费视觉模型 `glm-4v-flash`）、硅基流动（自动调用免费视觉模型 `Qwen2.5-VL`）、DeepSeek、Google Gemini 及任意 OpenAI 兼容接口 / 本地 Ollama。

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta charset="UTF-8">
+  <title>DualPage</title>
+  <style data-stitch-inlined="popup.css">:root{--bg:#F2F2F7;--card:#FFFFFF;--card-hover:#F9F9FB;--card-sub:#FAFAFC;--text:#1C1C1E;--text-sec:#8E8E93;--text-sec2:#636366;--sep:rgba(0,0,0,0.08);--pill-bg:rgba(118,118,128,0.12);--switch-off:#E9E9EB;--blue:#007AFF;--blue-soft:rgba(0,122,255,0.12);--green:#34C759;--red:#FF3B30;--ease-spring:cubic-bezier(0.34,1.36,0.64,1);--ease-apple:cubic-bezier(0.22,1,0.36,1)}@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;--card-hover:#222225;--card-sub:#242426;--text:#F5F5F7;--text-sec:#8E8E93;--text-sec2:#AEAEB2;--sep:rgba(255,255,255,0.09);--pill-bg:rgba(118,118,128,0.28);--switch-off:#39393D;--blue:#0A84FF;--blue-soft:rgba(10,132,255,0.18);--green:#30D158;--red:#FF453A}}*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}html,body{width:348px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;border-radius:20px}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(142,142,147,0.35);border-radius:999px}.ios-app{padding:13px 13px 10px;display:flex;flex-direction:column;border-radius:20px}@keyframes dpPopIn{from{opacity:0;transform:translateY(6px) scale(0.985)}to{opacity:1;transform:translateY(0) scale(1)}}.anim-in{animation:dpPopIn 0.36s var(--ease-apple) both}.d0{animation-delay:0ms}.d1{animation-delay:35ms}.d2{animation-delay:70ms}.d3{animation-delay:105ms}.d4{animation-delay:140ms}.ios-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding:0 2px}.ios-top-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--pill-bg);margin-bottom:10px}.top-tab-thumb{position:absolute;top:3px;left:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,0.14),inset 0 0.5px 0 rgba(255,255,255,0.14);transition:transform 0.34s var(--ease-spring);pointer-events:none;z-index:0}.ios-top-tabs.is-video .top-tab-thumb{transform:translateX(100%)}.top-tab-btn{position:relative;z-index:1;border:none;background:transparent;height:30px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-sec2);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:color 0.2s ease,transform 0.16s ease}.top-tab-btn:active{transform:scale(0.96)}.top-tab-btn.is-active{color:var(--text)}.ios-pane{display:flex;flex-direction:column;animation:dpPopIn 0.24s var(--ease-apple) both}.ios-brand{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}.ios-logo-wrap{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--text);flex-shrink:0;transition:transform 0.32s var(--ease-spring)}.ios-logo-svg{width:26px;height:26px;display:block}.logo-front,.logo-back{transition:transform 0.36s var(--ease-spring),opacity 0.25s ease}.ios-brand:hover .ios-logo-wrap{transform:scale(1.06)}.ios-brand:hover .logo-front{transform:translate(-2.6px,-2.2px)}.ios-brand:hover .logo-back{transform:translate(2.6px,2.2px);opacity:0.95}.ios-brand:active .ios-logo-wrap{transform:scale(0.92)}.ios-title-group{min-width:0}.ios-title-group h1{font-size:15.5px;font-weight:700;letter-spacing:-0.25px;line-height:1.18}.ios-host{font-size:11.5px;color:var(--text-sec);max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}.ios-header-right{display:flex;align-items:center;gap:5px;flex-shrink:0}.ios-kbd{font-size:11px;font-weight:600;padding:4px 8.5px;border-radius:999px;border:none;cursor:pointer;transition:transform 0.22s var(--ease-spring),background 0.18s ease,opacity 0.18s ease}.ios-kbd:active{transform:scale(0.92)}.ios-kbd-btn{color:var(--blue);background:var(--blue-soft)}.ios-kbd-btn:hover{background:rgba(10,132,255,0.24)}.ios-kbd-btn-ghost{color:var(--text-sec2);background:var(--pill-bg)}.ios-kbd-btn-ghost:hover{color:var(--text)}.ios-hero{margin-bottom:10px}@keyframes dpBtnSheen{0%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(260%) skewX(-18deg)}}@keyframes dpRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:0.45}100%{transform:translate(-50%,-50%) scale(2.8);opacity:0}}@keyframes dpDotBreath{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.38);opacity:0.6}}.ios-primary-btn{position:relative;overflow:hidden;width:100%;height:42px;border:none;border-radius:999px;background:linear-gradient(180deg,#1E90FF 0%,var(--blue) 100%);color:#FFFFFF;font-size:14.5px;font-weight:600;letter-spacing:-0.1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35),0 6px 16px rgba(0,122,255,0.30);transition:transform 0.24s var(--ease-spring),background 0.26s ease,box-shadow 0.26s ease}.ios-primary-btn::after{content:"";position:absolute;top:0;left:0;width:42%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);transform:translateX(-140%) skewX(-18deg);pointer-events:none}.ios-primary-btn:hover{transform:translateY(-1px);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.42),0 9px 22px rgba(0,122,255,0.38)}.ios-primary-btn:hover::after{animation:dpBtnSheen 0.85s var(--ease-apple) forwards}.ios-primary-btn:active{transform:scale(0.965);transition-duration:0.1s}.ios-primary-btn.active{background:linear-gradient(180deg,#3CD766 0%,var(--green) 100%);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35),0 6px 18px rgba(52,199,89,0.34)}.ios-primary-btn.active:hover{box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.42),0 9px 22px rgba(52,199,89,0.42)}.btn-ripple{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.55);pointer-events:none;opacity:0;left:50%;top:50%}.btn-ripple.play{animation:dpRipple 0.55s var(--ease-apple) forwards}.btn-dot{position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.96);display:none}.ios-primary-btn.active .btn-dot{display:inline-block;animation:dpDotBreath 1.8s ease-in-out infinite}#toggleBtnText{position:relative;z-index:1}.ios-section-title{font-size:11.5px;font-weight:500;color:var(--text-sec);padding:0 14px 4px;margin-top:1px}.ios-group{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:8px;border:0.5px solid var(--sep)}.ios-row{min-height:36px;width:100%;padding:5.5px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;border:none;background:transparent;color:inherit;text-align:left;transition:background 0.16s ease}.ios-range-wrap{display:inline-flex;align-items:center;gap:8px}.ios-range{-webkit-appearance:none;appearance:none;width:112px;height:4px;border-radius:999px;background:var(--pill-bg);outline:none;cursor:pointer}.ios-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#FFFFFF;border:0.5px solid rgba(0,0,0,0.14);box-shadow:0 1.5px 5px rgba(0,0,0,0.26);cursor:pointer;transition:transform 0.18s var(--ease-spring)}.ios-range::-webkit-slider-thumb:hover{transform:scale(1.14)}.ios-range::-webkit-slider-thumb:active{transform:scale(0.95)}.ios-range-val{font-size:11.5px;font-weight:600;color:var(--blue);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}.ios-row+.ios-row::before{content:"";position:absolute;top:0;left:15px;right:15px;height:0.5px;background:var(--sep)}.ios-row-clickable,.ios-row-btn{cursor:pointer;user-select:none}.ios-row-clickable:hover,.ios-row-btn:hover{background:var(--card-hover)}.ios-row-btn:active{background:var(--pill-bg)}.ios-label{font-size:13.5px;color:var(--text)}.ios-label-stack{display:flex;flex-direction:column;gap:1px;padding:1px 0}.ios-sublabel{font-size:11px;color:var(--text-sec);line-height:1.25}.ios-chevron{font-size:12.5px;color:var(--text-sec);font-weight:500;transition:transform 0.24s var(--ease-spring),color 0.18s ease}.ios-row-btn:hover .ios-chevron{color:var(--text)}.ios-segmented{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--pill-bg);padding:2.5px;border-radius:999px;min-width:136px}.seg-thumb{position:absolute;top:2.5px;left:2.5px;bottom:2.5px;width:calc(50% - 2.5px);border-radius:999px;background:var(--card);box-shadow:0 1.5px 4px rgba(0,0,0,0.16),0 0.5px 0 rgba(255,255,255,0.12) inset;transition:transform 0.34s var(--ease-spring);pointer-events:none;z-index:0}.ios-segmented.is-bilingual .seg-thumb{transform:translateX(100%)}.seg-btn{position:relative;z-index:1;border:none;background:transparent;padding:4.5px 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--text-sec2);cursor:pointer;white-space:nowrap;transition:color 0.2s ease,transform 0.16s ease}.seg-btn:active{transform:scale(0.95)}.seg-btn.active{color:var(--text);font-weight:600}.ios-inline-select{border:none;background:transparent;color:var(--blue);font-size:13px;font-weight:500;text-align:right;text-align-last:right;outline:none;cursor:pointer;max-width:190px}.ios-inline-select option{background:var(--card);color:var(--text)}.ios-inline-select-wide{max-width:220px}.ios-switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}.ios-switch input{opacity:0;width:0;height:0}.ios-slider{position:absolute;inset:0;background:var(--switch-off);border-radius:999px;transition:background 0.24s ease}.ios-slider::before{content:"";position:absolute;width:20px;height:20px;left:2px;top:2px;background:#FFFFFF;border-radius:999px;box-shadow:0 2px 5px rgba(0,0,0,0.22);transition:transform 0.3s var(--ease-spring),width 0.18s var(--ease-apple)}.ios-row-clickable:active .ios-slider::before,.ios-switch:active .ios-slider::before{width:25px}.ios-switch input:checked+.ios-slider{background:var(--green)}.ios-switch input:checked+.ios-slider::before{transform:translateX(18px)}.ios-row-clickable:active .ios-switch input:checked+.ios-slider::before,.ios-switch:active input:checked+.ios-slider::before{transform:translateX(13px)}.ios-count-badge{min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--blue);color:#FFFFFF;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.ios-ai-fields,.ios-glossary-box{border-top:0.5px solid var(--sep);background:var(--card-sub);animation:dpPopIn 0.24s var(--ease-apple) both}.video-hero-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.video-scan-btn{flex:1;height:38px;font-size:13.5px}.video-clear-btn{height:38px;padding:0 14px;border-radius:999px;border:0.5px solid var(--sep);background:var(--card);color:var(--text-sec2);font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0;transition:transform 0.2s var(--ease-spring),color 0.16s ease,background 0.16s ease}.video-clear-btn:hover{color:var(--text);background:var(--card-hover)}.video-clear-btn:active{transform:scale(0.94)}.video-meta-row{font-size:11.5px;color:var(--text-sec);padding:0 6px 7px;display:flex;align-items:center;justify-content:space-between}.video-cards-wrap{max-height:365px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:6px}.ios-video-item{background:var(--card);border:0.5px solid var(--sep);border-radius:18px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;transition:background 0.16s ease}.ios-video-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.ios-video-thumb{width:48px;height:34px;border-radius:9px;object-fit:cover;background:var(--pill-bg);flex-shrink:0}.ios-video-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}.ios-video-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.ios-fmt-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--blue-soft);color:var(--blue);letter-spacing:0.02em}.ios-fmt-tag.hls{background:rgba(245,158,11,0.16);color:#D97706}@media (prefers-color-scheme:dark){.ios-fmt-tag.hls{color:#FBBF24}}.ios-video-stat{font-size:11px;color:var(--text-sec);font-variant-numeric:tabular-nums}.ios-video-name{font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ios-video-host{font-size:11px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ios-video-acts{display:flex;align-items:center;gap:6px}.ios-vid-dl,.ios-vid-copy{border:none;font-size:12px;font-weight:600;height:30px;padding:0 13px;border-radius:999px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;transition:transform 0.18s var(--ease-spring),opacity 0.16s ease}.ios-vid-dl:active,.ios-vid-copy:active{transform:scale(0.94)}.ios-vid-dl:disabled{opacity:0.65;cursor:wait}.ios-vid-dl{flex:1;background:var(--blue);color:#FFFFFF}.ios-vid-dl:hover{opacity:0.92}.ios-vid-copy{background:var(--pill-bg);color:var(--text-sec2)}.ios-vid-copy:hover{color:var(--text)}.ios-hls-prog{height:4px;border-radius:999px;background:var(--pill-bg);overflow:hidden}.ios-hls-prog-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--blue),#38BDF8);transition:width 0.18s ease}.ios-video-empty-card{background:var(--card);border:0.5px solid var(--sep);border-radius:20px;padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}.ios-video-empty-title{font-size:13.5px;font-weight:600;color:var(--text)}.ios-video-empty-desc{font-size:12px;line-height:1.55;color:var(--text-sec)}.ios-video-note{background:var(--card);border:0.5px solid var(--sep);border-radius:18px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}.ios-video-note-text{font-size:12px;line-height:1.5;color:var(--text-sec2)}.ios-video-note-acts{display:flex;gap:7px}.ios-input-row{display:flex;align-items:center;padding:7px 13px;gap:10px;border-bottom:0.5px solid var(--sep)}.ios-input-label{font-size:12.5px;color:var(--text-sec2);width:56px;flex-shrink:0}.ios-input-row input{flex:1;border:none;background:transparent;font-size:12.5px;color:var(--text);outline:none;text-align:right}.ios-glossary-box textarea{width:100%;border:none;background:transparent;color:var(--text);font-size:12.5px;line-height:1.5;padding:9px 13px 5px;resize:vertical;outline:none;font-family:inherit}.ios-ai-save-wrap{padding:7px 13px;display:flex;justify-content:flex-end;gap:8px}.ios-tint-btn,.ios-ghost-btn{border:none;font-size:12px;font-weight:600;padding:5.5px 13px;border-radius:999px;cursor:pointer;transition:transform 0.2s var(--ease-spring),opacity 0.16s ease}.ios-tint-btn:active,.ios-ghost-btn:active{transform:scale(0.94)}.ios-tint-btn{background:var(--blue-soft);color:var(--blue)}.ios-ghost-btn{background:var(--pill-bg);color:var(--text-sec2)}.hidden{display:none!important}.ios-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;padding:1px 2px 0}.ios-cache-pill{border:none;background:var(--pill-bg);color:var(--text-sec2);font-size:11px;font-weight:500;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:transform 0.22s var(--ease-spring),background 0.18s ease,color 0.18s ease}.ios-cache-pill:hover{background:rgba(142,142,147,0.28);color:var(--text)}.ios-cache-pill:active{transform:scale(0.92)}.cache-dot{width:5px;height:5px;border-radius:50%;background:var(--green);opacity:0.85}.ios-cache-pill.is-empty .cache-dot{background:var(--text-sec);opacity:0.5}.ios-status{font-size:11.5px;text-align:right;color:var(--green);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.ios-status.error{color:var(--red)}@media (prefers-reduced-motion:reduce){.anim-in,.ios-primary-btn::after,.ios-primary-btn.active .btn-dot,.btn-ripple.play{animation:none!important}.seg-thumb,.ios-slider::before,.ios-logo-wrap,.logo-front,.logo-back{transition-duration:0.01ms!important}}</style>
+
+<style>
+  html, body { min-width: 0 !important; width: 100% !important; min-height: 100vh; margin: 0 !important; display: flex; justify-content: center; align-items: flex-start; padding: 14px 0; }
+  .ios-app { width: 348px; }
+  .anim-in, .ios-pane, .ios-ai-fields, .ios-glossary-box { animation: none !important; opacity: 1 !important; transform: none !important; }
+</style>
+
+</head>
+<body>
+  <div class="ios-app">
+    <header class="ios-header anim-in d0">
+      <div class="ios-brand" id="popupBrandLink" title="打开 DualPage 主页">
+        <span class="ios-logo-wrap" aria-hidden="true">
+          <svg class="ios-logo-svg" viewBox="0 0 100 100">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.72" />
+              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+            </g>
+          </svg>
+        </span>
+        <div class="ios-title-group">
+          <h1>DualPage</h1>
+          <p class="ios-host" id="currentHost">stitch.google.com</p>
+        </div>
+      </div>
+      <div class="ios-header-right">
+        <button type="button" id="openOptionsBtn" class="ios-kbd ios-kbd-btn" title="打开独立 API 与高级配置页">API配置</button>
+        <button type="button" id="openGuideBtn" class="ios-kbd ios-kbd-btn-ghost" title="打开网页使用说明">说明</button>
+      </div>
+    </header>
+
+    <!-- 顶层双模式切换胶囊（网页翻译 / 网页视频，一眼直达不翻菜单） -->
+    <div class="ios-top-tabs anim-in d0" id="mainTabSeg" role="tablist">
+      <span class="top-tab-thumb" aria-hidden="true"></span>
+      <button type="button" class="top-tab-btn is-active" data-tab="translate" role="tab">网页翻译</button>
+      <button type="button" class="top-tab-btn" data-tab="video" role="tab">
+        <span>网页视频</span>
+        <span class="ios-count-badge" id="videoCountBadge">2</span>
+      </button>
+    </div>
+
+    <!-- ================= 视图 1：纯净网页翻译 ================= -->
+    <section id="paneTranslate" class="ios-pane">
+      <div class="ios-hero anim-in d1">
+        <button id="toggleBtn" class="ios-primary-btn" type="button">
+          <span class="btn-ripple" id="btnRipple" aria-hidden="true"></span>
+          <span class="btn-dot" aria-hidden="true"></span>
+          <span id="toggleBtnText">开始实时翻译</span>
+        </button>
+      </div>
+
+      <!-- 分组 1：显示与站点 -->
+      <div class="ios-section-title anim-in d2">显示与站点</div>
+      <div class="ios-group anim-in d2">
+        <div class="ios-row ios-row-segment">
+          <span class="ios-label">显示模式</span>
+          <div class="ios-segmented is-bilingual" id="displayModeSegment">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="seg-btn" data-value="replace">仅译文</button>
+            <button type="button" class="seg-btn active" data-value="bilingual">双语对照</button>
+          </div>
+        </div>
+
+        <div class="ios-row">
+          <span class="ios-label">目标语言</span>
+          <select id="targetLangSelect" class="ios-inline-select">
+            <option value="zh-CN">简体中文</option>
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+
+        <label class="ios-row ios-row-clickable">
+          <span class="ios-label">始终自动翻译当前网站</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="autoDomainCheck">
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- 分组 2：翻译引擎 -->
+      <div class="ios-section-title anim-in d3">翻译引擎</div>
+      <div class="ios-group anim-in d3">
+        <div class="ios-row">
+          <span class="ios-label">引擎</span>
+          <select id="engineSelect" class="ios-inline-select ios-inline-select-wide">
+            <option value="google">Google 网页（免 Key 极速推荐）</option>
+            <option value="browser">浏览器本地 AI（离线免 Key）</option>
+            <option value="pollinations">免费 AI · Pollinations（免 Key）</option>
+            <option value="zhipu">免费 AI · 智谱 GLM-4-Flash</option>
+            <option value="siliconflow">免费 AI · 硅基流动 Qwen</option>
+            <option value="deepseek">AI · DeepSeek</option>
+            <option value="openai">自定义 API（OpenAI 兼容）</option>
+            <option value="gemini">AI · Gemini</option>
+          </select>
+        </div>
+
+        <div id="aiConfigBox" class="ios-ai-fields hidden">
+          <div class="ios-input-row">
+            <span class="ios-input-label">API Key</span>
+            <input type="password" id="aiApiKey" placeholder="填入 API Key">
+          </div>
+          <div class="ios-input-row" id="baseUrlField">
+            <span class="ios-input-label">接口地址</span>
+            <input type="text" id="aiBaseUrl" placeholder="https://api.deepseek.com/v1">
+          </div>
+          <div class="ios-input-row">
+            <span class="ios-input-label">模型名称</span>
+            <input type="text" id="aiModel" placeholder="deepseek-chat">
+          </div>
+          <div class="ios-ai-save-wrap">
+            <button type="button" id="testEngineBtn" class="ios-ghost-btn">测试连接</button>
+            <button type="button" id="saveAiBtn" class="ios-tint-btn">保存并应用</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分组 3：智能功能与术语 -->
+      <div class="ios-section-title anim-in d4">智能功能</div>
+      <div class="ios-group anim-in d4">
+        <label class="ios-row ios-row-clickable">
+          <div class="ios-label-stack">
+            <span class="ios-label">划词即译（带朗读/复制）</span>
+            <span class="ios-sublabel">选中网页文字自动弹出译文气泡</span>
+          </div>
+          <span class="ios-switch">
+            <input type="checkbox" id="selectionCheck" checked>
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+
+        <label class="ios-row ios-row-clickable">
+          <div class="ios-label-stack">
+            <span class="ios-label">术语库精准优化</span>
+            <span class="ios-sublabel">优先应用内置与自定义术语对照</span>
+          </div>
+          <span class="ios-switch">
+            <input type="checkbox" id="glossaryCheck" checked>
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+
+        <label class="ios-row ios-row-clickable">
+          <span class="ios-label">显示可拖动悬浮球</span>
+          <span class="ios-switch">
+            <input type="checkbox" id="floatingBtnCheck" checked>
+            <span class="ios-slider"></span>
+          </span>
+        </label>
+
+        <div class="ios-row ios-row-slider" id="floatingScaleRow">
+          <span class="ios-label">悬浮球大小</span>
+          <div class="ios-range-wrap">
+            <input type="range" id="floatingScaleRange" class="ios-range" min="75" max="130" step="5" value="100" title="拖动调整悬浮球大小，双击恢复 100%">
+            <span class="ios-range-val" id="floatingScaleVal">100%</span>
+          </div>
+        </div>
+
+        <button type="button" id="toggleGlossaryEditor" class="ios-row ios-row-btn">
+          <span class="ios-label">自定义术语表</span>
+          <span class="ios-chevron" id="glossaryChevron">展开 ›</span>
+        </button>
+
+        <div id="customGlossaryBox" class="ios-glossary-box hidden">
+          <textarea id="customGlossaryInput" rows="3" placeholder="每行一条，格式：原文=译文
+例如：Фулфилмент=官方仓履约"></textarea>
+          <div class="ios-ai-save-wrap">
+            <button type="button" id="saveGlossaryBtn" class="ios-tint-btn">保存术语表</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 视图 2：独立网页视频下载工作台 ================= -->
+    <section id="paneVideo" class="ios-pane hidden">
+      <div class="video-hero-bar">
+        <button type="button" id="rescanVideoBtn" class="ios-primary-btn video-scan-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          <span id="rescanVideoText">深度扫描当前页视频</span>
+        </button>
+        <button type="button" id="clearVideoBtn" class="video-clear-btn" title="清空当前页已捕获列表">清空</button>
+      </div>
+
+      <div class="video-meta-row">
+        <span id="videoPanelHint">自动嗅探网络流 + 全框架 DOM</span>
+      </div>
+
+      <div id="videoList" class="video-cards-wrap"></div>
+    </section>
+
+    <footer class="ios-footer anim-in d4">
+      <button type="button" id="clearCacheBtn" class="ios-cache-pill" title="点击清空本地译文缓存">
+        <span class="cache-dot" aria-hidden="true"></span>
+        <span id="cacheInfoText">缓存 128 条 · 清空</span>
+      </button>
+      <div id="statusMsg" class="ios-status"></div>
+    </footer>
+  </div>
+  
+  
+</body>
+</html>

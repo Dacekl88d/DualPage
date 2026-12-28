@@ -1,12 +1,25 @@
-/* DualPage v3.0 — 仅保留注入网页正文的极简双语排版样式（所有悬浮 UI 已隔离在 Shadow DOM 内） */
-@keyframes dpBiFadeIn {
-  from {
+/* DualPage v3.2 — 正文双语对照样式（含 x.com 深度适配与柔滑入场动效） */
+@keyframes dpBiGlideIn {
+  0% {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(6px) scale(0.992);
+    filter: blur(2.5px);
   }
-  to {
-    opacity: 0.88;
-    transform: translateY(0);
+  100% {
+    opacity: 0.92;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes dpBiInlinePop {
+  0% {
+    opacity: 0;
+    filter: blur(1.5px);
+  }
+  100% {
+    opacity: 0.8;
+    filter: blur(0);
   }
 }
 
@@ -20,18 +33,34 @@
 
 .dp-bi-tag.dp-bi-block {
   display: block;
-  margin: 5px 0 2px;
+  margin: 6px 0 3px;
   padding: 0;
   background: none;
   border: none;
   color: inherit;
   font-size: 0.94em;
   font-weight: 400;
-  line-height: 1.62;
-  white-space: normal;
+  line-height: 1.64;
+  white-space: pre-wrap;
   word-break: break-word;
-  opacity: 0.88;
-  animation: dpBiFadeIn 0.18s ease-out;
+  opacity: 0.92;
+  animation: dpBiGlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dp-bi-tag.dp-x-trans {
+  display: block;
+  margin: 7px 0 4px;
+  padding: 5px 0 5px 11px;
+  border-left: 2.5px solid rgba(29, 155, 240, 0.56);
+  border-radius: 2px;
+  color: inherit;
+  font-size: 0.95em;
+  font-weight: 400;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0.94;
+  animation: dpBiGlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 h1 > .dp-bi-tag.dp-bi-block,
@@ -39,9 +68,9 @@ h2 > .dp-bi-tag.dp-bi-block,
 h3 > .dp-bi-tag.dp-bi-block {
   font-size: 0.82em;
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.44;
   margin-top: 6px;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .dp-bi-tag.dp-bi-inline {
@@ -50,5 +79,14 @@ h3 > .dp-bi-tag.dp-bi-block {
   color: inherit;
   font-size: 0.88em;
   font-weight: 400;
-  opacity: 0.78;
+  opacity: 0.8;
+  animation: dpBiInlinePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-bi-tag.dp-bi-block,
+  .dp-bi-tag.dp-x-trans,
+  .dp-bi-tag.dp-bi-inline {
+    animation: none;
+  }
 }

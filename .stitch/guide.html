@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0">
+  <title>DualPage — 双面阅读，如原生般自然</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png">
+  <style>:root{--bg:#FFFFFF;--surface:#F7F7F7;--surface-2:#EFEFF1;--surface-white:#FFFFFF;--ink:#000000;--text:#0D0D0D;--text-sec:#66666B;--text-tert:#8E8E93;--border:rgba(0,0,0,0.08);--border-soft:rgba(0,0,0,0.05);--blue:#0077FF;--blue-deep:#190096;--blue-sky:#74D0FF;--green:#16A34A;--notch-bg:#000000;--notch-text:#FFFFFF;--pill-dark-bg:#000000;--pill-dark-fg:#FFFFFF;--pill-light-bg:#FFFFFF;--pill-light-fg:#000000;--font-sans:"Inter Display","Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--font-serif:"Instrument Serif","Playfair Display","Songti SC","STSong",Georgia,serif;--font-mono:"Fragment Mono","JetBrains Mono","SF Mono",ui-monospace,Consolas,monospace;--ease-out:cubic-bezier(0.22,1,0.36,1);--ease-spring:cubic-bezier(0.34,1.36,0.64,1)}:root[data-theme="dark"]{--bg:#09090B;--surface:#141417;--surface-2:#1D1D22;--surface-white:#1C1C21;--ink:#FFFFFF;--text:#F5F5F7;--text-sec:#A1A1AA;--text-tert:#71717A;--border:rgba(255,255,255,0.10);--border-soft:rgba(255,255,255,0.06);--notch-bg:#000000;--pill-dark-bg:#FFFFFF;--pill-dark-fg:#000000;--pill-light-bg:rgba(255,255,255,0.12);--pill-light-fg:#FFFFFF}*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}html{scroll-behavior:smooth;background:var(--bg)}body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;transition:background 0.3s ease,color 0.3s ease}a{color:inherit;text-decoration:none}button{font-family:inherit}.notch-nav-wrap{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:center;pointer-events:none}.notch-nav-shell{position:relative;display:flex;align-items:flex-start;pointer-events:auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,0.16))}.notch-ear{width:22px;height:22px;display:block;flex-shrink:0;color:var(--notch-bg)}.notch-nav{height:52px;padding:0 10px 0 14px;background:var(--notch-bg);color:var(--notch-text);border-radius:0 0 22px 22px;display:flex;align-items:center;gap:22px}.nav-brand{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;letter-spacing:-0.02em;color:#FFFFFF;white-space:nowrap}.nav-brand img{width:24px;height:24px;border-radius:6px;display:block}.nav-links{display:flex;align-items:center;gap:4px}.nav-links a{font-size:13px;font-weight:500;color:rgba(255,255,255,0.68);padding:6px 10px;border-radius:999px;transition:color 0.18s ease,background 0.18s ease;white-space:nowrap}.nav-links a:hover,.nav-links a.is-active{color:#FFFFFF;background:rgba(255,255,255,0.12)}.nav-right{display:flex;align-items:center;gap:6px}.nav-lang-btn{height:32px;padding:0 11px;border-radius:999px;border:none;background:rgba(255,255,255,0.10);color:rgba(255,255,255,0.90);font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:0.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background 0.18s ease,transform 0.22s var(--ease-spring)}.nav-lang-btn:hover{background:rgba(255,255,255,0.18);transform:scale(1.04)}.nav-icon-btn{width:32px;height:32px;border-radius:999px;border:none;background:rgba(255,255,255,0.10);color:rgba(255,255,255,0.86);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background 0.18s ease,transform 0.22s var(--ease-spring)}.nav-icon-btn:hover{background:rgba(255,255,255,0.18);transform:scale(1.06)}.nav-cta{height:34px;padding:0 15px;border-radius:999px;background:#FFFFFF;color:#000000;font-size:13px;font-weight:600;letter-spacing:-0.01em;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:transform 0.22s var(--ease-spring),opacity 0.18s ease}.nav-cta:hover{transform:scale(1.03);opacity:0.94}.reveal{opacity:0;transform:translateY(20px);filter:blur(6px);transition:opacity 0.65s var(--ease-out),transform 0.7s var(--ease-out),filter 0.65s var(--ease-out)}.reveal.is-visible{opacity:1;transform:translateY(0);filter:blur(0)}.reveal.d1{transition-delay:0.06s}.reveal.d2{transition-delay:0.12s}.reveal.d3{transition-delay:0.18s}.hero{position:relative;padding:118px 24px 56px;overflow:hidden;background:radial-gradient(120% 52%at 50% 96%,rgba(164,224,152,0.34) 0%,rgba(120,210,255,0.18) 38%,transparent 72%),linear-gradient(180deg,#190096 0%,#006EFF 22%,#5AC2FF 52%,#B8E6FF 74%,var(--bg) 98%)}:root[data-theme="dark"] .hero{background:radial-gradient(90% 48%at 50% 82%,rgba(0,128,255,0.22) 0%,transparent 70%),linear-gradient(180deg,#12006B 0%,#0047B3 28%,#002359 58%,var(--bg) 98%)}.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,transparent 0%,var(--bg) 100%);pointer-events:none}.hero-inner{position:relative;z-index:2;max-width:1020px;margin:0 auto;text-align:center}.hero-kicker{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,0.16);border:0.5px solid rgba(255,255,255,0.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#FFFFFF;font-size:12.5px;font-weight:600;letter-spacing:0.01em;margin-bottom:20px}.kicker-dot{width:6px;height:6px;border-radius:50%;background:#86EFAC;box-shadow:0 0 8px rgba(134,239,172,0.9)}.hero-title{font-size:clamp(44px,6.8vw,76px);font-weight:700;line-height:1.04;letter-spacing:-0.048em;color:#FFFFFF;margin-bottom:18px;text-shadow:0 2px 24px rgba(10,20,80,0.18)}.hero-title .serif-accent{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-0.02em;color:rgba(255,255,255,0.96)}.hero-sub{max-width:580px;margin:0 auto 28px;font-size:clamp(15.5px,1.8vw,18.5px);line-height:1.55;letter-spacing:-0.01em;color:rgba(255,255,255,0.90);font-weight:450}.hero-ctas{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.cta-btn{height:50px;padding:0 24px;border-radius:100px;font-size:15px;font-weight:600;letter-spacing:-0.015em;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;border:none;transition:transform 0.25s var(--ease-spring),box-shadow 0.25s ease,opacity 0.2s ease}.cta-btn:hover{transform:translateY(-2px) scale(1.02)}.cta-btn:active{transform:scale(0.97)}.cta-black{background:#000000;color:#FFFFFF;box-shadow:0 12px 28px rgba(0,0,0,0.24)}.cta-white{background:#FFFFFF;color:#000000;box-shadow:0 10px 24px rgba(0,28,84,0.14)}.hero-meta{font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,0.84);margin-bottom:42px;letter-spacing:0}.hero-stage{position:relative;max-width:940px;margin:0 auto;padding:12px;border-radius:30px;background:rgba(255,255,255,0.34);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,0.45),inset 0 4px 12px rgba(255,255,255,0.32),inset 0-1px 0 rgba(255,255,255,0.55),0 26px 70px rgba(8,30,88,0.22)}:root[data-theme="dark"] .hero-stage{background:rgba(20,22,30,0.56);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2),0 26px 70px rgba(0,0,0,0.58)}.stage-screen{position:relative;border-radius:21px;background:#0D0F14;color:#F3F4F6;overflow:hidden;border:0.5px solid rgba(255,255,255,0.12);text-align:left;min-height:410px}.stage-notch-wrap{display:flex;justify-content:center;padding-bottom:14px}.stage-notch{background:#000000;border-radius:0 0 18px 18px;padding:8px 10px 9px;display:inline-flex;align-items:center;gap:4px;border:0.5px solid rgba(255,255,255,0.10);border-top:none;flex-wrap:wrap;justify-content:center}.stage-tab{border:none;background:transparent;color:rgba(255,255,255,0.64);font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.2s ease,color 0.2s ease,transform 0.2s var(--ease-spring)}.stage-tab:hover{color:#FFFFFF;background:rgba(255,255,255,0.08)}.stage-tab.is-active{background:#FFFFFF;color:#000000}.stage-tab .tab-cnt{font-family:var(--font-mono);font-size:10.5px;opacity:0.65}.stage-body{padding:8px 26px 28px;display:grid;grid-template-columns:1.35fr 0.85fr;gap:20px;align-items:start}.mock-feed{display:flex;flex-direction:column;gap:14px}.mock-tweet{background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.09);border-radius:16px;padding:16px 18px;transition:border-color 0.25s ease}.mock-tweet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}.mock-author{display:inline-flex;align-items:center;gap:8px;font-weight:600}.mock-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#0077FF,#74D0FF);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#FFFFFF}.mock-handle{color:#71767B;font-weight:400;font-family:var(--font-mono);font-size:11.5px}.mock-site-tag{font-family:var(--font-mono);font-size:11px;color:#60A5FA;background:rgba(0,119,255,0.16);padding:2px 8px;border-radius:999px}.mock-en{font-size:14.5px;line-height:1.56;color:#E7E9EA;transition:opacity 0.25s ease}.mock-en code{font-family:var(--font-mono);font-size:12.5px;background:rgba(255,255,255,0.09);padding:1px 6px;border-radius:6px;color:#93C5FD}.mock-en .sel-hi{background:rgba(0,128,255,0.34);border-radius:4px;padding:0 3px}.mock-zh{margin-top:8px;padding:5px 0 5px 11px;border-left:2.5px solid #1D9BF0;font-size:14px;line-height:1.6;color:rgba(243,244,246,0.9);transition:opacity 0.26s ease,transform 0.26s var(--ease-out)}.stage-screen[data-mode="orig"] .mock-zh{display:none}.stage-screen[data-mode="replace"] .mock-en{display:none}.stage-screen[data-mode="replace"] .mock-zh{margin-top:0;padding-left:0;border-left:none;color:#FFFFFF}.mock-side{display:flex;flex-direction:column;gap:12px}.mock-inspector{background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.09);border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;gap:11px}.insp-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,0.65)}.insp-row strong{color:#FFFFFF;font-weight:600;font-family:var(--font-mono);font-size:12px}.insp-sel-card{background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.16);border-radius:14px;padding:12px 14px;display:none;flex-direction:column;gap:6px}.stage-screen[data-mode="selection"] .insp-sel-card{display:flex}.insp-sel-head{display:flex;justify-content:space-between;font-size:11px;color:#93C5FD;font-weight:600}.insp-sel-body{font-size:13px;color:#FFFFFF;line-height:1.5}.mock-float-wrap{display:flex;justify-content:flex-end;padding-top:6px}.mock-float-pill{height:38px;padding:0 6px 0 12px;border-radius:999px;border:0.5px solid rgba(255,255,255,0.28);background:linear-gradient(180deg,rgba(16,132,255,0.94),rgba(0,113,227,0.94));color:#FFFFFF;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.45),0 10px 26px rgba(0,113,227,0.42);transition:transform 0.25s var(--ease-spring),background 0.25s ease}.mock-float-pill:hover{transform:translateY(-1.5px) scale(1.03)}.mock-float-pill.is-orig{background:linear-gradient(180deg,rgba(44,44,48,0.88),rgba(28,28,32,0.88));border-color:rgba(255,255,255,0.16);box-shadow:0 10px 26px rgba(0,0,0,0.44)}.mock-float-sep{width:0.5px;height:15px;background:rgba(255,255,255,0.28)}.mock-float-dots{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;opacity:0.88}.wrap{max-width:1020px;margin:0 auto;padding:0 24px}.sec{padding:88px 0}.sec-tight{padding:56px 0}.sec-head{text-align:center;max-width:680px;margin:0 auto 40px}.sec-title{font-size:clamp(32px,4.4vw,48px);font-weight:700;line-height:1.08;letter-spacing:-0.042em;color:var(--text);margin-bottom:14px}.sec-title .serif{font-family:var(--font-serif);font-style:italic;font-weight:400;letter-spacing:-0.015em}.sec-sub{font-size:16.5px;line-height:1.55;color:var(--text-sec);letter-spacing:-0.01em}.pill-cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:780px;margin:0 auto 48px}.feat-pill{padding:8px 15px;border-radius:100px;background:var(--surface);border:0.5px solid var(--border-soft);color:var(--text);font-size:13.5px;font-weight:500;letter-spacing:-0.01em}.feature-stack{display:flex;flex-direction:column;gap:28px}.big-card{background:var(--surface);border-radius:30px;padding:52px 44px 44px;border:0.5px solid var(--border-soft);text-align:center;overflow:hidden}.big-card-kicker{display:inline-block;font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--blue);background:rgba(0,119,255,0.10);padding:4px 11px;border-radius:100px;margin-bottom:14px}.big-card h3{font-size:clamp(26px,3.2vw,38px);font-weight:700;line-height:1.12;letter-spacing:-0.04em;margin-bottom:12px}.big-card>p{max-width:560px;margin:0 auto 34px;font-size:15.5px;line-height:1.56;color:var(--text-sec)}.x-showcase{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}.x-mini-card{background:var(--surface-white);border-radius:20px;padding:20px 22px;border:0.5px solid var(--border)}.x-mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.x-mini-title{font-size:14.5px;font-weight:700;letter-spacing:-0.02em}.x-mini-tag{font-family:var(--font-mono);font-size:11px;color:var(--text-sec);background:var(--surface);padding:3px 8px;border-radius:100px}.x-mini-desc{font-size:13.5px;line-height:1.55;color:var(--text-sec)}.engine-grid{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:left}.eng-tile{background:var(--surface-white);border:0.5px solid var(--border);border-radius:18px;padding:15px 16px;display:flex;flex-direction:column;gap:4px;transition:transform 0.25s var(--ease-spring)}.eng-tile:hover{transform:translateY(-2px)}.eng-name{font-size:14px;font-weight:700;letter-spacing:-0.02em}.eng-meta{font-size:12px;color:var(--text-sec)}.eng-badge{align-self:flex-start;margin-top:6px;font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:100px;background:rgba(0,119,255,0.10);color:var(--blue)}.eng-badge.free{background:rgba(22,163,74,0.12);color:var(--green)}.interlude{max-width:600px;margin:0 auto;padding:58px 20px;text-align:center}.interlude-quote{font-size:clamp(20px,2.5vw,26px);font-weight:500;line-height:1.45;letter-spacing:-0.025em;color:var(--text);margin-bottom:16px}.interlude-meta{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;color:var(--text-sec)}.interlude-badge{width:28px;height:28px;border-radius:50%;background:var(--surface);border:0.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:13px}.bento-6{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.bento-item{background:var(--surface);border-radius:26px;padding:28px 26px;border:0.5px solid var(--border-soft);display:flex;flex-direction:column;gap:12px;transition:transform 0.28s var(--ease-spring)}.bento-item:hover{transform:translateY(-3px)}.bento-icon{width:42px;height:42px;border-radius:50%;background:var(--surface-white);border:0.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--text);margin-bottom:4px}.bento-item h4{font-size:17px;font-weight:700;letter-spacing:-0.025em}.bento-item p{font-size:14px;line-height:1.56;color:var(--text-sec)}.install-zone{position:relative;padding:96px 24px 104px;background:linear-gradient(180deg,var(--bg) 0%,rgba(0,119,255,0.14) 22%,#0077FF 52%,#190096 76%,var(--bg) 100%)}:root[data-theme="dark"] .install-zone{background:linear-gradient(180deg,var(--bg) 0%,rgba(0,90,220,0.28) 28%,#003899 56%,#0D004D 78%,var(--bg) 100%)}.install-zone .sec-title{color:var(--text)}.install-card{position:relative;max-width:560px;margin:0 auto;background:var(--surface);border-radius:30px;padding:0 32px 32px;border:0.5px solid var(--border);box-shadow:0 30px 80px rgba(0,20,80,0.24)}.card-notch-wrap{display:flex;justify-content:center;margin-bottom:26px}.card-notch{background:#000000;color:#FFFFFF;padding:9px 18px 10px;border-radius:0 0 18px 18px;display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;letter-spacing:-0.015em}.card-notch img{width:20px;height:20px;border-radius:5px;display:block}.step-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);padding:4px;border-radius:100px;margin-bottom:22px}.step-seg-btn{border:none;background:transparent;color:var(--text-sec);font-size:13px;font-weight:600;padding:9px 8px;border-radius:100px;cursor:pointer;transition:background 0.22s ease,color 0.22s ease,transform 0.2s var(--ease-spring)}.step-seg-btn.is-active{background:var(--pill-dark-bg);color:var(--pill-dark-fg);box-shadow:0 2px 8px rgba(0,0,0,0.14)}.step-stage-box{background:var(--surface-white);border-radius:20px;padding:20px 22px;border:0.5px solid var(--border);margin-bottom:22px;min-height:132px;display:flex;flex-direction:column;justify-content:center}.step-pane{display:none}.step-pane.is-active{display:block;animation:dpPaneIn 0.28s var(--ease-out) both}@keyframes dpPaneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.step-pane-title{font-size:16px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px}.step-pane-desc{font-size:13.5px;color:var(--text-sec);line-height:1.55;margin-bottom:12px}.copy-bar{display:flex;gap:8px;flex-wrap:wrap}.copy-chip{border:0.5px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-mono);font-size:12px;font-weight:600;padding:6px 12px;border-radius:100px;cursor:pointer;transition:background 0.18s ease,transform 0.2s var(--ease-spring)}.copy-chip:hover{background:var(--surface-2);transform:translateY(-1px)}.check-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:24px}.check-list li{font-size:13.5px;color:var(--text);display:flex;align-items:center;gap:8px}.chk{width:18px;height:18px;border-radius:50%;background:rgba(0,119,255,0.12);color:var(--blue);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}.install-cta-stack{display:flex;flex-direction:column;gap:10px}.cta-full{width:100%;height:50px;border-radius:100px;background:var(--pill-dark-bg);color:var(--pill-dark-fg);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform 0.24s var(--ease-spring),opacity 0.18s ease}.cta-full:hover{transform:translateY(-1.5px);opacity:0.92}.cta-sub-link{text-align:center;font-size:13px;color:var(--text-sec);padding:6px}.cta-sub-link a{color:var(--blue);font-weight:600}.faq-list{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}.faq-item{background:var(--surface);border-radius:20px;border:0.5px solid var(--border-soft);overflow:hidden}.faq-q{width:100%;border:none;background:transparent;color:var(--text);padding:19px 22px;font-size:15.5px;font-weight:600;letter-spacing:-0.015em;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;cursor:pointer}.faq-plus{width:24px;height:24px;border-radius:50%;background:var(--surface-white);border:0.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:400;color:var(--text-sec);flex-shrink:0;transition:transform 0.28s var(--ease-spring),color 0.2s ease}.faq-item.is-open .faq-plus{transform:rotate(45deg);color:var(--text)}.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.3s var(--ease-out)}.faq-item.is-open .faq-a{grid-template-rows:1fr}.faq-a-inner{overflow:hidden}.faq-a p{padding:0 22px 20px;font-size:14.5px;line-height:1.64;color:var(--text-sec)}.footer-wrap{margin-top:48px;background:#000000;color:#FFFFFF;border-radius:36px 36px 0 0;padding:64px 24px 0;overflow:hidden}.footer-inner{max-width:1020px;margin:0 auto}.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-bottom:48px;border-bottom:0.5px solid rgba(255,255,255,0.12)}.footer-brand{display:flex;flex-direction:column;gap:12px}.footer-brand-head{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}.footer-brand-head img{width:28px;height:28px;border-radius:7px}.footer-brand p{font-size:13.5px;line-height:1.6;color:rgba(255,255,255,0.55);max-width:260px}.footer-col h5{font-size:12px;font-weight:600;color:rgba(255,255,255,0.42);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px}.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}.footer-col a{font-size:13.5px;color:rgba(255,255,255,0.78);transition:color 0.18s ease}.footer-col a:hover{color:#FFFFFF}.footer-wordmark{font-size:clamp(68px,16vw,184px);font-weight:800;letter-spacing:-0.06em;line-height:0.88;text-align:center;color:rgba(255,255,255,0.08);padding-top:26px;user-select:none}#guideToast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:rgba(16,16,18,0.92);color:#FFFFFF;border:0.5px solid rgba(255,255,255,0.16);backdrop-filter:blur(16px);padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity 0.24s ease,transform 0.34s var(--ease-spring);z-index:200}#guideToast.show{opacity:1;transform:translate(-50%,0)}@media (max-width:860px){.nav-links,.notch-ear{display:none}.notch-nav{gap:14px}.stage-body,.x-showcase,.bento-6,.footer-grid{grid-template-columns:1fr}.engine-grid{grid-template-columns:repeat(2,1fr)}.check-list{grid-template-columns:1fr}.big-card{padding:36px 22px 28px}.install-card{padding:0 20px 24px}}@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;filter:none;transition:none}html{scroll-behavior:auto}}</style>
+<style id="stitch-desktop-normalization">html, body { min-width: 1280px !important; width: 1280px !important; min-height: 800px !important; margin: 0 auto !important; overflow-x: hidden !important; }</style></head>
+<body>
+  <!-- ================= 顶部纯黑 MacBook 刘海导航 ================= -->
+  <header class="notch-nav-wrap">
+    <div class="notch-nav-shell">
+      <svg class="notch-ear" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M 0 0 L 22 0 L 22 22 A 22 22 0 0 0 0 0 Z" fill="currentColor" />
+      </svg>
+      <nav class="notch-nav" aria-label="主导航">
+        <a class="nav-brand" href="#hero">
+          <img src="data:image/png;base64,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" alt="DualPage">
+          <span>DualPage</span>
+        </a>
+        <div class="nav-links" id="navLinks">
+          <a href="#features" data-i18n="nav.features">核心能力</a>
+          <a href="#scenarios" data-i18n="nav.scenarios">适用场景</a>
+          <a href="#install" data-i18n="nav.install">30 秒安装</a>
+          <a href="#faq" data-i18n="nav.faq">常见问题</a>
+          <a href="options.html" data-i18n="nav.options">API 配置</a>
+        </div>
+        <div class="nav-right">
+          <button type="button" id="langToggleBtn" class="nav-lang-btn" title="Switch to English">EN</button>
+          <button type="button" id="themeToggleBtn" class="nav-icon-btn" title="切换浅色 / 暗夜模式">☾</button>
+          <a class="nav-cta" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" data-i18n="nav.download">
+            下载 v3.2
+          </a>
+        </div>
+      </nav>
+      <svg class="notch-ear" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M 0 0 L 22 0 A 22 22 0 0 0 0 22 Z" fill="currentColor" />
+      </svg>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 1. HERO：电光蓝天际 + 混排标题 + 交互式刘海玻璃演示窗 ================= -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <div class="hero-kicker reveal is-visible">
+          <span class="kicker-dot"></span>
+          <span data-i18n="hero.kicker">DualPage v3.2 · 零服务器网页双语翻译</span>
+        </div>
+
+        <h1 class="hero-title reveal is-visible d1">
+          <span data-i18n="hero.h1a">双面阅读，</span><br>
+          <span class="serif-accent" data-i18n="hero.h1b">如原生般自然。</span>
+        </h1>
+
+        <p class="hero-sub reveal is-visible d2" data-i18n="hero.sub">
+          按 Alt + T 一键开启整段双语对照。深度硬适配 X.com 虚拟滚动与长推，内置五级免 Key 引擎与可缩放 Apple 液态玻璃悬浮胶囊。
+        </p>
+
+        <div class="hero-ctas reveal is-visible d2">
+          <a class="cta-btn cta-black" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span data-i18n="hero.ctaDownload">一键下载最新版</span>
+          </a>
+          <a class="cta-btn cta-white" href="#install">
+            <span data-i18n="hero.ctaInstall">30 秒安装指南</span>
+          </a>
+        </div>
+
+        <p class="hero-meta reveal is-visible d3" data-i18n="hero.meta">
+          完全免费 · 无账号无中转服务器 · 支持 Chrome / Edge / Arc / Brave
+        </p>
+
+        <!-- 交互式玻璃态桌面窗（点击黑色刘海切换真实预览模式） -->
+        <div class="hero-stage reveal is-visible d3">
+          <div class="stage-screen" id="heroStage" data-mode="bilingual">
+            <div class="stage-notch-wrap">
+              <div class="stage-notch" id="heroNotchTabs" role="tablist" aria-label="演示模式切换">
+                <button type="button" class="stage-tab is-active" data-mode="bilingual"><span data-i18n="tab.bilingual">双语对照</span> <span class="tab-cnt">X</span></button>
+                <button type="button" class="stage-tab" data-mode="replace" data-i18n="tab.replace">仅译文</button>
+                <button type="button" class="stage-tab" data-mode="selection" data-i18n="tab.selection">划词即译</button>
+                <button type="button" class="stage-tab" data-mode="orig" data-i18n="tab.orig">网页原文</button>
+              </div>
+            </div>
+
+            <div class="stage-body">
+              <div class="mock-feed">
+                <article class="mock-tweet">
+                  <div class="mock-tweet-head">
+                    <div class="mock-author">
+                      <span class="mock-avatar">X</span>
+                      <span>Design Notes</span>
+                      <span class="mock-handle">@designnotes</span>
+                    </div>
+                    <span class="mock-site-tag" data-i18n="stage.tagX">x.com 兄弟节点防裁切</span>
+                  </div>
+                  <p class="mock-en">
+                    Good translation tools should feel <span class="sel-hi">invisible</span>.<br>
+                    Original typography stays intact, and long posts expand seamlessly.
+                  </p>
+                  <div class="mock-zh" data-i18n="stage.zh1">
+                    好的翻译工具应当让人感受不到它的存在。保留网页原本的排版呼吸感，点开长推文也能自动补译。
+                  </div>
+                </article>
+
+                <article class="mock-tweet">
+                  <div class="mock-tweet-head">
+                    <div class="mock-author">
+                      <span class="mock-avatar">M</span>
+                      <span>MDN Docs</span>
+                      <span class="mock-handle">developer.mozilla.org</span>
+                    </div>
+                    <span class="mock-site-tag" data-i18n="stage.tagMdn">跳过代码与图标</span>
+                  </div>
+                  <p class="mock-en">
+                    DualPage caches frequent phrases in <code>LRU(3000)</code> locally and skips <code>&lt;code&gt;</code> &amp; icon fonts automatically.
+                  </p>
+                  <div class="mock-zh" data-i18n="stage.zh2">
+                    DualPage 在本机维护 3000 条高频短句缓存，并自动跳过代码块与图标字体。
+                  </div>
+                </article>
+              </div>
+
+              <aside class="mock-side">
+                <div class="mock-inspector">
+                  <div class="insp-row"><span data-i18n="insp.mode">当前模式</span><strong id="stageStatusLabel">双语对照 · 0ms</strong></div>
+                  <div class="insp-row"><span data-i18n="insp.x">X.com 适配</span><strong data-i18n="insp.xVal">虚拟滚动 + 展开重译</strong></div>
+                  <div class="insp-row"><span data-i18n="insp.shield">保护规则</span><strong data-i18n="insp.shieldVal">跳过 14 个图标 / 用户名</strong></div>
+                  <div class="insp-row"><span data-i18n="insp.hotkey">快捷键</span><strong>Alt + T</strong></div>
+                </div>
+
+                <div class="insp-sel-card">
+                  <div class="insp-sel-head">
+                    <span data-i18n="insp.selTitle">DualPage 划词译文</span>
+                    <span data-i18n="insp.selActs">朗读 · 复制</span>
+                  </div>
+                  <div class="insp-sel-body" data-i18n="insp.selBody">invisible → 隐形的、无感的（不打断阅读注意力）</div>
+                </div>
+
+                <div class="mock-float-wrap">
+                  <button type="button" class="mock-float-pill" id="stageFloatPill" title="点击切换翻译 / 原文">
+                    <svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
+                      <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+                        <rect x="40" y="44" width="44" height="36" rx="10" fill="none" stroke="currentColor" stroke-width="8" opacity="0.82" />
+                        <rect x="14" y="18" width="46" height="36" rx="10" fill="currentColor" />
+                      </g>
+                    </svg>
+                    <span id="stageFloatLabel">原文</span>
+                    <span class="mock-float-sep"></span>
+                    <span class="mock-float-dots">⋯</span>
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. 特性标签云 + 大号纯平居中特性卡 ================= -->
+    <section class="sec" id="features">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 class="sec-title"><span data-i18n="feat.h2a">干净、克制，</span><span class="serif" data-i18n="feat.h2b">却足够硬核。</span></h2>
+          <p class="sec-sub" data-i18n="feat.sub">没有繁杂会员锁与广告弹窗，把每一行代码都花在翻译准确度、网页兼容与手感上。</p>
+        </div>
+
+        <div class="pill-cloud reveal d1">
+          <span class="feat-pill" data-i18n="pill.1">X.com 深度硬适配</span>
+          <span class="feat-pill" data-i18n="pill.2">Apple 液态玻璃悬浮球</span>
+          <span class="feat-pill" data-i18n="pill.3">75%–130% 自由缩放</span>
+          <span class="feat-pill" data-i18n="pill.4">五级免 Key 自动熔断</span>
+          <span class="feat-pill" data-i18n="pill.5">零 innerHTML · CSP 免疫</span>
+          <span class="feat-pill" data-i18n="pill.6">划词即译 · 朗读复制</span>
+          <span class="feat-pill" data-i18n="pill.7">自定义 AI API &amp; 术语表</span>
+          <span class="feat-pill" data-i18n="pill.8">3,000 条跨天本地缓存</span>
+        </div>
+
+        <div class="feature-stack">
+          <!-- 大卡 1：X.com 深度适配 -->
+          <div class="big-card reveal">
+            <span class="big-card-kicker">X.COM HARDCORE ADAPTER</span>
+            <h3 data-i18n="xcard.h3">专治 X.com 的各种“翻不动”</h3>
+            <p data-i18n="xcard.sub">针对 Twitter / X 的 React 虚拟列表、严格 Trusted Types 与长推文折叠机制做了底层重做，刷时间线像看原生中文站一样顺滑。</p>
+            <div class="x-showcase">
+              <div class="x-mini-card">
+                <div class="x-mini-head">
+                  <span class="x-mini-title" data-i18n="xcard.m1t">兄弟节点注入，绝不裁切</span>
+                  <span class="x-mini-tag">Anti-Clamp</span>
+                </div>
+                <p class="x-mini-desc" data-i18n="xcard.m1d">译文独立渲染在推文容器下方，不受 -webkit-line-clamp 隐藏，也不与 React 子节点调和打架。</p>
+              </div>
+              <div class="x-mini-card">
+                <div class="x-mini-head">
+                  <span class="x-mini-title" data-i18n="xcard.m2t">点「显示更多」自动重译</span>
+                  <span class="x-mini-tag">Live Rescan</span>
+                </div>
+                <p class="x-mini-desc" data-i18n="xcard.m2d">长推展开、引用推、X 长文章、个人简介与社区注释全部识别，保留原段落换行；卸载时自动清理孤儿节点。</p>
+              </div>
+              <div class="x-mini-card">
+                <div class="x-mini-head">
+                  <span class="x-mini-title" data-i18n="xcard.m3t">首屏推文优先通道</span>
+                  <span class="x-mini-tag">Tweet-First</span>
+                </div>
+                <p class="x-mini-desc" data-i18n="xcard.m3d">优先翻译视野中心的正文推文，自动跳过 @用户名、时间与点赞数字，以及中英混排的中文推文。</p>
+              </div>
+              <div class="x-mini-card">
+                <div class="x-mini-head">
+                  <span class="x-mini-title" data-i18n="xcard.m4t">零 innerHTML · 样式防拦截</span>
+                  <span class="x-mini-tag">CSP Safe</span>
+                </div>
+                <p class="x-mini-desc" data-i18n="xcard.m4d">100% 纯 DOM API + Shadow DOM + Constructable Stylesheets，彻底兼容 X.com 严格安全策略。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 呼吸留白引用 -->
+          <div class="interlude reveal">
+            <p class="interlude-quote" data-i18n="interlude.quote">“打开 X、GitHub 或海外电商后台，按下 Alt + T，原文还在，中文已经悄无声息地落在了下一行。”</p>
+            <div class="interlude-meta">
+              <span class="interlude-badge">⌘</span>
+              <span data-i18n="interlude.meta">零开发者服务器 · 配置与 API Key 仅存在你的浏览器里</span>
+            </div>
+          </div>
+
+          <!-- 大卡 2：五级免 Key + 全 AI 引擎 -->
+          <div class="big-card reveal">
+            <span class="big-card-kicker">MULTI-ENGINE FALLBACK</span>
+            <h3 data-i18n="eng.h3">免 Key 开箱即用，也能直连你的 AI</h3>
+            <p data-i18n="eng.sub">默认免费线路自带五级自动兜底与 45 秒故障熔断，遇到限流秒级切到下一个健康节点；也支持一键接入主流大模型与专属术语表。</p>
+            <div class="engine-grid">
+              <div class="eng-tile">
+                <span class="eng-name" data-i18n="eng.e1n">Google 批量节点</span>
+                <span class="eng-meta" data-i18n="eng.e1m">原生数组批量，零串行</span>
+                <span class="eng-badge free" data-i18n="eng.bFreeDef">免 Key 默认</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name">Microsoft Edge</span>
+                <span class="eng-meta" data-i18n="eng.e2m">直连稳快，限流自动接管</span>
+                <span class="eng-badge free" data-i18n="eng.bAuto">自动兜底</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name" data-i18n="eng.e3n">浏览器本地 AI</span>
+                <span class="eng-meta" data-i18n="eng.e3m">Chrome 内置离线翻译</span>
+                <span class="eng-badge free" data-i18n="eng.bOffline">完全离线</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name">Pollinations AI</span>
+                <span class="eng-meta" data-i18n="eng.e4m">开源大模型免费兜底</span>
+                <span class="eng-badge free" data-i18n="eng.bFreeAi">免 Key AI</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name" data-i18n="eng.e5n">智谱 GLM-4</span>
+                <span class="eng-meta" data-i18n="eng.e5m">语境自然，支持术语表</span>
+                <span class="eng-badge" data-i18n="eng.bKey">自带 Key</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name">DeepSeek</span>
+                <span class="eng-meta" data-i18n="eng.e6m">长文与技术文档利器</span>
+                <span class="eng-badge" data-i18n="eng.bKey">自带 Key</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name">Google Gemini</span>
+                <span class="eng-meta" data-i18n="eng.e7m">极速低延迟多语意译</span>
+                <span class="eng-badge" data-i18n="eng.bKey">自带 Key</span>
+              </div>
+              <div class="eng-tile">
+                <span class="eng-name">OpenAI / Ollama</span>
+                <span class="eng-meta" data-i18n="eng.e8m">任意兼容接口与本地模型</span>
+                <span class="eng-badge" data-i18n="eng.bCustom">自定义</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. 3×2 纯平 Bento 场景网格 ================= -->
+    <section class="sec sec-tight" id="scenarios">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 class="sec-title"><span data-i18n="sc.h2a">为每一种</span><span class="serif" data-i18n="sc.h2b">跨语言阅读</span><span data-i18n="sc.h2c">而生。</span></h2>
+          <p class="sec-sub" data-i18n="sc.sub">不论是刷海外动态、查英文文档，还是运营俄语/英语电商后台，都能自然融入工作流。</p>
+        </div>
+
+        <div class="bento-6">
+          <div class="bento-item reveal">
+            <span class="bento-icon" aria-hidden="true">𝕏</span>
+            <h4 data-i18n="sc.c1t">海外资讯与 X 时间线</h4>
+            <p data-i18n="sc.c1d">边滑边翻不漏推，跳过 @句柄与数字干扰，热点讨论和长文 Thread 一眼读懂。</p>
+          </div>
+          <div class="bento-item reveal d1">
+            <span class="bento-icon" aria-hidden="true">&lt;/&gt;</span>
+            <h4 data-i18n="sc.c2t">开发者查文档与 GitHub</h4>
+            <p data-i18n="sc.c2d">严格保护代码块、终端命令与图标字体，只翻译说明文字，直接复制代码绝不出错。</p>
+          </div>
+          <div class="bento-item reveal d2">
+            <span class="bento-icon" aria-hidden="true">⇄</span>
+            <h4 data-i18n="sc.c3t">跨境电商后台运营</h4>
+            <p data-i18n="sc.c3d">内置俄语/电商高频术语对照，支持 CSV 表格批量导入团队词库，把生硬机翻变成行话。</p>
+          </div>
+          <div class="bento-item reveal">
+            <span class="bento-icon" aria-hidden="true">Aa</span>
+            <h4 data-i18n="sc.c4t">外语学习与对照精读</h4>
+            <p data-i18n="sc.c4d">整段双语自然上下排布，随时按 Alt + T 在双语、仅译文与原文之间瞬间切换。</p>
+          </div>
+          <div class="bento-item reveal d1">
+            <span class="bento-icon" aria-hidden="true">✦</span>
+            <h4 data-i18n="sc.c5t">划词即译与语音朗读</h4>
+            <p data-i18n="sc.c5d">不想翻译整页时，选中任意单词或句子即可弹出磨砂气泡，支持一键复制与语音朗读。</p>
+          </div>
+          <div class="bento-item reveal d2">
+            <span class="bento-icon" aria-hidden="true">◎</span>
+            <h4 data-i18n="sc.c6t">轻量化与低内存常驻</h4>
+            <p data-i18n="sc.c6d">静止页面零空转、后台自动休眠、单页与落盘缓存均有上限控制，多开标签页依旧轻快。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. 电光蓝氛围 30 秒安装与下载卡（Supaste 高潮区） ================= -->
+    <section class="install-zone" id="install">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 class="sec-title"><span data-i18n="inst.h2a">永久免费。</span><span class="serif" data-i18n="inst.h2b">30 秒装好。</span></h2>
+          <p class="sec-sub" data-i18n="inst.sub">无需翻找商店审核，下载压缩包本地加载，立即拥有完整版 DualPage v3.2。</p>
+        </div>
+
+        <div class="install-card reveal d1">
+          <div class="card-notch-wrap">
+            <div class="card-notch">
+              <img src="data:image/png;base64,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" alt="DualPage">
+              <span>DualPage v3.2 · Chrome &amp; Edge</span>
+            </div>
+          </div>
+
+          <div class="step-seg" id="installStepSeg" role="tablist">
+            <button type="button" class="step-seg-btn is-active" data-step="1" data-i18n="inst.s1">1. 下载解压</button>
+            <button type="button" class="step-seg-btn" data-step="2" data-i18n="inst.s2">2. 开发者模式</button>
+            <button type="button" class="step-seg-btn" data-step="3" data-i18n="inst.s3">3. 加载即用</button>
+          </div>
+
+          <div class="step-stage-box">
+            <div class="step-pane is-active" data-pane="1">
+              <div class="step-pane-title" data-i18n="inst.p1t">下载最新版 ZIP 并解压到固定文件夹</div>
+              <p class="step-pane-desc" data-i18n="inst.p1d">建议解压到不会随手删除的目录（例如文档或工具文件夹），文件夹内应直接看到 manifest.json。</p>
+              <div class="copy-bar">
+                <span class="copy-chip" data-i18n="inst.p1c">DualPage-latest.zip → 解压目录</span>
+              </div>
+            </div>
+
+            <div class="step-pane" data-pane="2">
+              <div class="step-pane-title" data-i18n="inst.p2t">打开浏览器扩展管理页，开启右上角「开发者模式」</div>
+              <p class="step-pane-desc" data-i18n="inst.p2d">点击下方地址自动复制，粘贴到地址栏回车即可直达：</p>
+              <div class="copy-bar">
+                <button type="button" class="copy-chip" data-copy="chrome://extensions" data-i18n="inst.copyChrome">复制 chrome://extensions</button>
+                <button type="button" class="copy-chip" data-copy="edge://extensions" data-i18n="inst.copyEdge">复制 edge://extensions</button>
+              </div>
+            </div>
+
+            <div class="step-pane" data-pane="3">
+              <div class="step-pane-title" data-i18n="inst.p3t">点击「加载已解压的扩展程序」选中目录</div>
+              <p class="step-pane-desc" data-i18n="inst.p3d">装好后打开任意英文或俄语网页（刷新一下已打开的标签页），点击右侧液态玻璃胶囊或按 Alt + T 立即翻译。</p>
+              <div class="copy-bar">
+                <span class="copy-chip" data-i18n="inst.p3c1">Alt + T 一键切换</span>
+                <span class="copy-chip" data-i18n="inst.p3c2">Esc 关闭弹窗</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="check-list">
+            <li><span class="chk">✓</span><span data-i18n="chk.1">五级免 Key 自动兜底</span></li>
+            <li><span class="chk">✓</span><span data-i18n="chk.2">X.com 虚拟滚动深度适配</span></li>
+            <li><span class="chk">✓</span><span data-i18n="chk.3">可自由缩放液态玻璃悬浮球</span></li>
+            <li><span class="chk">✓</span><span data-i18n="chk.4">自定义 AI API 与 CSV 术语表</span></li>
+            <li><span class="chk">✓</span><span data-i18n="chk.5">零开发者服务器，无追踪广告</span></li>
+            <li><span class="chk">✓</span><span data-i18n="chk.6">支持单站自动翻译与划词即译</span></li>
+          </ul>
+
+          <div class="install-cta-stack">
+            <a class="cta-full" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" data-i18n="inst.cta">
+              下载 DualPage v3.2 安装包 (ZIP)
+            </a>
+            <div class="cta-sub-link">
+              <span data-i18n="inst.subPre">已经装好了？前往</span> <a href="options.html" data-i18n="inst.subLink">API 与术语配置中心 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. FAQ 折叠问答 ================= -->
+    <section class="sec sec-tight" id="faq">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 class="sec-title" data-i18n="faq.title">常见问题</h2>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item reveal">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq.q1">为什么在 X.com 刷新后没有立刻翻？</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              <p data-i18n="faq.a1">如果你是在打开 X.com 之后才安装或刷新扩展，只需刷新一次 X.com 页面即可生效。若想每次进 X.com 自动翻译，在悬浮球 ⋯ 菜单或弹窗里开启「自动翻译本站」即可。</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item reveal d1">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq.q2">需要自己买 API Key 才能用吗？</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              <p data-i18n="faq.a2">不需要。默认免费线路内置 Google 批量节点、Microsoft Edge、浏览器本地离线 AI 与 Pollinations 多级自动兜底，装好即用；如果你追求更高润色质量，也可以在 API 配置页填入智谱、DeepSeek、Gemini 或 OpenAI 兼容 Key。</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item reveal d2">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq.q3">本地缓存会很占内存或泄露隐私吗？</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              <p data-i18n="faq.a3">不会。后台缓存上限 3,000 条短句（正常仅占约 1–2 MB），单页上限 1,200 条且关闭标签页即释放，弹窗底部还支持一键清空缓存。扩展没有开发者中转服务器，所有配置与 Key 仅存于浏览器本地；请避免在包含高度敏感信息的页面开启在线翻译。</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item reveal d3">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq.q4">悬浮球挡住内容或觉得太大/太小怎么办？</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner">
+              <p data-i18n="faq.a4">你可以按住悬浮球拖到屏幕左右任意位置松手贴边；点击悬浮球右侧 ⋯ 菜单可一键切换小 / 中 / 大，或在扩展弹窗里拖动 75%–130% 滑块实时缩放，也可以随时隐藏并仅用 Alt + T 快捷键操作。</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 6. 纯黑大圆角 Footer + 巨型暗字标 ================= -->
+  <footer class="footer-wrap">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-head">
+            <img src="data:image/png;base64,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" alt="DualPage">
+            <span>DualPage</span>
+          </div>
+          <p data-i18n="foot.desc">双面阅读，如原生般自然。轻量、零服务器的实时网页双语翻译浏览器扩展。</p>
+        </div>
+
+        <div class="footer-col">
+          <h5 data-i18n="foot.c1">页面导航</h5>
+          <ul>
+            <li><a href="#hero" data-i18n="foot.home">首页概览</a></li>
+            <li><a href="#features" data-i18n="nav.features">核心能力</a></li>
+            <li><a href="#scenarios" data-i18n="nav.scenarios">适用场景</a></li>
+            <li><a href="#install" data-i18n="nav.install">30 秒安装</a></li>
+            <li><a href="#faq" data-i18n="nav.faq">常见问题</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5 data-i18n="foot.c2">快捷入口</h5>
+          <ul>
+            <li><a href="options.html" data-i18n="foot.api">API 与术语配置</a></li>
+            <li><a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" data-i18n="foot.zip">下载最新版 ZIP</a></li>
+            <li><a href="https://github.com/Dacekl88d/DualPage/releases" target="_blank" rel="noopener" data-i18n="foot.rel">历史版本 Releases</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5 data-i18n="foot.c3">快捷键</h5>
+          <ul>
+            <li><a href="#hero" data-i18n="foot.k1">Alt + T · 切换翻译</a></li>
+            <li><a href="#hero" data-i18n="foot.k2">Esc · 关闭气泡与菜单</a></li>
+            <li><a href="#faq" data-i18n="foot.priv">零服务器隐私声明</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-wordmark" aria-hidden="true">DualPage</div>
+    </div>
+  </footer>
+
+  <div id="guideToast"></div>
+  <script src="guide.js"></script>
+</body>
+</html>

@@ -1,23 +1,21 @@
-# DualPage 隐私政策 (Privacy Policy)
+# DualPage 3.2 隐私说明
 
-最后更新日期：2026-11-27
+更新于 2026 年 12 月 18 日
 
-DualPage 是一款纯前端、零服务器的浏览器翻译扩展，高度重视您的隐私：
+- 开启翻译或访问已设为自动翻译的网站后，扩展会读取待译文字，包括滚动加载和动态更新的段落。划词翻译会处理所选文字，连接测试会使用示例文本。
+- 在线翻译会将待译内容直接交给翻译服务商。免费模式可能在 Google、微软、浏览器本地翻译与 Pollinations 之间切换。本地翻译或 Pollinations 失败时也可能回退至 Google。请勿在含敏感信息的页面开启翻译或自动翻译。
+- 译文缓存保存在浏览器本机存储中，缓存键包含原文。后台最多将最近的 3,000 条缓存写入本机，重复内容可直接复用。恢复原文不会清空缓存。
+- 语言、引擎、自定义术语、自动翻译域名和 API 配置（包括密钥）使用 Chrome 同步存储。是否跨设备同步取决于浏览器设置。自定义接口会收到对应的认证信息。
+- 扩展不设开发者中转服务器，不含广告或分析追踪代码。第三方服务如何处理请求，请参阅相应服务的隐私政策。
 
-1. **不收集个人数据**：本扩展不会收集、记录、存储或上传您的浏览历史、身份信息、账号凭据或网页 Cookie。
-2. **本地存储配置**：您的翻译偏好、自定义术语表、自动翻译网站列表以及自行填写的第三方 API Key 仅保存在您本机浏览器的存储空间（`chrome.storage`）中，不会发送至任何开发者服务器。
-3. **翻译请求直连**：仅在您主动开启网页翻译、划词翻译或点击测试连接时，本扩展才会将待翻译的文本直接从您的浏览器发送至您所选择的翻译服务提供商（如微软翻译、Google 翻译、Pollinations AI 或您自行配置的 AI API 接口）以获取译文。
-4. **无广告与追踪**：本扩展不包含任何广告、第三方统计 SDK 或用户行为追踪代码。
+## Privacy notice
 
----
+Updated December 18, 2026
 
-# Privacy Policy (English)
+Manual and automatic translation process page text, including newly loaded or updated paragraphs. Selection translation processes selected text. Connection tests use sample text.
 
-Last updated: 2026-11-27
+Online requests go directly to providers. Free mode may switch between Google, Microsoft, browser translation and Pollinations. Browser translation and Pollinations can fall back to Google. Avoid translating sensitive content.
 
-DualPage is a zero-server, client-side browser translation extension designed with privacy first:
+Local storage may contain up to 3,000 recent translation entries with source text in cache keys. Restoring the page does not erase this cache. Chrome sync storage holds preferences, glossary, automatic translation domains and API settings including keys. Sync depends on browser settings. Configured providers receive authentication information.
 
-1. **No Personal Data Collection**: DualPage does not collect, log, sell, or transmit your browsing history, personal identity, or cookies.
-2. **Local-Only Settings & Keys**: All preferences, custom glossaries, domain lists, and user-provided API keys are stored strictly inside your local browser storage (`chrome.storage`) and are never sent to any developer-owned server.
-3. **Direct Translation Requests**: Only when you explicitly trigger translation, the selected text or visible page text is sent directly from your browser to the translation provider you chose (e.g., Microsoft Translate, Google Translate, Pollinations AI, or your custom OpenAI-compatible/Gemini API endpoint).
-4. **No Ads or Analytics**: DualPage contains zero advertisements, trackers, or third-party analytics.
+DualPage has no developer relay, ads or analytics trackers. Providers apply their own privacy policies.

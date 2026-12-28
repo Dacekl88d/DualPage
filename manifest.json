@@ -1,13 +1,15 @@
 {
   "manifest_version": 3,
   "name": "DualPage",
-  "version": "3.1.0",
-  "description": "DualPage v3.1 — 轻量、零服务器的实时网页双语翻译扩展：支持 x.com 与复杂 SPA 整段双语对照、零 innerHTML 隔离悬浮球、划词即译与四级免 Key/自定义 AI 引擎。",
+  "version": "3.2.0",
+  "description": "DualPage v3.2 — 轻量零服务器实时双语翻译扩展：深度硬适配 x.com 虚拟滚动与长文、Apple Liquid Glass 流体动效悬浮胶囊、零 innerHTML 隔离与五级免 Key/自定义 AI 引擎。",
   "permissions": [
     "storage",
     "activeTab",
     "scripting",
-    "contextMenus"
+    "contextMenus",
+    "downloads",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -19,9 +21,9 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "16": "icons/toolbar16.png",
+      "32": "icons/toolbar32.png",
+      "48": "icons/toolbar48.png"
     }
   },
   "icons": {
@@ -34,6 +36,8 @@
       "matches": [
         "<all_urls>"
       ],
+      "all_frames": true,
+      "match_about_blank": true,
       "js": [
         "content/dom-translator.js",
         "content/floating-ui.js",
@@ -42,18 +46,7 @@
       "css": [
         "content.css"
       ],
-      "run_at": "document_idle"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "icons/icon48.png",
-        "icons/icon128.png"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
+      "run_at": "document_end"
     }
   ]
 }

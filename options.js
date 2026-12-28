@@ -28,6 +28,18 @@ const importFile = document.getElementById("importFile");
 const optToast = document.getElementById("optToast");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 
+const {
+  FREE_ENGINES: FREE_LIST,
+  AI_PRESETS: DEFAULTS,
+  THEME_STORAGE_KEY,
+  normalizeEngine,
+  validateBaseUrl,
+  exportSanitizedSettings,
+  parseGlossaryLines,
+  serializeGlossaryLines
+} = window.DUALPAGE_CONFIG;
+const FREE_ENGINES = new Set(FREE_LIST);
+
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   if (themeToggleBtn) {
@@ -37,7 +49,7 @@ function applyTheme(theme) {
 }
 
 (function initTheme() {
-  const saved = localStorage.getItem("dualpage_theme");
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
   const initial =
     saved === "dark" || saved === "light"
       ? saved
@@ -50,12 +62,9 @@ function applyTheme(theme) {
 themeToggleBtn?.addEventListener("click", () => {
   const curr = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
   const next = curr === "dark" ? "light" : "dark";
-  localStorage.setItem("dualpage_theme", next);
+  localStorage.setItem(THEME_STORAGE_KEY, next);
   applyTheme(next);
 });
-
-const FREE_ENGINES = new Set(window.DUALPAGE_CONFIG.FREE_ENGINES);
-const DEFAULTS = window.DUALPAGE_CONFIG.AI_PRESETS;
 
 let settings = null;
 let selectedEngine = "google";
@@ -93,34 +102,54 @@ function selectEngineTab(eng) {
 
 function renderDomains() {
   const list = settings?.autoTranslateDomains || [];
-  domainList.innerHTML = "";
+  domainList.replaceChildren();
   if (list.length === 0) {
-    domainList.innerHTML = `<span style="font-size:13px;color:var(--text-tert);">暂无自动翻译网站</span>`;
+    const empty = document.createElement("span");
+    empty.style.fontSize = "13px";
+    empty.style.color = "var(--text-tert)";
+    empty.textContent = "暂无自动翻译网站";
+    domainList.appendChild(empty);
     return;
   }
   list.forEach((host) => {
     const tag = document.createElement("span");
     tag.className = "domain-tag";
-    tag.innerHTML = `<span>${host}</span><button type="button" data-del="${host}" title="移除">✕</button>`;
+    const label = document.createElement("span");
+    label.textContent = host;
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.dataset.del = host;
+    delBtn.title = "移除";
+    delBtn.textContent = "✕";
+    tag.appendChild(label);
+    tag.appendChild(delBtn);
     domainList.appendChild(tag);
   });
 }
 
 async function saveEngineConfig(silent = false) {
-  const patch = { engine: selectedEngine };
-  if (!FREE_ENGINES.has(selectedEngine)) {
+  const engine = normalizeEngine(selectedEngine);
+  const patch = { engine };
+  if (!FREE_ENGINES.has(engine)) {
+    const rawUrl = engine === "gemini" ? "" : optBaseUrl.value.trim();
+    const urlCheck = validateBaseUrl(rawUrl, engine, { allowCustomPresetHost: true });
+    if (!urlCheck.ok) {
+      showToast(urlCheck.error);
+      return { ok: false, error: urlCheck.error };
+    }
     const prof = {
       apiKey: optApiKey.value.trim(),
-      baseUrl: optBaseUrl.value.trim(),
+      baseUrl: urlCheck.url,
       model: optModel.value.trim()
     };
-    patch.ai = prof;
-    patch.aiProfiles = { [selectedEngine]: prof };
+    patch.aiProfiles = { [engine]: prof };
   }
   const resp = await chrome.runtime.sendMessage({ type: "SAVE_SETTINGS", settings: patch });
   if (resp?.ok) {
     settings = resp.settings;
     if (!silent) showToast("已保存并切换为当前引擎");
+  } else {
+    showToast(resp?.error || "保存失败");
   }
   return resp;
 }
@@ -142,7 +171,12 @@ optSaveEngineBtn.addEventListener("click", () => saveEngineConfig(false));
 optTestBtn.addEventListener("click", async () => {
   testResult.className = "test-result";
   testResult.textContent = "正在测试连接...";
-  await saveEngineConfig(true);
+  const saved = await saveEngineConfig(true);
+  if (!saved?.ok) {
+    testResult.className = "test-result err";
+    testResult.textContent = saved?.error || "配置校验失败";
+    return;
+  }
   const resp = await chrome.runtime.sendMessage({ type: "TEST_ENGINE" });
   if (resp?.ok) {
     testResult.className = "test-result ok";
@@ -153,44 +187,47 @@ optTestBtn.addEventListener("click", async () => {
   }
 });
 
-function parseGlossaryLines(raw) {
-  const list = [];
-  for (const line of (raw || "").split(/\r?\n/)) {
-    const idx = line.indexOf("=");
-    if (idx > 0) {
-      const src = line.slice(0, idx).trim();
-      const dst = line.slice(idx + 1).trim();
-      if (src && dst) list.push({ src, dst });
-    }
-  }
-  return list;
-}
-
-function serializeGlossaryLines(list) {
-  return list.map((item) => `${item.src}=${item.dst}`).join("\n");
-}
-
 function renderGlossaryList() {
   if (!glossaryList) return;
   const items = parseGlossaryLines(settings?.customGlossary || "");
-  glossaryList.innerHTML = "";
+  glossaryList.replaceChildren();
   if (items.length === 0) {
-    glossaryList.innerHTML = `<div class="glossary-item" style="color:var(--text-tert);justify-content:center;">暂无自定义术语，可在上方直接输入原文与译文添加</div>`;
+    const empty = document.createElement("div");
+    empty.className = "glossary-item";
+    empty.style.color = "var(--text-tert)";
+    empty.style.justifyContent = "center";
+    empty.textContent = "暂无自定义术语，可在上方直接输入原文与译文添加";
+    glossaryList.appendChild(empty);
     return;
   }
   items.forEach((item, idx) => {
     const row = document.createElement("div");
     row.className = "glossary-item";
-    row.innerHTML = `
-      <div class="glossary-pair">
-        <span class="glossary-src"></span>
-        <span class="glossary-arrow">→</span>
-        <span class="glossary-dst"></span>
-      </div>
-      <button type="button" class="glossary-del" data-gidx="${idx}" title="删除">✕</button>
-    `;
-    row.querySelector(".glossary-src").textContent = item.src;
-    row.querySelector(".glossary-dst").textContent = item.dst;
+
+    const pair = document.createElement("div");
+    pair.className = "glossary-pair";
+    const srcEl = document.createElement("span");
+    srcEl.className = "glossary-src";
+    srcEl.textContent = item.src;
+    const arrowEl = document.createElement("span");
+    arrowEl.className = "glossary-arrow";
+    arrowEl.textContent = "→";
+    const dstEl = document.createElement("span");
+    dstEl.className = "glossary-dst";
+    dstEl.textContent = item.dst;
+    pair.appendChild(srcEl);
+    pair.appendChild(arrowEl);
+    pair.appendChild(dstEl);
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "glossary-del";
+    delBtn.dataset.gidx = String(idx);
+    delBtn.title = "删除";
+    delBtn.textContent = "✕";
+
+    row.appendChild(pair);
+    row.appendChild(delBtn);
     glossaryList.appendChild(row);
   });
 }
@@ -387,17 +424,18 @@ domainList.addEventListener("click", async (e) => {
   }
 });
 
-// 导出配置（可分享给团队同事导入）
+// 安全导出配置（强制剔除明文 API Key，可安全分享给同事导入）
 exportBtn.addEventListener("click", () => {
   if (!settings) return;
-  const blob = new Blob([JSON.stringify(settings, null, 2)], { type: "application/json" });
+  const safePayload = exportSanitizedSettings(settings);
+  const blob = new Blob([JSON.stringify(safePayload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = "dualpage-config.json";
   a.click();
   URL.revokeObjectURL(url);
-  showToast("已导出 dualpage-config.json");
+  showToast("已导出配置（已自动移除 API Key，可安全分享）");
 });
 
 importBtn.addEventListener("click", () => importFile.click());
@@ -407,14 +445,26 @@ importFile.addEventListener("change", async (e) => {
   if (!file) return;
   try {
     const parsed = JSON.parse(await file.text());
-    const resp = await chrome.runtime.sendMessage({ type: "SAVE_SETTINGS", settings: parsed });
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      showToast("配置文件格式无效");
+      importFile.value = "";
+      return;
+    }
+    const resp = await chrome.runtime.sendMessage({
+      type: "SAVE_SETTINGS",
+      settings: parsed,
+      isImport: true
+    });
     if (resp?.ok) {
       settings = resp.settings;
       optGlossary.value = settings.customGlossary || "";
       renderGlossaryList();
       renderDomains();
-      selectEngineTab(settings.engine || "edge");
-      showToast("配置导入成功！");
+      selectEngineTab(normalizeEngine(settings.engine));
+      const warn = Array.isArray(resp.warnings) && resp.warnings.length ? `（${resp.warnings[0]}）` : "";
+      showToast(`配置导入成功，本机 API Key 已受保护${warn}`);
+    } else {
+      showToast(resp?.error || "配置导入被安全策略拦截");
     }
   } catch {
     showToast("配置文件格式无效");
@@ -429,7 +479,7 @@ async function init() {
     optGlossary.value = settings.customGlossary || "";
     renderGlossaryList();
     renderDomains();
-    selectEngineTab(settings.engine || "edge");
+    selectEngineTab(normalizeEngine(settings.engine));
   }
 }
 
