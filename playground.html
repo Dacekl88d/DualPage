@@ -310,6 +310,7 @@
 
     /* Right Browser Stage */
     .browser-stage {
+      position: relative;
       background: var(--glass-bg);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -369,11 +370,82 @@
     .chrome-status.is-pop { transform: scale(1.06); }
 
     .browser-body {
-      padding: 36px 40px 44px;
-      min-height: 460px;
+      padding: 36px 40px 84px;
+      min-height: 480px;
       display: flex;
       flex-direction: column;
       gap: 22px;
+    }
+    .x-tweet-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .x-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #1d9bf0 0%, #0a66c2 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .x-author-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .x-author-handle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .para-zh.is-x-quote {
+      margin-top: 4px;
+      padding: 8px 14px;
+      border-left: 3px solid rgba(29, 155, 240, 0.65);
+      background: var(--accent-soft);
+      border-radius: 0 12px 12px 0;
+      color: var(--ink);
+    }
+    .stage-floating-capsule {
+      position: absolute;
+      right: 22px;
+      bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38a3ff 0%, #0a84ff 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.26s var(--ease-spring), background 0.25s ease, box-shadow 0.25s ease;
+      z-index: 5;
+    }
+    .stage-floating-capsule:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 34px rgba(10, 132, 255, 0.42);
+    }
+    .stage-floating-capsule:active {
+      transform: scale(0.95);
+    }
+    .stage-floating-capsule.is-idle {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+    }
+    .stage-capsule-sep {
+      width: 1px;
+      height: 13px;
+      background: currentColor;
+      opacity: 0.28;
     }
     .stage-item {
       animation: stageFadeIn 0.36s var(--ease-apple) both;
@@ -582,12 +654,16 @@
           <div class="control-group">
             <div class="control-label">
               <span>选择网页场景</span>
-              <span class="kbd-tag">3 类</span>
+              <span class="kbd-tag">4 类</span>
             </div>
             <div class="option-list" id="sceneBtns">
               <button type="button" class="opt-btn is-active" data-scene="article">
                 <span>外文专栏博客</span>
                 <span class="opt-meta">Substack</span>
+              </button>
+              <button type="button" class="opt-btn" data-scene="xfeed">
+                <span>X 推文与长文流</span>
+                <span class="opt-meta">X.com</span>
               </button>
               <button type="button" class="opt-btn" data-scene="docs">
                 <span>技术文档与源码</span>
@@ -638,6 +714,17 @@
           </div>
 
           <div class="browser-body" id="browserBody"></div>
+          <button type="button" class="stage-floating-capsule" id="stageCapsuleBtn" title="点击切换双语对照 / 原文（同真实悬浮胶囊）">
+            <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true">
+              <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+                <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.78" />
+                <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+              </g>
+            </svg>
+            <span id="stageCapsuleText">原文</span>
+            <span class="stage-capsule-sep" aria-hidden="true"></span>
+            <span aria-hidden="true">⋯</span>
+          </button>
         </section>
       </div>
     </div>

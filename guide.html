@@ -381,8 +381,8 @@
       display: inline-block;
       overflow: hidden;
       vertical-align: bottom;
-      padding: 0.08em 0.04em 0.12em;
-      margin: -0.08em -0.04em -0.12em;
+      padding: 0.12em 0.18em 0.24em;
+      margin: -0.12em -0.18em -0.24em;
     }
     .line-inner {
       display: inline-block;
@@ -496,32 +496,29 @@
     .screen-hero.is-inview .hero-pill::after {
       animation: pillGlint 1.05s var(--ease-apple) 0.55s 1;
     }
-    .hero-stars {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      color: #f59e0b;
-      font-size: 13px;
+    .hero-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+      animation: dotPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
     }
-    .hero-stars i {
-      font-style: normal;
-      display: inline-block;
-      opacity: 0;
-      transform: scale(0.35) rotate(-18deg);
+    .hero-pill-ver {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
-    .screen-hero.is-inview .hero-stars i {
-      animation: starIgnite 0.48s var(--ease-apple) forwards;
-    }
-    .screen-hero.is-inview .hero-stars i:nth-child(1) { animation-delay: 0.04s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(2) { animation-delay: 0.12s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(3) { animation-delay: 0.20s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(4) { animation-delay: 0.28s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(5) { animation-delay: 0.36s; }
 
     .hero-title {
       font-size: clamp(46px, 5.8vw, 78px);
       font-weight: 700;
-      line-height: 1.16;
+      line-height: 1.18;
       letter-spacing: -0.036em;
       max-width: 1020px;
       margin: 0 auto 24px;
@@ -529,16 +526,17 @@
     .hero-emphasis {
       position: relative;
       display: inline-block;
+      z-index: 0;
     }
     .hero-emphasis::after {
       content: "";
       position: absolute;
-      left: 2%;
-      right: 2%;
-      bottom: 0.04em;
-      height: 0.11em;
+      left: 1%;
+      right: 1%;
+      bottom: -0.04em;
+      height: 0.14em;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(56, 163, 255, 0.55) 0%, rgba(10, 132, 255, 0.28) 65%, rgba(99, 102, 241, 0.32) 100%);
+      background: linear-gradient(90deg, rgba(56, 163, 255, 0.36) 0%, rgba(10, 132, 255, 0.22) 65%, rgba(99, 102, 241, 0.24) 100%);
       transform: scaleX(0);
       transform-origin: left center;
       z-index: -1;
@@ -746,34 +744,64 @@
       padding-top: 24px;
     }
     .trusted-label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.03em;
       color: var(--ink-muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .trusted-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 36px;
+      gap: 10px;
       flex-wrap: wrap;
-      color: var(--ink-muted);
-      font-size: 15.5px;
+      color: var(--ink-2);
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: -0.01em;
     }
-    .trusted-row span {
+    .trusted-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.55s var(--ease-apple), transform 0.55s var(--ease-apple), color 0.25s ease;
+      transition: opacity 0.55s var(--ease-apple), transform 0.3s var(--ease-apple), color 0.25s ease, border-color 0.25s ease;
     }
-    .screen-hero.is-inview .trusted-row span { opacity: 1; transform: translateY(0); }
-    .screen-hero.is-inview .trusted-row span:nth-child(1) { transition-delay: 0.40s; }
-    .screen-hero.is-inview .trusted-row span:nth-child(2) { transition-delay: 0.48s; }
-    .screen-hero.is-inview .trusted-row span:nth-child(3) { transition-delay: 0.56s; }
-    .screen-hero.is-inview .trusted-row span:nth-child(4) { transition-delay: 0.64s; }
-    .screen-hero.is-inview .trusted-row span:nth-child(5) { transition-delay: 0.72s; }
-    .trusted-row span:hover { color: var(--ink); transform: translateY(-2px); transition-delay: 0s !important; }
+    .trusted-chip i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.72;
+      display: inline-block;
+    }
+    .trusted-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--line);
+      margin: 0 4px;
+    }
+    .screen-hero.is-inview .trusted-chip { opacity: 1; transform: translateY(0); }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(1) { transition-delay: 0.40s; }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(2) { transition-delay: 0.46s; }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(3) { transition-delay: 0.52s; }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(4) { transition-delay: 0.58s; }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(5) { transition-delay: 0.64s; }
+    .screen-hero.is-inview .trusted-chip:nth-of-type(6) { transition-delay: 0.70s; }
+    .trusted-chip:hover {
+      color: var(--ink);
+      border-color: rgba(10, 132, 255, 0.32);
+      transform: translateY(-2px);
+      transition-delay: 0s !important;
+    }
 
     .scroll-cue {
       display: inline-flex;
@@ -798,22 +826,23 @@
     }
     .editorial-grid {
       display: grid;
-      grid-template-columns: 270px 1fr;
-      gap: clamp(40px, 5vw, 84px);
+      grid-template-columns: 336px 1fr;
+      gap: clamp(36px, 5vw, 76px);
       align-items: center;
     }
     .live-demo-card {
       position: relative;
-      width: 270px;
-      min-height: 270px;
+      width: 336px;
+      min-height: 318px;
       padding: 22px;
       border-radius: 28px;
-      background: linear-gradient(155deg, #e2f2ff 0%, #f5faff 100%);
-      border: 1px solid rgba(10, 132, 255, 0.18);
+      background: linear-gradient(155deg, #e5f3ff 0%, #f7fbff 56%, #ffffff 100%);
+      border: 1px solid rgba(10, 132, 255, 0.20);
       box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 14px;
       text-align: left;
       overflow: hidden;
       transition: transform 0.38s var(--ease-spring), box-shadow 0.38s ease, border-color 0.25s ease;
@@ -823,10 +852,39 @@
       box-shadow: 0 28px 60px rgba(10, 132, 255, 0.16);
       border-color: rgba(10, 132, 255, 0.38);
     }
-    .live-demo-card:active { transform: scale(0.97); }
+    .live-demo-card:active { transform: scale(0.98); }
     :root[data-theme="dark"] .live-demo-card {
-      background: linear-gradient(155deg, #162642 0%, #0f1522 100%);
-      border-color: rgba(56, 163, 255, 0.24);
+      background: linear-gradient(155deg, #162642 0%, #0f1626 62%, #0c111c 100%);
+      border-color: rgba(56, 163, 255, 0.26);
+    }
+    .mini-reader-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .mini-reader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38a3ff 0%, #0a84ff 100%);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(10, 132, 255, 0.26);
+      transition: background 0.28s ease, box-shadow 0.28s ease, transform 0.28s var(--ease-spring);
+    }
+    .live-demo-card.is-original .mini-reader-pill {
+      background: var(--bg);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
     }
     .scan-beam {
       position: absolute;
@@ -1059,16 +1117,7 @@
     .outline-pill-link:active { transform: scale(0.96); }
 
     .services-layout {
-      display: grid;
-      grid-template-columns: 116px 1fr;
-      gap: 32px;
-      align-items: start;
-    }
-    .services-side-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      padding-top: 14px;
+      display: block;
     }
     .services-cards {
       display: grid;
@@ -1155,12 +1204,12 @@
     }
     .service-card.is-dark:hover .chip-white { transform: translateY(-2px); }
 
-    /* 卡片 2 活态引擎节点脉动条 */
+    /* 卡片 2 活态引擎节点脉动条 + 实时线路状态栏 */
     .engine-chain {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 22px 0 18px;
+      gap: 7px;
+      margin: 18px 0 12px;
       flex-wrap: wrap;
     }
     .engine-node {
@@ -1171,7 +1220,12 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--ink-2);
-      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.35s var(--ease-spring);
+      cursor: pointer;
+      transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s var(--ease-spring);
+    }
+    .engine-node:hover {
+      color: var(--ink);
+      border-color: rgba(10, 132, 255, 0.28);
     }
     .engine-node.is-lit {
       background: var(--accent-soft);
@@ -1179,21 +1233,57 @@
       color: var(--accent);
       transform: translateY(-2px);
     }
+    .engine-live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+    }
+    .engine-live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+    }
+    .engine-live-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .engine-live-ms {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
 
-    /* 卡片 3 迷你液态玻璃悬浮胶囊（自带真实流光） */
+    /* 卡片 3 迷你液态玻璃悬浮胶囊 + 视频嗅探条 */
+    .cap-dual-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
     .mini-capsule-demo {
       position: relative;
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      padding: 9px 15px;
-      margin: 20px 0 18px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(242, 247, 255, 0.86));
-      border: 1px solid rgba(10, 132, 255, 0.22);
-      box-shadow: 0 10px 26px rgba(10, 132, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      font-size: 13px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 247, 255, 0.88));
+      border: 1px solid rgba(10, 132, 255, 0.24);
+      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
       overflow: hidden;
@@ -1214,7 +1304,7 @@
     .mini-capsule-demo > * { position: relative; z-index: 1; }
     .capsule-sep {
       width: 1px;
-      height: 14px;
+      height: 13px;
       background: var(--line);
     }
     .capsule-tag {
@@ -1225,12 +1315,37 @@
       background: var(--accent-soft);
       color: var(--accent);
     }
+    .mini-video-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .mini-video-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.12);
+      color: #7c3aed;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    :root[data-theme="dark"] .mini-video-badge {
+      background: rgba(167, 139, 250, 0.18);
+      color: #c4b5fd;
+    }
 
-    /* ================= 第 4 屏：适用场景 + 悬浮倾斜深色口碑卡 ================= */
+    /* ================= 第 4 屏：适用场景 + 底部体验条 ================= */
     .screen-scenarios {
       background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 92%, var(--bg-soft) 100%);
-      padding-top: calc(var(--nav-h) + 20px);
-      padding-bottom: 148px;
+      padding-top: calc(var(--nav-h) + 28px);
+      padding-bottom: 64px;
     }
     .inline-circle-violet {
       display: inline-flex;
@@ -1356,31 +1471,91 @@
       box-shadow: 0 10px 22px rgba(10, 132, 255, 0.30);
       animation: pillBreathe 3.4s ease-in-out infinite;
     }
+    .vis-meta-chip {
+      align-self: flex-start;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
     .scenario-meta { padding: 0 6px; }
-    .scenario-role { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+    .scenario-role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .scenario-role { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
+    .scenario-try {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-apple);
+    }
+    .scenario-card:hover .scenario-try {
+      opacity: 1;
+      transform: translateX(0);
+    }
     .scenario-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
     .scenario-foot { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
 
-    .floating-quote-card {
-      position: absolute;
-      right: 0;
-      bottom: -146px;
-      width: 320px;
-      padding: 18px 20px;
-      border-radius: 22px;
+    .scenario-banner {
+      margin-top: 22px;
+      padding: 20px 26px;
+      border-radius: 24px;
       background: var(--obsidian);
       color: #ffffff;
       box-shadow: var(--shadow-lg);
-      z-index: 5;
-      transition: transform 0.42s var(--ease-spring), box-shadow 0.35s ease, opacity 0.7s var(--ease-apple);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      transition: transform 0.34s var(--ease-spring), box-shadow 0.34s ease;
     }
-    .screen.is-inview .floating-quote-card:hover {
-      transform: translateY(calc(var(--quote-drift, 0px) - 6px)) rotate(0deg) scale(1.02);
-      box-shadow: 0 38px 80px rgba(15, 23, 42, 0.28);
+    .scenario-banner:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 32px 72px rgba(15, 23, 42, 0.22);
     }
-    .floating-quote-stars { color: #fbbf24; font-size: 13px; letter-spacing: 2px; margin-bottom: 9px; }
-    .floating-quote-text { font-size: 13.5px; line-height: 1.62; color: rgba(255, 255, 255, 0.92); margin-bottom: 12px; }
-    .floating-quote-author { font-size: 12px; color: rgba(255, 255, 255, 0.56); font-weight: 600; }
+    .scenario-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .scenario-banner-tag {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(56, 163, 255, 0.18);
+      border: 1px solid rgba(56, 163, 255, 0.32);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .scenario-banner-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .scenario-banner-cta {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #101319;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.24s var(--ease-apple), opacity 0.2s ease;
+    }
+    .scenario-banner-cta:hover { transform: translateY(-1px) scale(1.02); opacity: 0.94; }
+    .scenario-banner-cta:active { transform: scale(0.96); }
 
     /* ================= 第 5 屏：30 秒本地安装 + 极简页脚（完整一屏） ================= */
     .screen-install {
@@ -1455,12 +1630,60 @@
       color: var(--ink-2);
       line-height: 1.56;
     }
+    .step-url-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .copy-url-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-apple);
+    }
+    .copy-url-chip:hover {
+      color: var(--accent);
+      border-color: rgba(10, 132, 255, 0.36);
+      transform: translateY(-1px);
+    }
+    .copy-url-chip:active { transform: scale(0.95); }
+    .copy-url-chip.is-copied {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(10, 132, 255, 0.36);
+    }
     .install-actions {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 16px;
       flex-wrap: wrap;
+    }
+    .install-meta-note {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .install-meta-note a {
+      color: var(--ink-2);
+      font-weight: 600;
+      border-bottom: 1px dashed var(--line);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .install-meta-note a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
 
     footer {
@@ -1612,9 +1835,8 @@
     /* ================= 全尺寸自适应（半屏桌面保持单行导航，仅手机端折行） ================= */
     @media (max-width: 1120px) {
       .chapter-rail { display: none; }
-      .services-layout { grid-template-columns: 1fr; gap: 16px; }
-      .editorial-grid { grid-template-columns: 230px 1fr; gap: 36px; }
-      .live-demo-card { width: 230px; min-height: 230px; }
+      .editorial-grid { grid-template-columns: 290px 1fr; gap: 36px; }
+      .live-demo-card { width: 290px; min-height: 290px; }
     }
     @media (max-width: 960px) {
       .topbar { gap: 12px; }
@@ -1629,15 +1851,16 @@
     }
     @media (max-width: 920px) {
       .editorial-grid { grid-template-columns: 1fr; gap: 32px; }
-      .live-demo-card { width: 100%; max-width: 320px; min-height: 210px; }
+      .live-demo-card { width: 100%; max-width: 360px; min-height: 250px; }
       .services-cards { grid-template-columns: 1fr; }
       .service-card { min-height: auto; }
       .scenarios-grid { grid-template-columns: 1fr; }
-      .floating-quote-card { position: static; width: 100%; transform: none !important; margin-top: 20px; }
+      .scenario-banner { flex-direction: column; align-items: flex-start; }
       .install-steps { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
       :root { --nav-h: 112px; }
+      .trusted-sep { display: none; }
       .topbar-wrap { background: var(--glass-bg); backdrop-filter: blur(20px); border-bottom-color: var(--line); }
       .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
       .nav-links {
@@ -1720,15 +1943,21 @@
 
       <div class="container hero-center">
         <div class="hero-pill" data-anim="rise" data-delay="0">
-          <span class="hero-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
-          <span data-i18n="hero.pill">DualPage v3.2 · 零服务器纯本地双语阅读</span>
+          <span class="hero-pill-dot" aria-hidden="true"></span>
+          <span class="hero-pill-ver">v3.2</span>
+          <span data-i18n="hero.pill">零服务器纯本地双语阅读与视频嗅探扩展</span>
         </div>
 
         <h1 class="hero-title">
           <span class="line-mask"><span class="line-inner">
             <span data-i18n="hero.t1">双面</span>
             <span class="inline-badge-blue" id="heroBlueBadge" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+              <svg width="30" height="30" viewBox="0 0 100 100">
+                <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+                  <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.82" />
+                  <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+                </g>
+              </svg>
             </span>
             <span data-i18n="hero.t2">阅读，让外文网页</span>
           </span></span><br />
@@ -1755,13 +1984,15 @@
 
       <div class="container hero-bottom" data-anim="rise" data-delay="5">
         <div>
-          <div class="trusted-label" data-i18n="hero.trusted">适用浏览器与日常阅读场景</div>
+          <div class="trusted-label" data-i18n="hero.trusted">原生兼容主流 Chromium 浏览器与高频外文站点</div>
           <div class="trusted-row">
-            <span>Chrome</span>
-            <span>Microsoft Edge</span>
-            <span>Arc</span>
-            <span>Substack</span>
-            <span>GitHub Docs</span>
+            <span class="trusted-chip"><i></i>Chrome</span>
+            <span class="trusted-chip"><i></i>Microsoft Edge</span>
+            <span class="trusted-chip"><i></i>Arc / Brave</span>
+            <span class="trusted-sep" aria-hidden="true"></span>
+            <span class="trusted-chip">X.com 信息流</span>
+            <span class="trusted-chip">GitHub Docs</span>
+            <span class="trusted-chip">Substack 专栏</span>
           </div>
         </div>
         <a href="#statement" class="scroll-cue">
@@ -1781,12 +2012,16 @@
             <span class="mini-kbd-tag">Alt + T</span>
           </div>
           <div class="mini-thumb-box">
-            <div class="mini-line-en" id="miniEnText">Read like a native.</div>
-            <div class="mini-line-zh" id="miniZhText">如原生般自然阅读。</div>
+            <div class="mini-reader-meta">
+              <span id="miniSceneTag">ESSAY · 01/03</span>
+              <span>0ms 缓存</span>
+            </div>
+            <div class="mini-line-en" id="miniEnText">Good tools should feel invisible on every page.</div>
+            <div class="mini-line-zh" id="miniZhText">好的工具应当在每一页上自然隐形。</div>
           </div>
           <div class="mini-hint">
             <span class="mini-live-dot" id="miniStateText">实时对照中</span>
-            <span data-i18n="edit.click">点击切换</span>
+            <span class="mini-reader-pill" id="miniPillBadge" data-i18n="edit.click">原文 · 切换</span>
           </div>
         </button>
 
@@ -1831,17 +2066,16 @@
         </div>
 
         <div class="services-layout">
-          <div class="services-side-label" data-anim="rise" data-delay="2" data-i18n="cap.side">核心能力</div>
           <div class="services-cards">
             <article class="service-card is-dark" id="darkCapCard" data-anim="rise-lg" data-delay="2">
               <div>
                 <div class="service-icon icon-white">译</div>
                 <h3 data-i18n="cap.c1t">双语排版防裁切</h3>
-                <p data-i18n="cap.c1d">针对动态信息流与复杂网页容器做了底层适配，展开折叠内容也能无缝续译。</p>
+                <p data-i18n="cap.c1d">针对动态信息流、两行省略卡片与滚动渐显容器做了底层适配，下滑自动续译不漏句。</p>
               </div>
               <div class="chip-row">
                 <span class="chip-white" data-i18n="cap.chip1">防裁切排版</span>
-                <span class="chip-white" data-i18n="cap.chip2">折叠自动续译</span>
+                <span class="chip-white" data-i18n="cap.chip2">滚动自动续译</span>
                 <span class="chip-white" data-i18n="cap.chip3">首屏优先</span>
                 <span class="chip-white" data-i18n="cap.chip4">兼容 CSP</span>
               </div>
@@ -1851,34 +2085,43 @@
               <div>
                 <div class="service-icon icon-sky">AI</div>
                 <h3 data-i18n="cap.c2t">五级免 Key 引擎</h3>
-                <div class="engine-chain" id="engineChain" aria-hidden="true">
-                  <span class="engine-node is-lit">Google</span>
-                  <span class="engine-node">Edge</span>
-                  <span class="engine-node">AI</span>
-                  <span class="engine-node">DeepSeek</span>
-                  <span class="engine-node">Ollama</span>
+                <div class="engine-chain" id="engineChain" role="group" aria-label="引擎节点切换预览">
+                  <button type="button" class="engine-node is-lit" data-eng-info="免 Key 极速批量 · 默认主力" data-eng-ms="~140ms">Google</button>
+                  <button type="button" class="engine-node" data-eng-info="微软直连节点 · 自动接管限流" data-eng-ms="~180ms">Edge</button>
+                  <button type="button" class="engine-node" data-eng-info="长文术语精译 · 独立密钥直连" data-eng-ms="AI 精译">DeepSeek</button>
+                  <button type="button" class="engine-node" data-eng-info="国内高速大模型 · 独立配置" data-eng-ms="Qwen / GLM">硅基 / 智谱</button>
+                </div>
+                <div class="engine-live-bar">
+                  <span class="engine-live-status" id="engineLiveDesc">免 Key 极速批量 · 默认主力</span>
+                  <span class="engine-live-ms" id="engineLiveMs">~140ms</span>
                 </div>
               </div>
-              <p data-i18n="cap.c2d">默认集成 Google 批量与 Edge 本地线路，也支持一键接入 DeepSeek 与 Ollama。</p>
+              <p data-i18n="cap.c2d">开箱即用 Google 与 Edge 免费批量线路，也可随时接入 DeepSeek、Gemini 或本地 Ollama。</p>
             </article>
 
             <article class="service-card is-ice" data-anim="rise-lg" data-delay="4">
               <div>
                 <div class="service-icon icon-violet">▶</div>
-                <h3 data-i18n="cap.c3t">悬浮球 &amp; 视频嗅探</h3>
-                <div class="mini-capsule-demo" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 100 100">
-                    <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                      <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.72" />
-                      <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                    </g>
-                  </svg>
-                  <span>翻译中</span>
-                  <span class="capsule-sep"></span>
-                  <span class="capsule-tag">MP4 / HLS</span>
+                <h3 data-i18n="cap.c3t">悬浮胶囊 &amp; 视频嗅探</h3>
+                <div class="cap-dual-preview" aria-hidden="true">
+                  <div class="mini-capsule-demo">
+                    <svg width="15" height="15" viewBox="0 0 100 100">
+                      <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+                        <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.72" />
+                        <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+                      </g>
+                    </svg>
+                    <span>双语对照</span>
+                    <span class="capsule-sep"></span>
+                    <span class="capsule-tag">75%–130%</span>
+                  </div>
+                  <div class="mini-video-row">
+                    <span>Keynote_1080p.mp4</span>
+                    <span class="mini-video-badge">MP4 / HLS 直存</span>
+                  </div>
                 </div>
               </div>
-              <p data-i18n="cap.c3d">Shadow DOM 彻底隔离网页样式，支持 75%–130% 缩放与高清 MP4/HLS 流嗅探。</p>
+              <p data-i18n="cap.c3d">Shadow DOM 彻底隔离原站样式，支持贴边停靠缩放，以及 X.com / 网页高清视频一键嗅探下载。</p>
             </article>
           </div>
         </div>
@@ -1899,7 +2142,7 @@
 
         <div class="scenarios-stage" id="scenariosStage">
           <div class="scenarios-grid">
-            <article class="scenario-card" data-anim="rise-lg" data-delay="2">
+            <a href="playground.html?scene=article" class="scenario-card" data-anim="rise-lg" data-delay="2">
               <div class="scenario-visual vis-sky">
                 <span class="vis-check" aria-hidden="true">✓</span>
                 <span class="vis-kicker">ARTICLES · FEEDS</span>
@@ -1907,15 +2150,19 @@
                   <div class="vis-line-en">Designing Calm Interfaces</div>
                   <div class="vis-line-zh">设计克制而平静的界面</div>
                 </div>
+                <span class="vis-meta-chip">Substack · 逐段自然对照</span>
               </div>
               <div class="scenario-meta">
-                <div class="scenario-role" data-i18n="sc.r1">海外资讯 · 专栏长文</div>
-                <div class="scenario-name" data-i18n="sc.n1">外文博客与信息流</div>
-                <div class="scenario-foot" data-i18n="sc.f1">Substack · Medium · 逐段对照</div>
+                <div class="scenario-role-row">
+                  <span class="scenario-role" data-i18n="sc.r1">海外资讯 · 专栏长文</span>
+                  <span class="scenario-try" data-i18n="sc.try">点击试玩 →</span>
+                </div>
+                <div class="scenario-name" data-i18n="sc.n1">外文博客与 X 信息流</div>
+                <div class="scenario-foot" data-i18n="sc.f1">X.com · Substack · 滚动自动续译</div>
               </div>
-            </article>
+            </a>
 
-            <article class="scenario-card" data-anim="rise-lg" data-delay="3">
+            <a href="playground.html?scene=docs" class="scenario-card" data-anim="rise-lg" data-delay="3">
               <div class="scenario-visual vis-slate">
                 <span class="vis-check" aria-hidden="true">✓</span>
                 <span class="vis-kicker">GITHUB · DOCS</span>
@@ -1926,13 +2173,16 @@
                 <div class="vis-code"><span>$ npm install dualpage-core</span><span class="code-cursor" aria-hidden="true"></span></div>
               </div>
               <div class="scenario-meta">
-                <div class="scenario-role" data-i18n="sc.r2">技术文档 · 精准保护</div>
+                <div class="scenario-role-row">
+                  <span class="scenario-role" data-i18n="sc.r2">技术文档 · 精准保护</span>
+                  <span class="scenario-try" data-i18n="sc.try2">点击试玩 →</span>
+                </div>
                 <div class="scenario-name" data-i18n="sc.n2">开发者文档与源码</div>
-                <div class="scenario-foot" data-i18n="sc.f2">GitHub · Docs · 代码块锁定</div>
+                <div class="scenario-foot" data-i18n="sc.f2">GitHub · MDN · 代码与命令行锁定</div>
               </div>
-            </article>
+            </a>
 
-            <article class="scenario-card" data-anim="rise-lg" data-delay="4">
+            <a href="playground.html?scene=xfeed" class="scenario-card" data-anim="rise-lg" data-delay="4">
               <div class="scenario-visual vis-amber">
                 <span class="vis-check" aria-hidden="true">✓</span>
                 <span class="vis-kicker">LIQUID GLASS · INSTANT</span>
@@ -1943,19 +2193,24 @@
                 <div class="vis-pill-demo">DualPage · 双语对照</div>
               </div>
               <div class="scenario-meta">
-                <div class="scenario-role" data-i18n="sc.r3">深度精读 · 随手对照</div>
-                <div class="scenario-name" data-i18n="sc.n3">悬浮球与划词即译</div>
-                <div class="scenario-foot" data-i18n="sc.f3">Alt + T · 悬停与划词气泡</div>
+                <div class="scenario-role-row">
+                  <span class="scenario-role" data-i18n="sc.r3">深度精读 · 随手对照</span>
+                  <span class="scenario-try" data-i18n="sc.try3">点击试玩 →</span>
+                </div>
+                <div class="scenario-name" data-i18n="sc.n3">悬浮胶囊与划词气泡</div>
+                <div class="scenario-foot" data-i18n="sc.f3">Alt + T 秒切 · 选中生词即时释义</div>
               </div>
-            </article>
+            </a>
           </div>
 
-          <div class="floating-quote-card" id="floatingQuoteCard" data-anim="swing" data-delay="5">
-            <div class="floating-quote-stars" aria-hidden="true">★★★★★</div>
-            <p class="floating-quote-text" data-i18n="sc.quote">
-              “打开任意外文专栏或 GitHub，按下 Alt + T，原文还在，中文已经悄无声息地落在了下一行。没有弹窗打扰，就像网页本来就长这样。”
-            </p>
-            <div class="floating-quote-author" data-i18n="sc.author">DualPage v3.2 · 极简双语阅读体验</div>
+          <div class="scenario-banner" data-anim="rise" data-delay="5">
+            <div class="scenario-banner-left">
+              <span class="scenario-banner-tag">Alt + T · 无感体验</span>
+              <p class="scenario-banner-text" data-i18n="sc.quote">
+                打开任意外文专栏、X 时间线或 GitHub 文档，按下 Alt + T，原文不动，干净的中文自动落在下一行——没有弹窗遮挡，就像网页本来就长这样。
+              </p>
+            </div>
+            <a href="playground.html" class="scenario-banner-cta" data-i18n="sc.cta">在线交互演练 →</a>
           </div>
         </div>
       </div>
@@ -1977,7 +2232,11 @@
             <div class="install-step" data-anim="rise" data-delay="2">
               <span class="step-num">02</span>
               <strong data-i18n="inst.s2t">开启开发者模式</strong>
-              <span data-i18n="inst.s2d">打开 Chrome / Edge 扩展管理页右上角「开发者模式」。</span>
+              <span data-i18n="inst.s2d">在浏览器地址栏打开扩展管理页，开启「开发者模式」（点击下方可复制地址）：</span>
+              <div class="step-url-pills">
+                <button type="button" class="copy-url-chip" data-copy-url="edge://extensions" title="点击复制 Edge 扩展页地址">edge://extensions</button>
+                <button type="button" class="copy-url-chip" data-copy-url="chrome://extensions" title="点击复制 Chrome 扩展页地址">chrome://extensions</button>
+              </div>
             </div>
             <div class="install-step" data-anim="rise" data-delay="3">
               <span class="step-num">03</span>
@@ -1994,6 +2253,13 @@
               <span data-i18n="inst.btn">下载 DualPage v3.2 (ZIP)</span>
             </a>
             <a href="options.html" class="btn-secondary-pill" data-i18n="inst.api">前往 API 配置</a>
+          </div>
+          <div class="install-meta-note" data-anim="rise" data-delay="5">
+            <span>v3.2.0 正式版 · 约 138 KB · Manifest V3 纯本地架构</span>
+            <span>·</span>
+            <a href="https://github.com/Dacekl88d/DualPage" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 ↗</a>
+            <span>·</span>
+            <a href="https://github.com/Dacekl88d/DualPage/releases/tag/v3.2.0" target="_blank" rel="noopener noreferrer">版本更新说明 ↗</a>
           </div>
         </div>
       </div>

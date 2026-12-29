@@ -7,6 +7,8 @@
   const chromeUrl = document.getElementById('chromeUrl');
   const chromeStatus = document.getElementById('chromeStatus');
   const browserBody = document.getElementById('browserBody');
+  const stageCapsuleBtn = document.getElementById('stageCapsuleBtn');
+  const stageCapsuleText = document.getElementById('stageCapsuleText');
 
   function readStorage(key) {
     try {
@@ -59,6 +61,25 @@
       word: 'typography · n.',
       wordZh: '字体排印 · 版式设计',
     },
+    xfeed: {
+      url: 'x.com/karpathy/status/18940281920',
+      eyebrow: 'X TIMELINE · 兄弟节点防裁切双语',
+      isX: true,
+      authorName: 'Andrej Karpathy',
+      authorHandle: '@karpathy · 2h',
+      titleEn: '',
+      titleZh: '',
+      p1En: 'Software is changing again. Natural language is becoming the default ',
+      p1Mark: 'interface',
+      p1EnTail: ', and reading primary global sources directly matters more than ever.',
+      p1Zh: '软件形态正在再次演进。自然语言正成为默认交互界面，直接阅读一手海外原文比以往任何时候都更重要。',
+      code: '▶ 嗅探到推文高清视频 · 1080p MP4（含音轨直链）',
+      codeTag: '可一键下载',
+      p2En: 'Long posts that expand on click or load while scrolling are picked up automatically without re-clicking.',
+      p2Zh: '点击「显示更多」展开的长推文或滚动加载的新卡片会自动续译，无需反复点击。',
+      word: 'interface · n.',
+      wordZh: '交互界面 · 接口',
+    },
     docs: {
       url: 'github.com/dualpage/core/README.md',
       eyebrow: 'DOCUMENTATION · QUICK START',
@@ -101,11 +122,28 @@
   let currentScene = 'article';
   let currentMode = 'bilingual';
 
+  try {
+    const qScene = new URLSearchParams(window.location.search).get('scene');
+    if (qScene && Object.prototype.hasOwnProperty.call(scenes, qScene)) {
+      currentScene = qScene;
+      document.querySelectorAll('#sceneBtns .opt-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-scene') === qScene);
+      });
+    }
+  } catch (_) {}
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  function syncStageCapsule() {
+    if (!stageCapsuleBtn || !stageCapsuleText) return;
+    const isOrig = currentMode === 'orig';
+    stageCapsuleBtn.classList.toggle('is-idle', isOrig);
+    stageCapsuleText.textContent = isOrig ? '翻译' : '原文';
   }
 
   function renderStage() {
@@ -119,19 +157,31 @@
       chromeStatus.classList.add('is-pop');
       setTimeout(() => chromeStatus.classList.remove('is-pop'), 260);
     }
+    syncStageCapsule();
 
     const showEn = currentMode !== 'replace';
     const showZh = currentMode === 'bilingual' || currentMode === 'replace';
     const showPop = currentMode === 'selection';
+    const zhCls = s.isX ? 'para-zh is-x-quote' : 'para-zh';
 
     browserBody.replaceChildren();
 
     browserBody.appendChild(el('div', 'doc-eyebrow stage-item', s.eyebrow));
 
-    const headingWrap = el('div', 'stage-item');
-    if (showEn) headingWrap.appendChild(el('h2', 'doc-title-en', s.titleEn));
-    if (showZh) headingWrap.appendChild(el('div', 'doc-title-zh', s.titleZh));
-    browserBody.appendChild(headingWrap);
+    if (s.isX) {
+      const head = el('div', 'x-tweet-head stage-item');
+      head.appendChild(el('div', 'x-avatar', 'AK'));
+      const meta = el('div');
+      meta.appendChild(el('div', 'x-author-name', s.authorName));
+      meta.appendChild(el('div', 'x-author-handle', s.authorHandle));
+      head.appendChild(meta);
+      browserBody.appendChild(head);
+    } else {
+      const headingWrap = el('div', 'stage-item');
+      if (showEn) headingWrap.appendChild(el('h2', 'doc-title-en', s.titleEn));
+      if (showZh) headingWrap.appendChild(el('div', 'doc-title-zh', s.titleZh));
+      browserBody.appendChild(headingWrap);
+    }
 
     const p1Wrap = el('div', 'para-block stage-item');
     if (showEn) {
@@ -145,7 +195,7 @@
       p1Wrap.appendChild(pEn);
     }
     if (showZh) {
-      p1Wrap.appendChild(el('p', 'para-zh', s.p1Zh));
+      p1Wrap.appendChild(el('p', zhCls, s.p1Zh));
     }
     browserBody.appendChild(p1Wrap);
 
@@ -159,13 +209,13 @@
     if (s.code) {
       const codeBox = el('div', 'code-sample stage-item');
       codeBox.appendChild(el('span', null, s.code));
-      codeBox.appendChild(el('span', 'code-tag', '代码块已跳过'));
+      codeBox.appendChild(el('span', 'code-tag', s.codeTag || '代码块已跳过'));
       browserBody.appendChild(codeBox);
     }
 
     const p2Wrap = el('div', 'para-block stage-item');
     if (showEn) p2Wrap.appendChild(el('p', 'para-en', s.p2En));
-    if (showZh) p2Wrap.appendChild(el('p', 'para-zh', s.p2Zh));
+    if (showZh) p2Wrap.appendChild(el('p', zhCls, s.p2Zh));
     browserBody.appendChild(p2Wrap);
 
     Array.from(browserBody.children).forEach((child, idx) => {
@@ -195,6 +245,12 @@
       setMode(btn.getAttribute('data-mode'));
     });
   });
+
+  if (stageCapsuleBtn) {
+    stageCapsuleBtn.addEventListener('click', () => {
+      setMode(currentMode === 'orig' ? 'bilingual' : 'orig');
+    });
+  }
 
   window.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 't' || e.key === 'T')) {

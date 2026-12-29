@@ -220,6 +220,22 @@
     .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
     .icon-btn:active { transform: scale(0.94); }
 
+    .nav-cta {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: transform 0.22s var(--ease-apple), opacity 0.2s ease;
+    }
+    .nav-cta:hover { transform: translateY(-1.5px) scale(1.02); opacity: 0.92; }
+    .nav-cta:active { transform: scale(0.96); }
+
     .btn-ghost {
       height: 36px;
       padding: 0 15px;
@@ -876,6 +892,7 @@
       <div class="nav-actions">
         <button type="button" id="themeToggleBtn" class="icon-btn" title="切换浅色 / 深色模式">☾</button>
         <a class="btn-ghost" href="guide.html">返回主页</a>
+        <a class="nav-cta" href="guide.html#install">下载 v3.2</a>
       </div>
     </div>
   </header>

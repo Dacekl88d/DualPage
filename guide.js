@@ -10,10 +10,14 @@
   const miniThumb = document.getElementById('miniThumbToggle');
   const miniDotBadge = document.getElementById('miniDotBadge');
   const miniStateText = document.getElementById('miniStateText');
+  const miniPillBadge = document.getElementById('miniPillBadge');
+  const miniSceneTag = document.getElementById('miniSceneTag');
   const miniEnText = document.getElementById('miniEnText');
   const miniZhText = document.getElementById('miniZhText');
   const darkCapCard = document.getElementById('darkCapCard');
   const engineNodes = Array.from(document.querySelectorAll('#engineChain .engine-node'));
+  const engineLiveDesc = document.getElementById('engineLiveDesc');
+  const engineLiveMs = document.getElementById('engineLiveMs');
   const installSteps = Array.from(document.querySelectorAll('#installSteps .install-step'));
   const floatingQuote = document.getElementById('floatingQuoteCard');
   const scenariosStage = document.getElementById('scenariosStage');
@@ -133,7 +137,7 @@
     'nav.cta': 'Get v3.2',
     'rail.hero': 'Overview',
     'rail.install': 'Install',
-    'hero.pill': 'DualPage v3.2 · Zero-server local bilingual reader',
+    'hero.pill': 'Zero-server local bilingual reader & web video saver',
     'hero.t1': 'Read',
     'hero.t2': 'Every Web Page',
     'hero.t3': 'Like a Native',
@@ -141,9 +145,9 @@
       'Press Alt + T for instant bilingual reading with 5-tier free fallback, anti-clip layout, and web video saver.',
     'hero.cta1': 'Download v3.2',
     'hero.cta2': 'Live Playground',
-    'hero.trusted': 'Built for modern browsers & daily reading',
+    'hero.trusted': 'Works seamlessly across Chromium browsers & global feeds',
     'hero.scroll': 'Scroll to explore',
-    'edit.click': 'Click to toggle',
+    'edit.click': 'Original · Toggle',
     'edit.q1': 'Good tools should feel invisible. DualPage is crafted for deep reading, ',
     'edit.q2':
       'preserving original typography and breathing room so you finish every foreign article effortlessly.',
@@ -154,39 +158,41 @@
     'cap.h2': 'Focused Capabilities',
     'cap.sub': 'No paywalls or popups—just crisp typography and native reading flow.',
     'cap.all': 'Configure AI →',
-    'cap.side': 'Capabilities',
     'cap.c1t': 'Anti-Clip Bilingual Layout',
-    'cap.c1d': 'Engineered for dynamic feeds and complex containers with seamless continuation.',
+    'cap.c1d': 'Engineered for dynamic feeds, clamped titles, and scroll-reveal cards with auto continuation.',
     'cap.chip1': 'Anti-Clip',
-    'cap.chip2': 'Auto Continue',
+    'cap.chip2': 'Scroll Auto-Sync',
     'cap.chip3': 'First-Screen',
     'cap.chip4': 'CSP Safe',
     'cap.c2t': '5-Tier Free Engines',
-    'cap.c2d': 'Works out of the box with Google & Edge, or plug in DeepSeek and Ollama.',
+    'cap.c2d': 'Works out of the box with Google & Edge batch lines, or plug in DeepSeek, Gemini & Ollama.',
     'cap.c3t': 'Capsule & Video Saver',
-    'cap.c3d': 'Shadow DOM isolated capsule with 75%–130% scaling and HD MP4/HLS sniffing.',
+    'cap.c3d': 'Shadow DOM isolated capsule with 75%–130% scaling and X.com / HD MP4 & HLS video sniffing.',
     'sc.h1': 'Built for',
     'sc.h2': 'Every Reading Workflow',
-    'sc.sub': 'From overseas newsletters and blogs to deep technical documentation.',
+    'sc.sub': 'From overseas newsletters and X timelines to deep technical documentation.',
     'sc.r1': 'Articles · Newsletters',
-    'sc.n1': 'Foreign Blogs & Feeds',
-    'sc.f1': 'Substack · Medium · Paragraph-by-paragraph',
+    'sc.try': 'Try live →',
+    'sc.try2': 'Try live →',
+    'sc.try3': 'Try live →',
+    'sc.n1': 'Blogs & X Timelines',
+    'sc.f1': 'X.com · Substack · Auto scroll-translate',
     'sc.r2': 'Dev Docs · Safe',
     'sc.n2': 'GitHub & Tech Docs',
-    'sc.f2': 'GitHub · Docs · Code blocks locked',
+    'sc.f2': 'GitHub · MDN · Code & CLI locked',
     'sc.r3': 'Deep Reading · Instant',
-    'sc.n3': 'Capsule & Instant Bubble',
-    'sc.f3': 'Alt + T · Hover & selection bubble',
+    'sc.n3': 'Capsule & Word Bubble',
+    'sc.f3': 'Alt + T toggle · Instant selection meaning',
     'sc.quote':
-      '“Press Alt + T—original text stays intact while clean Chinese settles right beneath. Zero popups, just natural reading.”',
-    'sc.author': 'DualPage v3.2 · Minimal Bilingual Reading',
+      'Open any foreign newsletter, X timeline, or GitHub doc and press Alt + T—original text stays put while clean Chinese settles right beneath.',
+    'sc.cta': 'Open Live Playground →',
     'inst.title': 'Free forever. Ready in 30 seconds.',
     'inst.sub':
       'Download the ZIP package and load it locally for the full DualPage v3.2 experience.',
     'inst.s1t': 'Download & Unzip',
     'inst.s1d': 'Extract into a permanent folder with manifest.json.',
     'inst.s2t': 'Enable Dev Mode',
-    'inst.s2d': 'Toggle Developer Mode in Chrome or Edge Extensions.',
+    'inst.s2d': 'Open Extensions page and toggle Developer Mode (click to copy URL):',
     'inst.s3t': 'Load Unpacked',
     'inst.s3d': 'Select the folder and press Alt + T on any page.',
     'inst.btn': 'Download DualPage v3.2 (ZIP)',
@@ -237,9 +243,21 @@
 
   /* ---------- 3. Screen 2 Live Auto-Demo Bilingual Card ---------- */
   const demoPairs = [
-    { en: 'Read like a native.', zh: '如原生般自然阅读。' },
-    { en: 'Zero servers. Pure speed.', zh: '零服务器，纯本地极速。' },
-    { en: 'Original layout intact.', zh: '原网页排版呼吸感完整保留。' },
+    {
+      tag: 'ESSAY · 01/03',
+      en: 'Good tools should feel invisible on every page.',
+      zh: '好的工具应当在每一页上自然隐形。',
+    },
+    {
+      tag: 'X.COM · 02/03',
+      en: 'Natural language is becoming the universal interface.',
+      zh: '自然语言正在成为跨平台的第一交互界面。',
+    },
+    {
+      tag: 'GITHUB · 03/03',
+      en: 'Zero servers. Keys stay strictly inside your browser.',
+      zh: '零中转服务器，所有密钥严格保存在本地浏览器。',
+    },
   ];
   let pairIdx = 0;
   let autoDemoTimer = null;
@@ -248,9 +266,11 @@
     if (!miniStateText || !miniThumb) return;
     const isOrig = miniThumb.classList.contains('is-original');
     if (currentLang === 'en') {
-      miniStateText.textContent = isOrig ? 'Original only' : 'Bilingual live';
+      miniStateText.textContent = isOrig ? 'Original mode' : 'Bilingual live';
+      if (miniPillBadge) miniPillBadge.textContent = isOrig ? 'Translate' : 'Original · Toggle';
     } else {
-      miniStateText.textContent = isOrig ? '已切回原文' : '实时对照中';
+      miniStateText.textContent = isOrig ? '当前显示原文' : '实时对照中';
+      if (miniPillBadge) miniPillBadge.textContent = isOrig ? '点击开启双语' : '原文 · 切换';
     }
   }
 
@@ -266,6 +286,7 @@
     const isOrig = miniThumb.classList.toggle('is-original');
     if (!isOrig && advancePhrase) {
       pairIdx = (pairIdx + 1) % demoPairs.length;
+      if (miniSceneTag) miniSceneTag.textContent = demoPairs[pairIdx].tag;
       if (miniEnText) miniEnText.textContent = demoPairs[pairIdx].en;
       if (miniZhText) miniZhText.textContent = demoPairs[pairIdx].zh;
     }
@@ -323,16 +344,52 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- 5. Living Micro-Animations (Screen 3 Engine Chain + Dark Card Glow + Screen 5 Steps) ---------- */
+  /* ---------- 5. Living Micro-Animations (Screen 3 Engine Chain + Dark Card Glow + Screen 5 Steps + Copy URL) ---------- */
   let engineIdx = 0;
+  let engineManualPauseUntil = 0;
+
+  function activateEngineNode(idx) {
+    engineIdx = idx;
+    engineNodes.forEach((node, i) => node.classList.toggle('is-lit', i === idx));
+    const active = engineNodes[idx];
+    if (active) {
+      if (engineLiveDesc) engineLiveDesc.textContent = active.getAttribute('data-eng-info') || '';
+      if (engineLiveMs) engineLiveMs.textContent = active.getAttribute('data-eng-ms') || '';
+    }
+  }
+
+  engineNodes.forEach((node, idx) => {
+    node.addEventListener('click', () => {
+      engineManualPauseUntil = Date.now() + 6000;
+      activateEngineNode(idx);
+    });
+  });
+
   if (!prefersReduced && engineNodes.length > 0) {
     setInterval(() => {
+      if (Date.now() < engineManualPauseUntil) return;
       const capEl = document.getElementById('capabilities');
       if (!capEl || !capEl.classList.contains('is-inview')) return;
-      engineIdx = (engineIdx + 1) % engineNodes.length;
-      engineNodes.forEach((node, i) => node.classList.toggle('is-lit', i === engineIdx));
-    }, 1350);
+      activateEngineNode((engineIdx + 1) % engineNodes.length);
+    }, 1800);
   }
+
+  document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const urlText = btn.getAttribute('data-copy-url') || '';
+      if (!urlText) return;
+      try {
+        await navigator.clipboard.writeText(urlText);
+        const orig = btn.textContent;
+        btn.classList.add('is-copied');
+        btn.textContent = currentLang === 'en' ? `Copied ${urlText}` : `已复制 ${urlText}`;
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.textContent = orig;
+        }, 1800);
+      } catch (_) {}
+    });
+  });
 
   if (darkCapCard && !prefersReduced) {
     darkCapCard.addEventListener('pointermove', (e) => {
@@ -490,7 +547,7 @@
   });
 
   if (!prefersReduced) {
-    document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach((link) => {
+    document.querySelectorAll('a[href$=".html"], a[href*=".html#"], a[href*=".html?"]').forEach((link) => {
       link.addEventListener('click', (e) => {
         if (
           e.defaultPrevented ||
