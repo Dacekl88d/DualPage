@@ -3,1475 +3,1294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DualPage — 渐进式双语阅读与网页视频助手</title>
+  <title>DualPage — 双面阅读，如原生般自然</title>
   <link rel="icon" type="image/png" href="icons/icon48.png" />
   <style>
     :root {
-      --bg: #F6FAFF;
-      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.46) 56%, rgba(240, 248, 255, 0.60) 100%);
-      --glass-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(246, 251, 255, 0.74) 100%);
-      --glass-border: rgba(255, 255, 255, 0.80);
-      --glass-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0 rgba(56, 189, 248, 0.14),
-        0 28px 68px rgba(15, 45, 95, 0.08),
-        0 4px 16px rgba(15, 45, 95, 0.04);
-      --glass-shadow-sm:
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 0 0 0.5px rgba(255, 255, 255, 0.60),
-        0 10px 28px rgba(15, 45, 95, 0.07),
-        0 2px 6px rgba(15, 45, 95, 0.03);
-      --surface-solid: #FFFFFF;
-      --sep: rgba(15, 23, 42, 0.07);
-      --ink: #141820;
-      --ink-sec: #5B6474;
-      --ink-tert: #8B95A6;
-      --blue: #0A84FF;
-      --blue-bright: #38A3FF;
-      --blue-sky: #6AC8FF;
-      --blue-soft: rgba(10, 132, 255, 0.11);
-      --pill-track: rgba(118, 132, 152, 0.13);
+      --bg: #ffffff;
+      --bg-soft: #f7f9fc;
+      --bg-ice: #f3f7fe;
+      --ink: #0f172a;
+      --ink-2: #526074;
+      --ink-muted: #94a3b8;
+      --obsidian: #111318;
+      --accent: #0a84ff;
+      --accent-soft: #eaf4ff;
+      --line: rgba(15, 23, 42, 0.075);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 18px 44px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 28px 64px rgba(15, 23, 42, 0.14);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --font-mono: "SF Mono", ui-monospace, Consolas, monospace;
       --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
-      --orb-1: rgba(125, 211, 252, 0.36);
-      --orb-2: rgba(147, 197, 253, 0.28);
-      --orb-3: rgba(196, 226, 255, 0.32);
-      --browser-chrome: rgba(255, 255, 255, 0.82);
-      --browser-body: rgba(255, 255, 255, 0.92);
-      --popup-bg: #F2F2F7;
-      --popup-card: #FFFFFF;
-      --popup-sep: rgba(0, 0, 0, 0.07);
-      --popup-text: #1C1C1E;
-      --popup-sub: #8E8E93;
     }
 
     :root[data-theme="dark"] {
-      --bg: #05080F;
-      --glass-bg: linear-gradient(155deg, rgba(34, 42, 58, 0.72) 0%, rgba(18, 23, 33, 0.56) 60%, rgba(24, 34, 50, 0.66) 100%);
-      --glass-strong: linear-gradient(160deg, rgba(36, 44, 60, 0.86) 0%, rgba(20, 26, 36, 0.78) 100%);
-      --glass-border: rgba(255, 255, 255, 0.15);
-      --glass-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(56, 189, 248, 0.14),
-        0 32px 76px rgba(0, 0, 0, 0.58);
-      --glass-shadow-sm:
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 0 0 0.5px rgba(255, 255, 255, 0.10),
-        0 12px 32px rgba(0, 0, 0, 0.44);
-      --surface-solid: #171D27;
-      --sep: rgba(255, 255, 255, 0.09);
-      --ink: #F5F7FA;
-      --ink-sec: #A0ACBF;
-      --ink-tert: #6F7B8F;
-      --blue: #2997FF;
-      --blue-bright: #5AC8FA;
-      --blue-sky: #7DD3FC;
-      --blue-soft: rgba(41, 151, 255, 0.18);
-      --pill-track: rgba(148, 163, 184, 0.22);
-      --orb-1: rgba(56, 189, 248, 0.18);
-      --orb-2: rgba(59, 130, 246, 0.16);
-      --orb-3: rgba(99, 102, 241, 0.12);
-      --browser-chrome: rgba(22, 27, 37, 0.86);
-      --browser-body: rgba(15, 19, 27, 0.92);
-      --popup-bg: #11141B;
-      --popup-card: #1C2029;
-      --popup-sep: rgba(255, 255, 255, 0.08);
-      --popup-text: #F5F5F7;
-      --popup-sub: #8E95A3;
+      --bg: #080b11;
+      --bg-soft: #0f131c;
+      --bg-ice: #141926;
+      --ink: #f8fafc;
+      --ink-2: #a8b5c8;
+      --ink-muted: #64748b;
+      --obsidian: #161a24;
+      --accent: #38a3ff;
+      --accent-soft: rgba(56, 163, 255, 0.15);
+      --line: rgba(255, 255, 255, 0.085);
+      --glass-bg: rgba(14, 18, 28, 0.82);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.52);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg);
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       overflow-x: clip;
-      transition: background 0.45s ease, color 0.35s ease;
+      transition: background 0.35s ease, color 0.3s ease;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button,
-    input {
-      font-family: var(--font-sans);
-    }
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--blue);
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* ================= 1. 极柔弥散天空光晕（无色带边界） ================= */
-    .ambient-sky {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 32px;
     }
 
-    .ambient-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      will-change: transform;
-      transition: background 0.6s ease;
-    }
-
-    .orb-a {
-      width: 72vw;
-      height: 72vw;
-      max-width: 980px;
-      max-height: 980px;
-      top: -30vw;
-      left: 50%;
-      margin-left: -36vw;
-      background: radial-gradient(circle, var(--orb-1) 0%, transparent 72%);
-    }
-
-    .orb-b {
-      width: 54vw;
-      height: 54vw;
-      max-width: 760px;
-      max-height: 760px;
-      top: 18vh;
-      right: -16vw;
-      background: radial-gradient(circle, var(--orb-2) 0%, transparent 72%);
-    }
-
-    .orb-c {
-      width: 54vw;
-      height: 54vw;
-      max-width: 760px;
-      max-height: 760px;
-      bottom: -20vh;
-      left: -16vw;
-      background: radial-gradient(circle, var(--orb-3) 0%, transparent 72%);
-    }
-
-    /* ================= 2. 极简悬浮液态玻璃胶囊导航（仅 5 项） ================= */
-    .glass-nav-wrap {
-      position: fixed;
-      top: 18px;
-      left: 0;
-      right: 0;
-      z-index: 120;
-      display: flex;
-      justify-content: center;
-      padding: 0 20px;
-      pointer-events: none;
-    }
-
-    .glass-nav {
-      pointer-events: auto;
-      height: 50px;
-      padding: 0 7px 0 16px;
-      border-radius: 999px;
+    /* ================= 1. 极简吸顶玻璃导航 ================= */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
       background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      box-shadow: var(--glass-shadow-sm);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid var(--line);
+      transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .topbar-wrap.is-scrolled {
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+    :root[data-theme="dark"] .topbar-wrap.is-scrolled {
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    }
+    .topbar {
       display: flex;
       align-items: center;
-      gap: 18px;
+      justify-content: space-between;
+      height: 66px;
+      gap: 24px;
     }
-
-    .nav-brand {
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 14.5px;
+      gap: 9px;
       font-weight: 700;
+      font-size: 16.5px;
       letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .brand-mark {
-      width: 20px;
-      height: 20px;
-      display: block;
       color: var(--ink);
+      transition: opacity 0.2s ease;
     }
-
+    .brand:hover { opacity: 0.82; }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .brand:hover .brand-mark { transform: translateY(-1px) scale(1.04); }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 2px;
-    }
-
-    .nav-links a {
-      font-size: 13px;
+      gap: 28px;
+      font-size: 13.5px;
       font-weight: 500;
-      color: var(--ink-sec);
-      padding: 6px 12px;
+      color: var(--ink-2);
+    }
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.2s ease;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
       border-radius: 999px;
-      transition: color 0.2s ease, background 0.2s ease;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.28s var(--ease-apple);
     }
-
-    .nav-links a:hover,
-    .nav-links a.is-active {
-      color: var(--ink);
-      background: var(--pill-track);
-    }
-
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { transform: scaleX(1); }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-
-    .nav-chip-btn {
+    .icon-btn {
       height: 34px;
       min-width: 34px;
-      padding: 0 10px;
+      padding: 0 11px;
       border-radius: 999px;
-      border: 0.5px solid var(--sep);
-      background: transparent;
-      color: var(--ink-sec);
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      background: var(--bg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.2s ease, background 0.2s ease, transform 0.22s var(--ease-spring);
+      transition: transform 0.22s var(--ease-spring), color 0.2s ease, border-color 0.2s ease;
     }
-
-    .nav-chip-btn:hover {
-      color: var(--ink);
-      background: var(--pill-track);
-      transform: scale(1.04);
-    }
-
+    .icon-btn:hover { transform: translateY(-1px); color: var(--ink); }
+    .icon-btn:active { transform: scale(0.95); }
     .nav-cta {
       height: 36px;
-      padding: 0 16px;
+      padding: 0 18px;
       border-radius: 999px;
-      background: linear-gradient(180deg, var(--blue-bright) 0%, var(--blue) 100%);
-      color: #FFFFFF;
+      background: var(--ink);
+      color: var(--bg);
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 8px 20px rgba(10, 132, 255, 0.26);
-      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
+      transition: transform 0.24s var(--ease-spring), opacity 0.2s ease, box-shadow 0.24s ease;
     }
-
     .nav-cta:hover {
-      transform: translateY(-1px) scale(1.025);
+      transform: translateY(-1px);
+      opacity: 0.92;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
     }
+    .nav-cta:active { transform: scale(0.96); }
 
-    /* ================= 3. 首屏：纯呼吸感，只留一句话 + 一个动作 ================= */
-    main {
-      position: relative;
-      z-index: 2;
-    }
-
+    /* ================= 2. Hero（纯正留白 + 天空蓝径向光晕） ================= */
     .hero {
-      min-height: 92vh;
-      padding: 120px 24px 64px;
-      display: flex;
-      flex-direction: column;
+      position: relative;
+      padding: 86px 0 64px;
+      background:
+        radial-gradient(85% 75% at 50% -12%, rgba(162, 214, 255, 0.52) 0%, rgba(212, 236, 255, 0.28) 46%, rgba(246, 250, 255, 0.08) 78%, transparent 100%),
+        linear-gradient(180deg, #eff7ff 0%, #f8fbff 56%, var(--bg) 100%);
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -12% -8% auto -8%;
+      height: 78%;
+      background: radial-gradient(52% 62% at 50% 18%, rgba(125, 199, 255, 0.26) 0%, rgba(186, 224, 255, 0.10) 52%, transparent 78%);
+      pointer-events: none;
+      animation: heroGlowDrift 14s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+    :root[data-theme="dark"] .hero {
+      background:
+        radial-gradient(80% 68% at 50% -10%, rgba(56, 163, 255, 0.22) 0%, rgba(56, 163, 255, 0.06) 50%, transparent 100%),
+        linear-gradient(180deg, #0c1322 0%, var(--bg) 100%);
+    }
+    :root[data-theme="dark"] .hero::before {
+      background: radial-gradient(50% 60% at 50% 16%, rgba(56, 163, 255, 0.18) 0%, transparent 74%);
+    }
+    .hero > .container {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 24px;
+    }
+    .hero-stars { color: #f59e0b; letter-spacing: 1px; font-size: 11.5px; }
+    .hero-title {
+      font-size: clamp(38px, 5.2vw, 60px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.036em;
+      max-width: 800px;
+      margin: 0 auto 18px;
+    }
+    .inline-badge-blue {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 34px;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #4db4ff 0%, #0a84ff 100%);
+      color: #ffffff;
+      vertical-align: middle;
+      margin: -6px 6px 0;
+      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+      transform: rotate(-6deg);
+      animation: badgeFloatBlue 6.2s ease-in-out infinite;
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease;
     }
-
-    .hero-title {
-      font-size: clamp(42px, 6.6vw, 76px);
+    .inline-badge-blue:hover {
+      transform: rotate(0deg) scale(1.08);
+      box-shadow: 0 14px 28px rgba(10, 132, 255, 0.36), inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+    }
+    .inline-pill-amber {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fb923c 0%, #f59e0b 100%);
+      color: #ffffff;
+      font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.045em;
-      color: var(--ink);
+      letter-spacing: 0;
+      vertical-align: middle;
+      margin: -6px 0 0 8px;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.24);
+      transform: rotate(3deg);
+      animation: badgeFloatAmber 7s ease-in-out infinite;
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.3s ease;
     }
-
-    .hero-title-accent {
-      background: linear-gradient(120deg, var(--blue) 0%, var(--blue-bright) 52%, var(--blue-sky) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    .inline-pill-amber:hover {
+      transform: rotate(0deg) scale(1.06);
+      box-shadow: 0 12px 24px rgba(245, 158, 11, 0.34);
     }
-
+    .hero-sub {
+      font-size: 16px;
+      color: var(--ink-2);
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.66;
+    }
     .hero-ctas {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
+      margin-bottom: 48px;
     }
-
-    .btn-primary {
+    .btn-primary-pill {
       height: 48px;
-      padding: 0 26px;
+      padding: 0 24px 0 8px;
       border-radius: 999px;
-      border: none;
-      background: linear-gradient(180deg, var(--blue-bright) 0%, var(--blue) 100%);
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 32px rgba(10, 132, 255, 0.26);
-      transition: transform 0.26s var(--ease-spring), box-shadow 0.26s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-    }
-
-    .btn-ghost-link {
-      height: 48px;
-      padding: 0 22px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      box-shadow: var(--glass-shadow-sm);
-      color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
       font-size: 14.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      transition: transform 0.26s var(--ease-spring), background 0.2s ease;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
     }
-
-    .btn-ghost-link:hover {
+    .btn-primary-pill:hover {
       transform: translateY(-2px);
-      background: var(--glass-strong);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.19);
     }
-
-    /* ================= 4. 全居中第一人称 4 幕渐进式视差舞台（一屏只留一个焦点） ================= */
-    .cinema-track {
-      position: relative;
-      height: 440vh;
-    }
-
-    .cinema-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      min-height: 660px;
-      padding: 86px 24px 34px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    /* 顶部单行微标题（彻底砍掉左侧 350px 文字大段） */
-    .cinema-caption-bar {
-      position: relative;
-      width: 100%;
-      max-width: 720px;
-      height: 66px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .stage-caption {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      opacity: 0;
-      transform: translateY(14px);
-      pointer-events: none;
-      transition: opacity 0.42s var(--ease-apple), transform 0.5s var(--ease-apple);
-    }
-
-    .stage-caption.is-active {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .stage-eyebrow {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--blue);
-      letter-spacing: 0.06em;
-    }
-
-    .stage-h2 {
-      font-size: clamp(22px, 2.8vw, 32px);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-    }
-
-    /* 中央第一人称 3D 视差空间舞台 */
-    .cinema-stage-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 820px;
-      height: 440px;
-      perspective: 1600px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      max-height: 470px;
-    }
-
-    .pov-rig {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    /* 中景：纯净第一人称玻璃浏览器（大留白，单段正文） */
-    .pov-browser {
-      position: absolute;
-      inset: 0;
-      border-radius: 28px;
-      padding: 10px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      box-shadow: var(--glass-shadow);
-      display: flex;
-      flex-direction: column;
-      will-change: transform, filter, opacity;
-    }
-
-    .browser-inner {
-      flex: 1;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--browser-body);
-      border: 0.5px solid var(--sep);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .browser-bar {
-      height: 46px;
-      padding: 0 14px;
-      background: var(--browser-chrome);
-      border-bottom: 0.5px solid var(--sep);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .traffic-dots {
-      display: inline-flex;
-      gap: 7px;
-    }
-
-    .traffic-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .dot-r { background: #FF5F57; }
-    .dot-y { background: #FEBC2E; }
-    .dot-g { background: #28C840; }
-
-    /* 单个克制地址胶囊：轻点即可切换演示网站 */
-    .site-cycle-btn {
-      height: 28px;
-      padding: 0 14px;
+    .btn-primary-pill:active { transform: translateY(0) scale(0.98); }
+    .btn-circle-arrow {
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
-      border: none;
-      background: var(--pill-track);
-      color: var(--ink-sec);
-      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .btn-primary-pill:hover .btn-circle-arrow {
+      transform: translateX(3px);
+    }
+    .btn-primary-pill.is-down:hover .btn-circle-arrow {
+      transform: translateY(2px);
+    }
+    .btn-secondary-pill {
+      height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.2s ease;
+    }
+    .btn-secondary-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .btn-secondary-pill:active { transform: translateY(0) scale(0.98); }
+
+    .trusted-label {
       font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+    .trusted-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .trusted-row span {
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+    .trusted-row span:hover {
+      color: var(--ink-2);
+      transform: translateY(-1px);
+    }
+
+    /* Hero 克制入场动画（轻快顺滑，无首屏白屏感） */
+    .hero-enter {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: heroReveal 0.52s var(--ease-apple) both;
+    }
+    .hero-enter.d1 { animation-delay: 0s; }
+    .hero-enter.d2 { animation-delay: 0.05s; }
+    .hero-enter.d3 { animation-delay: 0.10s; }
+    .hero-enter.d4 { animation-delay: 0.15s; }
+    .hero-enter.d5 { animation-delay: 0.20s; }
+
+    /* ================= 3. 理念宣言 + 紧凑小缩略图 + 2 项指标 ================= */
+    .editorial-section {
+      padding: 96px 0;
+      border-top: 1px solid var(--line);
+    }
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .mini-thumb-card {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      padding: 14px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, #e5f3ff 0%, #f6faff 100%);
+      border: 1px solid rgba(10, 132, 255, 0.16);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      overflow: hidden;
+      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s ease, border-color 0.25s ease;
+    }
+    .mini-thumb-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 48px rgba(10, 132, 255, 0.13);
+      border-color: rgba(10, 132, 255, 0.32);
+    }
+    .mini-thumb-card:active { transform: scale(0.97); }
+    .mini-thumb-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.65) 50%, transparent 78%);
+      transform: translateX(-130%);
+      pointer-events: none;
+    }
+    .mini-thumb-card.is-sweeping::after {
+      animation: cardSheen 0.65s var(--ease-apple);
+    }
+    :root[data-theme="dark"] .mini-thumb-card {
+      background: linear-gradient(155deg, #16233d 0%, #101521 100%);
+      border-color: rgba(56, 163, 255, 0.22);
+    }
+    :root[data-theme="dark"] .mini-thumb-card::after {
+      background: linear-gradient(115deg, transparent 22%, rgba(125, 211, 252, 0.22) 50%, transparent 78%);
+    }
+    .mini-thumb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mini-dot-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #38a3ff 0%, #0a84ff 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 0.3s var(--ease-spring), background 0.25s ease;
+    }
+    .mini-thumb-card.is-original .mini-dot-badge {
+      background: linear-gradient(145deg, #64748b 0%, #475569 100%);
+    }
+    .mini-kbd-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .mini-thumb-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .mini-line-en { font-size: 11px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .mini-line-zh {
+      font-size: 10.5px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 3px;
+      line-height: 1.35;
+      max-height: 28px;
+      opacity: 1;
+      transform: translateY(0);
+      overflow: hidden;
+      transition: max-height 0.32s var(--ease-apple), opacity 0.26s ease, transform 0.32s var(--ease-apple), margin-top 0.32s var(--ease-apple);
+    }
+    .mini-thumb-card.is-original .mini-line-zh {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      transform: translateY(-4px);
+    }
+
+    .editorial-quote {
+      font-size: clamp(24px, 2.9vw, 34px);
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      max-width: 740px;
+      margin-bottom: 34px;
+      text-wrap: pretty;
+    }
+    .editorial-quote .muted { color: var(--ink-muted); }
+    .metrics-block {
+      display: inline-block;
+      padding: 10px;
+      border-radius: 22px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      max-width: 440px;
+      width: 100%;
+    }
+    .metrics-pill-head {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background 0.2s ease, color 0.2s ease;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--obsidian);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
     }
-
-    .site-cycle-btn:hover {
-      background: var(--blue-soft);
-      color: var(--blue);
+    .metrics-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+      animation: dotPulse 2.6s ease-in-out infinite;
     }
-
-    .toolbar-ext-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 0.5px solid var(--sep);
-      background: var(--surface-solid);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.25s var(--ease-spring), box-shadow 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    .metrics-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
-
-    .toolbar-ext-btn.is-lit {
-      border-color: var(--blue);
-      color: var(--blue);
-      box-shadow: 0 0 0 6px var(--blue-soft), 0 6px 16px rgba(10, 132, 255, 0.24);
-      transform: scale(1.08);
+    .metric-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
     }
-
-    .browser-canvas {
-      position: relative;
-      flex: 1;
-      padding: 44px 52px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 20px;
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
-
-    .article-h3 {
-      font-size: 24px;
+    .metric-val {
+      font-size: 34px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      line-height: 1.28;
+      line-height: 1.05;
       color: var(--ink);
-    }
-
-    .article-block {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .src-line {
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--ink);
-    }
-
-    .sel-mark {
-      border-radius: 6px;
-      background: transparent;
-      box-shadow: 0 0 0 0 rgba(10, 132, 255, 0);
-      transition: background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    .browser-canvas.is-sel-active .sel-mark {
-      background: rgba(10, 132, 255, 0.16);
-      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.16);
-      color: var(--blue);
-    }
-
-    .zh-line {
-      font-size: 15.5px;
-      line-height: 1.68;
-      color: var(--ink-sec);
-      padding-left: 14px;
-      border-left: 2.5px solid var(--blue-bright);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.4s var(--ease-apple), transform 0.45s var(--ease-apple);
-    }
-
-    .browser-canvas.is-translated .zh-line {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Act 3 时隐藏整段译文，腾出下半屏纯白留白给划词气泡——零重叠 */
-    .browser-canvas.is-sel-active .zh-line {
-      opacity: 0.22;
-    }
-
-    /* ================= 前景层 1：悬浮液态玻璃胶囊（Act 2 绝对主角） ================= */
-    .pov-capsule-layer {
-      position: absolute;
-      right: 30px;
-      bottom: 30px;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      will-change: transform, opacity;
-      transform-origin: center center;
-    }
-
-    .real-dp-pill {
-      --s: 1;
-      display: inline-flex;
-      align-items: center;
-      height: calc(40px * var(--s));
-      padding: 0 calc(6px * var(--s)) 0 calc(11px * var(--s));
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 249, 255, 0.82) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(26px) saturate(195%);
-      -webkit-backdrop-filter: blur(26px) saturate(195%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.98),
-        0 18px 42px rgba(15, 45, 95, 0.16),
-        0 3px 10px rgba(15, 45, 95, 0.08);
-      color: #141820;
-      gap: calc(7px * var(--s));
-      cursor: pointer;
-      white-space: nowrap;
-      transition:
-        height 0.2s var(--ease-apple),
-        padding 0.2s var(--ease-apple),
-        background 0.28s ease,
-        color 0.25s ease,
-        box-shadow 0.28s ease,
-        transform 0.24s var(--ease-spring);
-    }
-
-    :root[data-theme="dark"] .real-dp-pill:not(.is-active) {
-      background: linear-gradient(180deg, rgba(44, 52, 68, 0.88), rgba(26, 32, 44, 0.86));
-      border-color: rgba(255, 255, 255, 0.20);
-      color: #F5F7FA;
-    }
-
-    .real-dp-pill.is-active {
-      background: linear-gradient(180deg, rgba(56, 163, 255, 0.95) 0%, rgba(10, 132, 255, 0.95) 100%);
-      border-color: rgba(255, 255, 255, 0.40);
-      color: #FFFFFF;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.50),
-        0 18px 42px rgba(10, 132, 255, 0.36);
-    }
-
-    .real-dp-pill:hover {
-      transform: translateY(-2px) scale(1.03);
-    }
-
-    .real-dp-pill svg {
-      width: calc(18px * var(--s));
-      height: calc(18px * var(--s));
-      flex-shrink: 0;
-    }
-
-    .real-dp-pill-label {
-      font-size: calc(13.5px * var(--s));
-      font-weight: 600;
-    }
-
-    .real-dp-pill-sep {
-      width: 0.5px;
-      height: calc(16px * var(--s));
-      background: currentColor;
-      opacity: 0.26;
-    }
-
-    .real-dp-pill-dots {
-      font-size: calc(14px * var(--s));
-      letter-spacing: 1px;
-      padding: 0 calc(5px * var(--s));
-      opacity: 0.88;
-    }
-
-    .capsule-dock {
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: var(--glass-strong);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      box-shadow: var(--glass-shadow-sm);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px) scale(0.95);
-      transition: opacity 0.32s var(--ease-apple), transform 0.38s var(--ease-apple);
-    }
-
-    .capsule-dock.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0) scale(1);
-    }
-
-    .capsule-slider {
-      width: 136px;
-      accent-color: var(--blue);
-      cursor: pointer;
-    }
-
-    .capsule-val {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--blue);
-      min-width: 38px;
-      text-align: right;
+      margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
+    .metric-desc { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
 
-    /* ================= 前景层 2：极简划词玻璃气泡（Act 3 下半屏干净悬浮，绝不压字） ================= */
-    .pov-selection-layer {
-      position: absolute;
-      left: 50%;
-      bottom: 44px;
-      width: 320px;
-      margin-left: -160px;
-      z-index: 24;
-      padding: 16px 20px;
-      border-radius: 22px;
-      background: var(--glass-strong);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(30px) saturate(195%);
-      -webkit-backdrop-filter: blur(30px) saturate(195%);
-      box-shadow: var(--glass-shadow);
+    /* ================= 4. 核心能力（左标签 + 1黑2白简洁卡片） ================= */
+    .services-section {
+      padding: 96px 0;
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line);
+    }
+    .section-head-row {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 14px;
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transition: opacity 0.34s var(--ease-apple);
+      gap: 24px;
+      margin-bottom: 44px;
     }
-
-    .pov-selection-layer.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .sel-text-col {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .sel-card-term {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--blue);
-    }
-
-    .sel-card-result {
-      font-size: 17px;
+    .section-title-lg {
+      font-size: clamp(30px, 3.6vw, 42px);
       font-weight: 700;
-      color: var(--ink);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
     }
-
-    .sel-card-actions {
-      display: flex;
+    .section-sub-sm { font-size: 14.5px; color: var(--ink-2); margin-top: 10px; line-height: 1.55; }
+    .inline-circle-amber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #ffffff;
+      vertical-align: middle;
+      margin: -4px 4px 0;
+      box-shadow: 0 8px 18px rgba(245, 158, 11, 0.24);
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .inline-circle-amber:hover { transform: rotate(24deg) scale(1.08); }
+    .outline-pill-link {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
     }
-
-    .mini-glass-btn {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 0.5px solid var(--sep);
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease-spring);
+    .outline-pill-link:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
-
-    .mini-glass-btn:hover {
-      transform: scale(1.05);
-    }
-
-    .mini-glass-btn-ghost {
-      background: var(--pill-track);
-      color: var(--ink);
-    }
-
-    /* ================= 前景层 3：纯净 Apple 圆角双栏弹窗（Act 4，单视频焦点） ================= */
-    .pov-popup-layer {
-      position: absolute;
-      top: 56px;
-      right: 22px;
-      width: 306px;
-      z-index: 28;
-      padding: 14px;
-      border-radius: 24px;
-      background: var(--popup-bg);
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.6),
-        0 28px 68px rgba(15, 35, 75, 0.20);
-      color: var(--popup-text);
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transition: opacity 0.34s var(--ease-apple);
-    }
-
-    :root[data-theme="dark"] .pov-popup-layer {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 32px 76px rgba(0, 0, 0, 0.68);
-    }
-
-    .pov-popup-layer.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .mp-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding: 0 2px;
-    }
-
-    .mp-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .mp-tabs {
-      position: relative;
+    .services-layout {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 3px;
-      border-radius: 999px;
-      background: var(--pill-track);
-      margin-bottom: 12px;
+      grid-template-columns: 120px 1fr;
+      gap: 28px;
+      align-items: start;
     }
-
-    .mp-tab-thumb {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      bottom: 3px;
-      width: calc(50% - 3px);
-      border-radius: 999px;
-      background: var(--popup-card);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    .services-side-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding-top: 10px;
+    }
+    .services-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .service-card {
+      border-radius: 24px;
+      padding: 26px;
+      min-height: 286px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s ease, border-color 0.25s ease;
+    }
+    .service-card:hover { transform: translateY(-5px); }
+    .service-card.is-dark { background: var(--obsidian); color: #ffffff; box-shadow: var(--shadow-lg); }
+    .service-card.is-dark:hover { box-shadow: 0 34px 74px rgba(15, 23, 42, 0.22); }
+    .service-card.is-ice { background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .service-card.is-ice:hover { box-shadow: var(--shadow-md); border-color: rgba(10, 132, 255, 0.22); }
+    .service-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 18px;
       transition: transform 0.32s var(--ease-spring);
     }
-
-    .mp-tabs.is-video .mp-tab-thumb {
-      transform: translateX(100%);
-    }
-
-    .mp-tab-btn {
-      position: relative;
-      z-index: 1;
-      height: 28px;
-      border: none;
-      background: transparent;
-      color: var(--popup-sub);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mp-tab-btn.is-active {
-      color: var(--popup-text);
-    }
-
-    .mp-pane {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .mp-pane.hidden {
-      display: none;
-    }
-
-    .mp-primary-cta {
-      height: 38px;
+    .service-card:hover .service-icon { transform: scale(1.07); }
+    .icon-white { background: #ffffff; color: #111318; border-radius: 999px; }
+    .icon-sky { background: #e0f2fe; color: #0284c7; }
+    .icon-violet { background: #ede9fe; color: #7c3aed; }
+    :root[data-theme="dark"] .icon-sky { background: rgba(56, 163, 255, 0.18); color: #7dd3fc; }
+    :root[data-theme="dark"] .icon-violet { background: rgba(139, 92, 246, 0.20); color: #c4b5fd; }
+    .service-card h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .service-card p { font-size: 13px; line-height: 1.56; }
+    .service-card.is-dark p { color: rgba(255, 255, 255, 0.72); margin-bottom: 14px; }
+    .service-card.is-ice p { color: var(--ink-2); margin-top: auto; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip-white {
+      padding: 5px 11px;
       border-radius: 999px;
-      border: none;
-      background: linear-gradient(180deg, var(--blue-bright), var(--blue));
-      color: #FFFFFF;
-      font-size: 13px;
+      background: #ffffff;
+      color: #111318;
+      font-size: 11px;
       font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.26);
+      transition: transform 0.22s var(--ease-spring);
     }
+    .service-card.is-dark:hover .chip-white { transform: translateY(-1px); }
 
-    .mp-group {
-      background: var(--popup-card);
-      border-radius: 16px;
-      border: 0.5px solid var(--popup-sep);
-      overflow: hidden;
+    /* ================= 5. 适用场景 + 悬浮倾斜深色口碑卡 ================= */
+    .scenarios-section {
+      padding: 96px 0 176px;
+      border-top: 1px solid var(--line);
     }
-
-    .mp-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      border-bottom: 0.5px solid var(--popup-sep);
-    }
-
-    .mp-row:last-child {
-      border-bottom: none;
-    }
-
-    .mp-row-val {
-      color: var(--blue);
-      font-weight: 600;
-    }
-
-    .mp-video-card {
-      background: var(--popup-card);
-      border-radius: 18px;
-      border: 0.5px solid var(--popup-sep);
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .mp-video-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .mp-video-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--popup-text);
-    }
-
-    .mp-fmt {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-    }
-
-    .mp-video-meta {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--popup-sub);
-    }
-
-    .mp-video-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .mp-dl-btn {
-      flex: 1;
-      height: 32px;
-      border-radius: 999px;
-      border: none;
-      background: linear-gradient(180deg, var(--blue-bright), var(--blue));
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .mp-cp-btn {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: none;
-      background: var(--pill-track);
-      color: var(--popup-text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* 底部极细 4 段胶囊指示器（点击可直达对应幕） */
-    .cinema-dots {
+    .inline-circle-violet {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      box-shadow: var(--glass-shadow-sm);
-      flex-shrink: 0;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+      color: #ffffff;
+      vertical-align: middle;
+      margin: -4px 4px 0;
+      transform: rotate(6deg);
+      box-shadow: 0 8px 18px rgba(99, 102, 241, 0.24);
+      transition: transform 0.35s var(--ease-spring);
     }
-
-    .cinema-dot {
-      width: 24px;
-      height: 6px;
-      border-radius: 999px;
-      border: none;
-      background: var(--pill-track);
-      cursor: pointer;
-      transition: width 0.34s var(--ease-spring), background 0.25s ease;
+    .inline-circle-violet:hover { transform: rotate(-6deg) scale(1.08); }
+    .scenarios-stage {
+      position: relative;
+      margin-top: 40px;
     }
-
-    .cinema-dot.is-active {
-      width: 44px;
-      background: linear-gradient(90deg, var(--blue), var(--blue-sky));
-    }
-
-    /* ================= 5. 唯一收尾区：一屏极简安装卡 ================= */
-    .install-section {
-      padding: 120px 24px 72px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .install-card {
-      width: 100%;
-      max-width: 780px;
-      padding: 40px 38px;
-      border-radius: 32px;
-      background: var(--glass-strong);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(30px) saturate(195%);
-      -webkit-backdrop-filter: blur(30px) saturate(195%);
-      box-shadow: var(--glass-shadow);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 32px;
-    }
-
-    .install-h2 {
-      font-size: clamp(28px, 3.8vw, 40px);
-      font-weight: 700;
-      letter-spacing: -0.036em;
-      color: var(--ink);
-    }
-
-    .steps-row {
-      width: 100%;
+    .scenarios-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
-
-    .step-item {
-      padding: 20px 16px;
+    .scenario-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
       border-radius: 22px;
-      background: rgba(255, 255, 255, 0.45);
-      border: 0.5px solid var(--sep);
+      padding: 12px 12px 18px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      gap: 14px;
+      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s ease, border-color 0.25s ease;
     }
-
-    :root[data-theme="dark"] .step-item {
-      background: rgba(255, 255, 255, 0.04);
+    .scenario-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(10, 132, 255, 0.20);
     }
-
-    .step-num {
-      font-family: var(--font-mono);
+    .scenario-visual {
+      position: relative;
+      height: 196px;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .vis-sky { background: linear-gradient(145deg, #e1f1ff 0%, #f4f9ff 100%); }
+    .vis-slate { background: linear-gradient(145deg, #eef2f7 0%, #f8fafc 100%); }
+    .vis-amber { background: linear-gradient(145deg, #fef3d6 0%, #fffcf2 100%); }
+    :root[data-theme="dark"] .vis-sky { background: linear-gradient(145deg, #12243d 0%, #0e1626 100%); }
+    :root[data-theme="dark"] .vis-slate { background: linear-gradient(145deg, #1b2434 0%, #111722 100%); }
+    :root[data-theme="dark"] .vis-amber { background: linear-gradient(145deg, #2a2112 0%, #161410 100%); }
+    .vis-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0a84ff;
+      color: #ffffff;
       font-size: 12px;
       font-weight: 700;
-      color: var(--blue);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(10, 132, 255, 0.28);
+      transition: transform 0.3s var(--ease-spring);
     }
-
-    .step-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
+    .scenario-card:hover .vis-check { transform: scale(1.1); }
+    .vis-kicker { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.03em; }
+    .vis-snippet {
+      background: var(--glass-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: transform 0.32s var(--ease-apple);
     }
-
-    .step-copy {
-      margin-top: 2px;
-      border: none;
-      background: var(--blue-soft);
-      color: var(--blue);
-      font-family: var(--font-mono);
+    .scenario-card:hover .vis-snippet { transform: translateY(-2px); }
+    .vis-line-en { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.42; }
+    .vis-line-zh { font-size: 12px; color: var(--accent); font-weight: 500; line-height: 1.42; margin-top: 3px; }
+    .vis-code {
+      background: #111318;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 10px;
+    }
+    .vis-pill-demo {
+      align-self: flex-start;
+      padding: 7px 13px;
       border-radius: 999px;
-      cursor: pointer;
+      background: linear-gradient(180deg, #38a3ff, #0a84ff);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(10, 132, 255, 0.28);
+      transition: transform 0.3s var(--ease-spring);
     }
+    .scenario-card:hover .vis-pill-demo { transform: translateX(3px); }
+    .scenario-meta { padding: 0 6px; }
+    .scenario-role { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 3px; }
+    .scenario-name { font-size: 17.5px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .scenario-foot { font-size: 12px; color: var(--ink-2); font-weight: 500; }
 
-    .step-hint {
-      font-size: 12.5px;
-      color: var(--ink-tert);
+    .floating-quote-card {
+      position: absolute;
+      right: 0;
+      bottom: -116px;
+      width: 264px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--obsidian);
+      color: #ffffff;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(var(--quote-drift, 0px)) rotate(-2deg);
+      z-index: 5;
+      transition: transform 0.38s var(--ease-spring), box-shadow 0.35s ease;
     }
-
-    .install-cta-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
+    .floating-quote-card:hover {
+      transform: translateY(calc(var(--quote-drift, 0px) - 4px)) rotate(0deg);
+      box-shadow: 0 34px 72px rgba(15, 23, 42, 0.26);
     }
+    .floating-quote-stars { color: #fbbf24; font-size: 11px; letter-spacing: 1.5px; margin-bottom: 7px; }
+    .floating-quote-text { font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.92); margin-bottom: 10px; }
+    .floating-quote-author { font-size: 10.5px; color: rgba(255, 255, 255, 0.56); font-weight: 600; }
 
-    /* ================= 6. 一行轻盈页脚 ================= */
-    .mini-footer {
-      padding: 24px 24px 56px;
+    /* ================= 6. 30 秒本地安装（简洁收尾） ================= */
+    .install-section {
+      padding: 80px 0;
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line);
+    }
+    .install-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 40px 36px;
+      box-shadow: var(--shadow-sm);
       text-align: center;
+    }
+    .install-card h2 {
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .install-card-sub { font-size: 14px; color: var(--ink-2); margin-bottom: 26px; }
+    .install-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .install-step {
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      text-align: left;
+      transition: transform 0.28s var(--ease-spring), border-color 0.24s ease;
+    }
+    .install-step:hover {
+      transform: translateY(-3px);
+      border-color: rgba(10, 132, 255, 0.24);
+    }
+    .step-num { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 5px; }
+    .install-step strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .install-step span { font-size: 12px; color: var(--ink-2); }
+    .install-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* ================= 7. 极简页脚 ================= */
+    footer {
+      background: var(--obsidian);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 34px 0;
       font-size: 13px;
-      color: var(--ink-tert);
-      display: flex;
+    }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-brand {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
+      gap: 9px;
+      color: rgba(255, 255, 255, 0.82);
     }
+    .footer-brand svg { color: #ffffff; flex-shrink: 0; }
+    .footer-brand strong { color: #ffffff; }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a { transition: color 0.2s ease; }
+    .footer-links a:hover { color: #ffffff; }
 
-    .mini-footer a:hover {
-      color: var(--blue);
-    }
-
-    #guideToast {
-      position: fixed;
-      left: 50%;
-      bottom: 28px;
-      z-index: 200;
-      transform: translate(-50%, 16px) scale(0.95);
-      opacity: 0;
-      pointer-events: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: var(--glass-strong);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      box-shadow: var(--glass-shadow-sm);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 600;
-      transition: opacity 0.25s ease, transform 0.3s var(--ease-spring);
-    }
-
-    #guideToast.show {
+    /* ================= 8. 滚动渐显（渐进增强：仅屏下元素入场，无白屏） ================= */
+    .reveal {
       opacity: 1;
-      transform: translate(-50%, 0) scale(1);
+      transform: none;
+      transition: opacity 0.62s var(--ease-apple), transform 0.62s var(--ease-apple);
     }
+    .reveal.is-pending {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal.stagger-1 { transition-delay: 0.05s; }
+    .reveal.stagger-2 { transition-delay: 0.12s; }
+    .reveal.stagger-3 { transition-delay: 0.19s; }
 
-    @media (max-width: 820px) {
-      .nav-links {
-        display: none;
+    @keyframes heroReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
       }
-      .cinema-track {
-        height: auto;
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
-      .cinema-sticky {
-        position: relative;
-        height: auto;
-        min-height: 0;
-        gap: 24px;
-        padding: 40px 18px;
-      }
-      .cinema-stage-wrap {
-        height: 430px;
-      }
-      .browser-canvas {
-        padding: 26px 24px;
-      }
-      .steps-row {
-        grid-template-columns: 1fr;
-      }
-      .install-card {
-        padding: 28px 20px;
-      }
+    }
+    @keyframes heroGlowDrift {
+      0% { transform: translate3d(-2%, 0, 0) scale(1); opacity: 0.82; }
+      100% { transform: translate3d(2%, 2%, 0) scale(1.04); opacity: 1; }
+    }
+    @keyframes badgeFloatBlue {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(-4deg) translateY(-3px); }
+    }
+    @keyframes badgeFloatAmber {
+      0%, 100% { transform: rotate(3deg) translateY(0); }
+      50% { transform: rotate(1.5deg) translateY(-2.5px); }
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.50); }
+      50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0); }
+    }
+    @keyframes cardSheen {
+      from { transform: translateX(-130%); }
+      to { transform: translateX(130%); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-      .ambient-orb,
-      .pov-rig,
-      .pov-browser {
+      html { scroll-behavior: auto; }
+      .hero::before,
+      .inline-badge-blue,
+      .inline-pill-amber,
+      .metrics-pill-dot { animation: none !important; }
+      .hero-enter,
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
         transition: none !important;
       }
+      .floating-quote-card { transform: rotate(-2deg) !important; }
+    }
+
+    /* ================= 9. 全尺寸自适应断点 ================= */
+    @media (max-width: 1024px) {
+      .container { padding: 0 24px; }
+      .nav-links { gap: 18px; font-size: 13px; }
+      .services-layout { grid-template-columns: 96px 1fr; gap: 20px; }
+    }
+    @media (max-width: 900px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px 16px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding-top: 10px; border-top: 1px solid var(--line); gap: 20px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .editorial-grid { grid-template-columns: 1fr; gap: 28px; }
+      .services-layout { grid-template-columns: 1fr; gap: 12px; }
+      .services-cards { grid-template-columns: 1fr; }
+      .service-card { min-height: auto; }
+      .scenarios-grid { grid-template-columns: 1fr; }
+      .floating-quote-card { position: static; width: 100%; transform: none !important; margin-top: 18px; }
+      .install-steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 18px; }
+      .topbar { gap: 8px; }
+      .brand { font-size: 15px; gap: 7px; }
+      .brand-mark { width: 22px; height: 22px; }
+      .nav-actions { gap: 6px; }
+      .icon-btn { height: 30px; min-width: 30px; padding: 0 9px; font-size: 11.5px; }
+      .nav-cta { height: 32px; padding: 0 13px; font-size: 12px; }
+      .hero { padding: 52px 0 44px; }
+      .hero-pill { max-width: 100%; font-size: 11.5px; padding: 5px 12px; }
+      .hero-title { font-size: clamp(30px, 8.2vw, 40px); }
+      .inline-badge-blue { width: 34px; height: 34px; border-radius: 10px; }
+      .inline-pill-amber { font-size: 12px; padding: 4px 11px; }
+      .hero-ctas { flex-direction: column; width: 100%; }
+      .hero-ctas .btn-primary-pill, .hero-ctas .btn-secondary-pill { width: 100%; justify-content: center; }
+      .editorial-section, .services-section, .scenarios-section, .install-section { padding: 56px 0; }
+      .section-head-row { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+      .metrics-cards { grid-template-columns: 1fr; }
+      .install-card { padding: 26px 18px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+      .footer-links { flex-wrap: wrap; gap: 12px 20px; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-sky" aria-hidden="true">
-    <div class="ambient-orb orb-a" id="orbA"></div>
-    <div class="ambient-orb orb-b" id="orbB"></div>
-    <div class="ambient-orb orb-c" id="orbC"></div>
-  </div>
-
-  <!-- 极简悬浮液态玻璃导航 -->
-  <header class="glass-nav-wrap">
-    <nav class="glass-nav" aria-label="主导航">
-      <a href="#hero" class="nav-brand">
-        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
-          <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-            <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.68" />
-            <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-          </g>
-        </svg>
+  <header class="topbar-wrap" id="topbar">
+    <div class="container topbar">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 100 100">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78" />
+              <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+            </g>
+          </svg>
+        </span>
         <span>DualPage</span>
       </a>
 
-      <div class="nav-links" id="navLinks">
-        <a href="#cinema" data-i18n="nav.experience">体验</a>
-        <a href="#install" data-i18n="nav.install">安装</a>
-        <a href="options.html" data-i18n="nav.options">API</a>
-      </div>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#statement" data-i18n="nav.why">理念</a>
+        <a href="#capabilities" data-i18n="nav.cap">能力</a>
+        <a href="#scenarios" data-i18n="nav.scene">场景</a>
+        <a href="playground.html" data-i18n="nav.demo">实时演示</a>
+        <a href="options.html" data-i18n="nav.api">API 配置</a>
+      </nav>
 
       <div class="nav-actions">
-        <button type="button" id="langToggleBtn" class="nav-chip-btn" aria-label="切换中英文">EN</button>
-        <button type="button" id="themeToggleBtn" class="nav-chip-btn" aria-label="切换明暗主题">☾</button>
-        <a href="#install" class="nav-cta" data-i18n="nav.download">下载</a>
+        <button type="button" class="icon-btn" id="langBtn" aria-label="切换语言">EN</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换主题">☾</button>
+        <a href="#install" class="nav-cta" data-i18n="nav.cta">下载 v3.2</a>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main>
-    <!-- ================= 首屏：极简留白 ================= -->
-    <section class="hero" id="hero">
-      <h1 class="hero-title">
-        <span data-i18n="hero.h1a">打开外语网页，</span><br />
-        <span class="hero-title-accent" data-i18n="hero.h1b">像读母语一样自然。</span>
-      </h1>
-
-      <div class="hero-ctas">
-        <a href="#cinema" class="btn-primary" data-i18n="hero.ctaStart">向下沉浸体验 ↓</a>
-        <a href="#install" class="btn-ghost-link" data-i18n="hero.ctaInstall">获取 v3.2</a>
-      </div>
-    </section>
-
-    <!-- ================= 4 幕全居中第一人称视差舞台 ================= -->
-    <section class="cinema-track" id="cinema" aria-label="第一人称成品体验">
-      <div class="cinema-sticky">
-        <!-- 顶部单行微标题 -->
-        <div class="cinema-caption-bar">
-          <div class="stage-caption is-active" data-caption="0">
-            <span class="stage-eyebrow" data-i18n="act1.eye">01 · 第一人称视角</span>
-            <h2 class="stage-h2" data-i18n="act1.title">任意网页，双语自然浮现</h2>
-          </div>
-
-          <div class="stage-caption" data-caption="1">
-            <span class="stage-eyebrow" data-i18n="act2.eye">02 · 液态玻璃胶囊</span>
-            <h2 class="stage-h2" data-i18n="act2.title">轻悬浮，75%–130% 随手缩放</h2>
-          </div>
-
-          <div class="stage-caption" data-caption="2">
-            <span class="stage-eyebrow" data-i18n="act3.eye">03 · 划词即译</span>
-            <h2 class="stage-h2" data-i18n="act3.title">生词轻轻一划，释义与朗读即刻到位</h2>
-          </div>
-
-          <div class="stage-caption" data-caption="3">
-            <span class="stage-eyebrow" data-i18n="act4.eye">04 · 圆角双栏弹窗</span>
-            <h2 class="stage-h2" data-i18n="act4.title">网页翻译与视频下载，合一而不杂</h2>
-          </div>
+    <!-- 1. Hero：纯正留白 + 天空蓝径向光晕 -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-pill hero-enter d1">
+          <span class="hero-stars" aria-hidden="true">★★★★★</span>
+          <span data-i18n="hero.pill">DualPage v3.2 · 零服务器纯本地双语阅读</span>
         </div>
 
-        <!-- 中央第一人称 3D 视差空间舞台 -->
-        <div class="cinema-stage-wrap" id="cinemaStageWrap">
-          <div class="pov-rig" id="povRig">
-            <div class="pov-browser" id="povBrowser">
-              <div class="browser-inner">
-                <div class="browser-bar">
-                  <div class="traffic-dots" aria-hidden="true">
-                    <span class="dot-r"></span>
-                    <span class="dot-y"></span>
-                    <span class="dot-g"></span>
-                  </div>
+        <h1 class="hero-title hero-enter d2">
+          <span data-i18n="hero.t1">双面</span>
+          <span class="inline-badge-blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </span>
+          <span data-i18n="hero.t2">阅读，让外文网页</span><br />
+          <span data-i18n="hero.t3">如原生般自然</span>
+          <span class="inline-pill-amber">Alt + T</span>
+        </h1>
 
-                  <button type="button" class="site-cycle-btn" id="siteCycleBtn" title="点击切换演示网站">
-                    <span id="mockSiteUrl">developer.apple.com/design</span>
-                  </button>
+        <p class="hero-sub hero-enter d3" data-i18n="hero.sub">
+          按 Alt + T 一键开启整段双语对照，内置五级免 Key 引擎、防裁切排版与网页视频嗅探，装好即用。
+        </p>
 
-                  <button type="button" class="toolbar-ext-btn" id="toolbarExtBtn" aria-label="展开扩展弹窗">
-                    <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true">
-                      <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                        <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.72" />
-                        <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                      </g>
-                    </svg>
-                  </button>
-                </div>
-
-                <div class="browser-canvas is-translated" id="browserCanvas">
-                  <h3 class="article-h3" id="mockHeadline">Designing with Spatial Liquid Glass</h3>
-
-                  <div class="article-block">
-                    <p class="src-line" id="mockP1En">
-                      Interfaces feel effortless when translucent layers react to depth, while <span class="sel-mark">Spatial Liquid Glass</span> adapts softly to light.
-                    </p>
-                    <p class="zh-line" id="mockP1Zh">
-                      当半透明层次回应空间景深时，界面便显得轻盈自然——空间液态玻璃随光线柔和自适应。
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 前景层 1：悬浮液态玻璃胶囊（Act 2 居中聚焦） -->
-            <div class="pov-capsule-layer" id="povCapsuleLayer">
-              <button type="button" class="real-dp-pill is-active" id="demoPill" aria-label="切换演示翻译状态">
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                  <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                    <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.75" />
-                    <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                  </g>
-                </svg>
-                <span class="real-dp-pill-label" id="demoPillLabel">原文</span>
-                <span class="real-dp-pill-sep" aria-hidden="true"></span>
-                <span class="real-dp-pill-dots" aria-hidden="true">···</span>
-              </button>
-
-              <div class="capsule-dock" id="capsuleDock">
-                <input type="range" id="demoScaleRange" class="capsule-slider" min="75" max="130" step="5" value="100" aria-label="缩放悬浮球" />
-                <span class="capsule-val" id="demoScaleVal">100%</span>
-              </div>
-            </div>
-
-            <!-- 前景层 2：极简划词玻璃气泡（Act 3 底部留白区悬浮，零压字） -->
-            <div class="pov-selection-layer" id="povSelectionLayer" aria-label="划词即译气泡">
-              <div class="sel-text-col">
-                <span class="sel-card-term" id="selCardTerm">Spatial Liquid Glass</span>
-                <span class="sel-card-result" id="selCardResult">空间液态玻璃</span>
-              </div>
-              <div class="sel-card-actions">
-                <button type="button" class="mini-glass-btn" id="demoSpeakBtn" data-i18n="demo.speak">朗读</button>
-                <button type="button" class="mini-glass-btn mini-glass-btn-ghost" id="demoCopySelBtn" data-i18n="demo.copy">复制</button>
-              </div>
-            </div>
-
-            <!-- 前景层 3：纯净 Apple 圆角双栏弹窗（Act 4） -->
-            <div class="pov-popup-layer" id="povPopupLayer" aria-label="DualPage 扩展弹窗">
-              <div class="mp-header">
-                <div class="mp-brand">
-                  <svg width="18" height="18" viewBox="0 0 100 100" aria-hidden="true">
-                    <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                      <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.72" />
-                      <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                    </g>
-                  </svg>
-                  <span>DualPage</span>
-                </div>
-              </div>
-
-              <div class="mp-tabs is-video" id="demoPopupTabs" role="tablist">
-                <span class="mp-tab-thumb" aria-hidden="true"></span>
-                <button type="button" class="mp-tab-btn" data-ptab="translate" role="tab" data-i18n="mp.tabTrans">网页翻译</button>
-                <button type="button" class="mp-tab-btn is-active" data-ptab="video" role="tab" data-i18n="mp.tabVideo">网页视频</button>
-              </div>
-
-              <div class="mp-pane hidden" id="demoPaneTranslate">
-                <button type="button" class="mp-primary-cta" id="demoPopupToggleBtn" data-i18n="mp.ctaActive">恢复网页原文</button>
-                <div class="mp-group">
-                  <div class="mp-row">
-                    <span data-i18n="mp.rowMode">显示模式</span>
-                    <span class="mp-row-val" data-i18n="mp.valBi">双语对照</span>
-                  </div>
-                  <div class="mp-row">
-                    <span data-i18n="mp.rowEngine">翻译引擎</span>
-                    <span class="mp-row-val" data-i18n="mp.valGoogle">Google 免 Key</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mp-pane" id="demoPaneVideo">
-                <div class="mp-video-card">
-                  <div class="mp-video-top">
-                    <span class="mp-video-title" data-i18n="mp.v1Title">Liquid Glass 动效实录</span>
-                    <span class="mp-fmt">MP4</span>
-                  </div>
-                  <div class="mp-video-meta">1080p · 14.2 MB · 00:42</div>
-                  <div class="mp-video-actions">
-                    <button type="button" class="mp-dl-btn" data-demo-dl="Liquid Glass 动效实录" data-i18n="mp.dl">一键下载</button>
-                    <button type="button" class="mp-cp-btn" data-copy="https://cdn.example.com/demo-1080p.mp4" data-i18n="mp.cp">复制直链</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 底部极简 4 段进度胶囊 -->
-        <div class="cinema-dots" id="chapterNav" role="tablist" aria-label="体验进度">
-          <button type="button" class="cinema-dot is-active" data-chapter="0" role="tab" aria-label="第 1 幕"></button>
-          <button type="button" class="cinema-dot" data-chapter="1" role="tab" aria-label="第 2 幕"></button>
-          <button type="button" class="cinema-dot" data-chapter="2" role="tab" aria-label="第 3 幕"></button>
-          <button type="button" class="cinema-dot" data-chapter="3" role="tab" aria-label="第 4 幕"></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 唯一收尾区：三步即用 ================= -->
-    <section class="install-section" id="install">
-      <div class="install-card">
-        <h2 class="install-h2" data-i18n="inst.title">30 秒本地装好</h2>
-
-        <div class="steps-row">
-          <div class="step-item">
-            <span class="step-num">01</span>
-            <span class="step-title" data-i18n="inst.s1">下载并解压 ZIP</span>
-            <span class="step-hint" data-i18n="inst.h1">保留解压目录</span>
-          </div>
-
-          <div class="step-item">
-            <span class="step-num">02</span>
-            <span class="step-title" data-i18n="inst.s2">开启开发者模式</span>
-            <button type="button" class="step-copy" data-copy="edge://extensions">edge://extensions</button>
-          </div>
-
-          <div class="step-item">
-            <span class="step-num">03</span>
-            <span class="step-title" data-i18n="inst.s3">加载已解压目录</span>
-            <span class="step-hint" data-i18n="inst.h3">按 Alt + T 随时开关</span>
-          </div>
-        </div>
-
-        <div class="install-cta-row">
-          <a class="btn-primary" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" target="_blank" rel="noopener" data-i18n="inst.cta">
-            下载 DualPage v3.2
+        <div class="hero-ctas hero-enter d4">
+          <a href="#install" class="btn-primary-pill">
+            <span class="btn-circle-arrow" aria-hidden="true">→</span>
+            <span data-i18n="hero.cta1">下载 v3.2 安装包</span>
           </a>
-          <a class="btn-ghost-link" href="options.html" data-i18n="inst.optLink">API 与术语配置 →</a>
+          <a href="playground.html" class="btn-secondary-pill" data-i18n="hero.cta2">进入实时演示</a>
+        </div>
+
+        <div class="hero-enter d5">
+          <div class="trusted-label" data-i18n="hero.trusted">适用浏览器与日常阅读场景</div>
+          <div class="trusted-row">
+            <span>Chrome</span>
+            <span>Microsoft Edge</span>
+            <span>Arc</span>
+            <span>Substack</span>
+            <span>GitHub Docs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 理念宣言 + 紧凑小缩略图 + 2 项指标 -->
+    <section class="editorial-section" id="statement">
+      <div class="container editorial-grid">
+        <button type="button" class="mini-thumb-card reveal" id="miniThumbToggle" aria-label="点击体验 Alt + T 切换双语对照" title="点击或按 Alt + T 切换双语 / 原文">
+          <div class="mini-thumb-top">
+            <span class="mini-dot-badge" id="miniDotBadge">译</span>
+            <span class="mini-kbd-tag">Alt + T</span>
+          </div>
+          <div class="mini-thumb-box">
+            <div class="mini-line-en">Read like a native.</div>
+            <div class="mini-line-zh">如原生般自然阅读。</div>
+          </div>
+        </button>
+
+        <div class="reveal stagger-1">
+          <p class="editorial-quote">
+            <span data-i18n="edit.q1">好的工具应该隐形。DualPage 专为深度阅读而生，</span><span class="muted" data-i18n="edit.q2">保留原网页的排版呼吸感，让你零负担读完每一篇外文。</span>
+          </p>
+
+          <div class="metrics-block">
+            <div class="metrics-pill-head">
+              <span class="metrics-pill-dot" aria-hidden="true"></span>
+              <span data-i18n="edit.badge">本地隐私与稳定度</span>
+            </div>
+            <div class="metrics-cards">
+              <div class="metric-card">
+                <div class="metric-val" data-count-to="100" data-count-suffix="%">100%</div>
+                <div class="metric-desc" data-i18n="edit.m1">纯本地浏览器运行，API Key 与译文不经中转</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val" data-count-to="5" data-count-suffix-zh=" 级" data-count-suffix-en="-Tier">5 级</div>
+                <div class="metric-desc" data-i18n="edit.m2">免 Key 引擎自动兜底，限流时无感切换</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 核心能力（左标签 + 1黑2白简洁卡片） -->
+    <section class="services-section" id="capabilities">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <h2 class="section-title-lg">
+              <span data-i18n="cap.h1">探索</span>
+              <span class="inline-circle-amber" aria-hidden="true">✦</span>
+              <span data-i18n="cap.h2">克制而扎实的核心能力</span>
+            </h2>
+            <p class="section-sub-sm" data-i18n="cap.sub">没有会员墙与冗余弹窗，专注把排版准确度与阅读速度做到原生级别。</p>
+          </div>
+          <a href="options.html" class="outline-pill-link" data-i18n="cap.all">配置 AI 引擎 →</a>
+        </div>
+
+        <div class="services-layout">
+          <div class="services-side-label reveal" data-i18n="cap.side">核心能力</div>
+          <div class="services-cards">
+            <article class="service-card is-dark reveal stagger-1">
+              <div>
+                <div class="service-icon icon-white">译</div>
+                <h3 data-i18n="cap.c1t">双语排版防裁切</h3>
+                <p data-i18n="cap.c1d">针对动态信息流与复杂网页容器做了底层适配，展开折叠内容也能无缝续译。</p>
+              </div>
+              <div class="chip-row">
+                <span class="chip-white" data-i18n="cap.chip1">防裁切排版</span>
+                <span class="chip-white" data-i18n="cap.chip2">折叠自动续译</span>
+                <span class="chip-white" data-i18n="cap.chip3">首屏优先</span>
+                <span class="chip-white" data-i18n="cap.chip4">兼容 CSP</span>
+              </div>
+            </article>
+
+            <article class="service-card is-ice reveal stagger-2">
+              <div>
+                <div class="service-icon icon-sky">AI</div>
+                <h3 data-i18n="cap.c2t">五级免 Key 引擎</h3>
+              </div>
+              <p data-i18n="cap.c2d">默认集成 Google 批量与 Edge 本地线路，也支持一键接入 DeepSeek 与 Ollama。</p>
+            </article>
+
+            <article class="service-card is-ice reveal stagger-3">
+              <div>
+                <div class="service-icon icon-violet">▶</div>
+                <h3 data-i18n="cap.c3t">悬浮球 &amp; 视频嗅探</h3>
+              </div>
+              <p data-i18n="cap.c3d">Shadow DOM 彻底隔离网页样式，支持 75%–130% 缩放与高清 MP4/HLS 流嗅探。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 适用场景 + 悬浮倾斜深色口碑卡 -->
+    <section class="scenarios-section" id="scenarios">
+      <div class="container">
+        <div class="reveal">
+          <h2 class="section-title-lg">
+            <span data-i18n="sc.h1">为每一种</span>
+            <span class="inline-circle-violet" aria-hidden="true">⇄</span>
+            <span data-i18n="sc.h2">跨语言阅读场景而生</span>
+          </h2>
+          <p class="section-sub-sm" data-i18n="sc.sub">无论是刷海外专栏、查英文文档，还是精读长文，都能自然融入日常工作流。</p>
+        </div>
+
+        <div class="scenarios-stage" id="scenariosStage">
+          <div class="scenarios-grid">
+            <article class="scenario-card reveal stagger-1">
+              <div class="scenario-visual vis-sky">
+                <span class="vis-check" aria-hidden="true">✓</span>
+                <span class="vis-kicker">ARTICLES · FEEDS</span>
+                <div class="vis-snippet">
+                  <div class="vis-line-en">Designing Calm Interfaces</div>
+                  <div class="vis-line-zh">设计克制而平静的界面</div>
+                </div>
+              </div>
+              <div class="scenario-meta">
+                <div class="scenario-role" data-i18n="sc.r1">海外资讯 · 专栏长文</div>
+                <div class="scenario-name" data-i18n="sc.n1">外文博客与信息流</div>
+                <div class="scenario-foot" data-i18n="sc.f1">Substack · Medium · 逐段对照</div>
+              </div>
+            </article>
+
+            <article class="scenario-card reveal stagger-2">
+              <div class="scenario-visual vis-slate">
+                <span class="vis-check" aria-hidden="true">✓</span>
+                <span class="vis-kicker">GITHUB · DOCS</span>
+                <div class="vis-snippet">
+                  <div class="vis-line-en">Install the local core:</div>
+                  <div class="vis-line-zh">安装本地核心扩展包：</div>
+                </div>
+                <div class="vis-code">$ npm install dualpage-core</div>
+              </div>
+              <div class="scenario-meta">
+                <div class="scenario-role" data-i18n="sc.r2">技术文档 · 精准保护</div>
+                <div class="scenario-name" data-i18n="sc.n2">开发者文档与源码</div>
+                <div class="scenario-foot" data-i18n="sc.f2">GitHub · Docs · 代码块锁定</div>
+              </div>
+            </article>
+
+            <article class="scenario-card reveal stagger-3">
+              <div class="scenario-visual vis-amber">
+                <span class="vis-check" aria-hidden="true">✓</span>
+                <span class="vis-kicker">LIQUID GLASS · INSTANT</span>
+                <div class="vis-snippet">
+                  <div class="vis-line-en">Press Alt + T anytime.</div>
+                  <div class="vis-line-zh">按下 Alt + T 秒切双语。</div>
+                </div>
+                <div class="vis-pill-demo">DualPage · 双语对照</div>
+              </div>
+              <div class="scenario-meta">
+                <div class="scenario-role" data-i18n="sc.r3">深度精读 · 随手对照</div>
+                <div class="scenario-name" data-i18n="sc.n3">悬浮球与划词即译</div>
+                <div class="scenario-foot" data-i18n="sc.f3">Alt + T · 悬停与划词气泡</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="floating-quote-card" id="floatingQuoteCard">
+            <div class="floating-quote-stars" aria-hidden="true">★★★★★</div>
+            <p class="floating-quote-text" data-i18n="sc.quote">
+              “打开任意外文专栏或 GitHub，按下 Alt + T，原文还在，中文已经悄无声息地落在了下一行。没有弹窗打扰，就像网页本来就长这样。”
+            </p>
+            <div class="floating-quote-author" data-i18n="sc.author">DualPage v3.2 · 极简双语阅读体验</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 30 秒本地安装（简洁收尾） -->
+    <section class="install-section" id="install">
+      <div class="container">
+        <div class="install-card reveal">
+          <h2 data-i18n="inst.title">永久免费，30 秒本地装好</h2>
+          <p class="install-card-sub" data-i18n="inst.sub">无需等待商店审核，下载压缩包本地加载，立即拥有完整版 DualPage v3.2。</p>
+
+          <div class="install-steps">
+            <div class="install-step">
+              <span class="step-num">01</span>
+              <strong data-i18n="inst.s1t">下载并解压 ZIP</strong>
+              <span data-i18n="inst.s1d">解压到固定目录，确保文件夹内可见 manifest.json。</span>
+            </div>
+            <div class="install-step">
+              <span class="step-num">02</span>
+              <strong data-i18n="inst.s2t">开启开发者模式</strong>
+              <span data-i18n="inst.s2d">打开 Chrome / Edge 扩展管理页右上角「开发者模式」。</span>
+            </div>
+            <div class="install-step">
+              <span class="step-num">03</span>
+              <strong data-i18n="inst.s3t">加载已解压目录</strong>
+              <span data-i18n="inst.s3d">选择文件夹并刷新网页，按 Alt + T 立即开读。</span>
+            </div>
+          </div>
+
+          <div class="install-actions">
+            <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" class="btn-primary-pill is-down" target="_blank" rel="noopener noreferrer">
+              <span class="btn-circle-arrow" aria-hidden="true">↓</span>
+              <span data-i18n="inst.btn">下载 DualPage v3.2 (ZIP)</span>
+            </a>
+            <a href="options.html" class="btn-secondary-pill" data-i18n="inst.api">前往 API 配置</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="mini-footer">
-    <span data-i18n="foot.priv">DualPage v3.2 · 零服务器本地运行</span>
-    <a href="options.html" data-i18n="foot.opt">API 配置</a>
-    <a href="https://github.com/Dacekl88d/DualPage/releases" target="_blank" rel="noopener" data-i18n="foot.rel">历史版本</a>
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+            <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.72" />
+            <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+          </g>
+        </svg>
+        <span><strong>DualPage</strong> · <span data-i18n="footer.tag">零服务器纯本地双语阅读扩展</span></span>
+      </div>
+      <div class="footer-links">
+        <a href="#statement" data-i18n="nav.why">理念</a>
+        <a href="#capabilities" data-i18n="nav.cap">能力</a>
+        <a href="#scenarios" data-i18n="nav.scene">场景</a>
+        <a href="playground.html" data-i18n="nav.demo">实时演示</a>
+        <a href="options.html" data-i18n="nav.api">API 配置</a>
+      </div>
+    </div>
   </footer>
 
-  <div id="guideToast" role="status" aria-live="polite"></div>
   <script src="guide.js"></script>
 </body>
 </html>

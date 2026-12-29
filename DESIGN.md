@@ -20,8 +20,8 @@
 - **Liquid Glass Capsule Fill (Dark)**: `linear-gradient(180deg, rgba(44, 44, 48, 0.82), rgba(28, 28, 32, 0.82))`.
 
 ### Accent & Interactive
-- **Apple System Blue (Light / Dark)**: `#007AFF` (options `#0071E3`) / `#0A84FF` — primary CTA buttons, active floating capsule, inline select values, active size/mode highlights, video count badges.
-- **Blue Soft Tint (Light / Dark)**: `rgba(0, 122, 255, 0.12)` / `rgba(10, 132, 255, 0.18)` — pill action chips (`API配置`, copy/format tags, hover row highlights).
+- **Apple System Blue (Light / Dark)**: `#0A84FF` (highlight `#389BFF`) / `#2997FF` (text/link `#64B5FF`) — primary CTA buttons, active floating capsule, inline select values, active size/mode highlights, video count badges. Avoid heavy dark navy or cobalt blues (`#0058B8`, `#0064D2`, `#190096`).
+- **Blue Soft Tint (Light / Dark)**: `rgba(10, 132, 255, 0.12)` / `rgba(41, 151, 255, 0.18)` — pill action chips (`API配置`, copy/format tags, hover row highlights).
 - **Neutral Pill Track (Light / Dark)**: `rgba(118, 118, 128, 0.12)` / `rgba(118, 118, 128, 0.28)` — segmented control tracks, range slider track, ghost buttons.
 
 ### Typography Hierarchy
@@ -62,8 +62,8 @@
 
 ## 6. Stitch Generation Notes
 - **Atmosphere Keywords**: Apple native utility, Liquid Glass translucency, OLED dark & clean iOS light grouped surfaces, high-legibility CJK + English bilingual typography, tactile pill controls, calm zero-clutter workspace.
-- **Canonical Palette**: Grouped Light `#F2F2F7`, Pure Card `#FFFFFF`, OLED Dark `#000000`, Dark Card `#1C1C1E`, Apple Blue `#007AFF` / `#0A84FF`, Active Green `#34C759` / `#30D158`, Primary Ink `#1C1C1E` / `#F5F5F7`, Secondary Ink `#8E8E93`.
+- **Canonical Palette**: Grouped Light `#F2F2F7`, Pure Card `#FFFFFF`, OLED Dark `#000000`, Dark Card `#1C1C1E`, Apple Blue `#0A84FF` / `#2997FF`, Active Green `#34C759` / `#30D158`, Primary Ink `#1C1C1E` / `#F5F5F7`, Secondary Ink `#8E8E93`.
 - **Component Prompts**:
   - *Extension Popup (`348px`)*: Compact Apple-style grouped settings panel with a bare dual-page vector logo header, top `网页翻译 | 网页视频` capsule switcher, full-width pill CTA button, grouped `20px`-radius cards with iOS switches and sliding segmented control, and a compact cache-status pill footer.
   - *Options & API Console (`1280x800`)*: Centered `820px` Apple settings dashboard with a `54px` frosted sticky top bar, multi-provider AI engine card grid, structured glossary editor with CSV import/export, and auto-translate domain chips.
-  - *Product Guide Page (`1280x800`)*: Soft, approachable Apple-inspired landing & onboarding guide for a universal bilingual web translator and video helper—using crisp system sans-serif CJK typography, subtle frosted top navigation (no hard black notch), interactive bilingual before/after preview, and clean 3-step install cards.
+  - *Product Guide Page (`1280x800`)*: Soft, approachable Apple-inspired landing & onboarding guide for a universal bilingual web translator and video helper—using crisp system sans-serif CJK typography, subtle frosted top navigation (no hard black notch), airy low-density copy with generous vertical breathing room (`96px+` section spacing), uncluttered hero stage, and clean 3-step install cards.
