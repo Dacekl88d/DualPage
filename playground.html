@@ -43,6 +43,24 @@
       --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.50);
     }
 
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root) {
+      animation: pageOut 0.28s var(--ease-apple) both;
+    }
+    ::view-transition-new(root) {
+      animation: pageIn 0.36s var(--ease-apple) both;
+    }
+    @keyframes pageOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-8px); }
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font-sans);
@@ -56,6 +74,15 @@
       display: flex;
       flex-direction: column;
       transition: background 0.35s ease, color 0.3s ease;
+    }
+    main {
+      animation: mainSoftIn 0.34s var(--ease-apple) both;
+      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+    }
+    body.is-page-leaving main { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    @keyframes mainSoftIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     :root[data-theme="dark"] body {
       background:
@@ -79,6 +106,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      view-transition-name: dualpage-topbar;
       background: var(--glass-bg);
       backdrop-filter: blur(22px) saturate(185%);
       -webkit-backdrop-filter: blur(22px) saturate(185%);
@@ -88,20 +116,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 66px;
+      height: 68px;
       gap: 24px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       font-weight: 700;
-      font-size: 16.5px;
-      letter-spacing: -0.02em;
+      font-size: 18px;
+      letter-spacing: -0.025em;
     }
     .brand-mark {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       color: var(--ink);
       display: grid;
       place-items: center;
@@ -110,13 +138,27 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
-      font-size: 13.5px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--ink-2);
     }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-links a.is-current { color: var(--ink); font-weight: 700; }
+    .nav-links a {
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.22s ease, background 0.22s ease;
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.055);
+    }
+    .nav-links a.is-current {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.08);
+    }
+    :root[data-theme="dark"] .nav-links a:hover { background: rgba(255, 255, 255, 0.07); }
+    :root[data-theme="dark"] .nav-links a.is-current { background: rgba(255, 255, 255, 0.12); }
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
       height: 34px;
@@ -452,16 +494,23 @@
       }
     }
 
+    @media (max-width: 960px) {
+      .topbar { gap: 12px; }
+      .nav-links { gap: 2px; font-size: 13.5px; }
+      .nav-links a { padding: 6px 10px; }
+    }
     @media (max-width: 900px) {
-      .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px 16px; }
-      .nav-links {
-        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
-        padding-top: 10px; border-top: 1px solid var(--line); gap: 20px; white-space: nowrap;
-      }
-      .nav-links::-webkit-scrollbar { display: none; }
       .playground-grid { grid-template-columns: 1fr; }
       .browser-chrome { flex-wrap: wrap; }
       .browser-body { padding: 26px 22px 32px; min-height: 360px; }
+    }
+    @media (max-width: 720px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding: 8px 0 2px; border-top: 1px solid var(--line); gap: 4px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
     }
     @media (max-width: 640px) {
       .container { padding: 0 18px; }

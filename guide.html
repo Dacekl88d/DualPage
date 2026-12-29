@@ -44,11 +44,29 @@
       --shadow-lg: 0 32px 76px rgba(0, 0, 0, 0.58);
     }
 
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root) {
+      animation: pageOut 0.28s var(--ease-apple) both;
+    }
+    ::view-transition-new(root) {
+      animation: pageIn 0.36s var(--ease-apple) both;
+    }
+    @keyframes pageOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-8px); }
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
       scroll-behavior: smooth;
-      scroll-snap-type: y mandatory;
+      scroll-snap-type: y proximity;
       background: var(--bg);
     }
 
@@ -61,6 +79,19 @@
       -moz-osx-font-smoothing: grayscale;
       overflow-x: clip;
       transition: background 0.35s ease, color 0.3s ease;
+    }
+    main {
+      animation: mainSoftIn 0.34s var(--ease-apple) both;
+      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+    }
+    body.is-page-leaving main {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+    @keyframes mainSoftIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     a { color: inherit; text-decoration: none; }
@@ -97,6 +128,7 @@
       left: 0;
       right: 0;
       z-index: 60;
+      view-transition-name: dualpage-topbar;
       background: transparent;
       border-bottom: 1px solid transparent;
       transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
@@ -151,37 +183,31 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 32px;
-      font-size: 14.5px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--ink-2);
     }
     .nav-links a {
       position: relative;
-      padding: 6px 0;
-      transition: color 0.25s ease;
-    }
-    .nav-links a::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: var(--ink);
-      transform: scaleX(0);
-      transform-origin: center;
-      transition: transform 0.3s var(--ease-apple);
+      white-space: nowrap;
+      transition: color 0.22s ease, background 0.22s ease;
     }
-    .nav-links a:hover,
+    .nav-links a:hover {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.055);
+    }
     .nav-links a.is-current {
       color: var(--ink);
-      font-weight: 600;
+      background: rgba(15, 23, 42, 0.08);
     }
-    .nav-links a:hover::after,
-    .nav-links a.is-current::after {
-      transform: scaleX(1);
+    :root[data-theme="dark"] .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    :root[data-theme="dark"] .nav-links a.is-current {
+      background: rgba(255, 255, 255, 0.12);
     }
     .nav-actions {
       display: flex;
@@ -280,17 +306,23 @@
       transform: translateX(0);
     }
 
-    /* ================= 通用：整屏一画面舞台 ================= */
+    /* ================= 通用：整屏一画面舞台（柔和渐入渐出，取消生硬卡顿吸附） ================= */
     .screen {
       position: relative;
       min-height: 100svh;
       scroll-snap-align: start;
-      scroll-snap-stop: always;
       display: flex;
       flex-direction: column;
       justify-content: center;
       padding: calc(var(--nav-h) + 32px) 0 56px;
       overflow: hidden;
+    }
+    .screen > .container,
+    .screen > .install-stage {
+      transform: translate3d(0, var(--sc-y, 0px), 0) scale(var(--sc-scale, 1));
+      opacity: var(--sc-opacity, 1);
+      will-change: transform, opacity;
+      transform-origin: center center;
     }
 
     /* 入场编排引擎：只有当当前屏幕进入视口（.is-inview）时才播放可见动效 */
@@ -760,8 +792,7 @@
 
     /* ================= 第 2 屏：理念宣言 + 实时双语交互卡 + 核心指标 ================= */
     .screen-statement {
-      background: var(--bg);
-      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 92%, var(--bg-soft) 100%);
     }
     .editorial-grid {
       display: grid;
@@ -966,8 +997,7 @@
 
     /* ================= 第 3 屏：核心能力（整屏 1 黑 2 白大卡 + 活态微组件） ================= */
     .screen-capabilities {
-      background: var(--bg-soft);
-      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-soft) 92%, var(--bg) 100%);
     }
     .section-head-row {
       display: flex;
@@ -1194,8 +1224,7 @@
 
     /* ================= 第 4 屏：适用场景 + 悬浮倾斜深色口碑卡 ================= */
     .screen-scenarios {
-      background: var(--bg);
-      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 92%, var(--bg-soft) 100%);
       padding-top: calc(var(--nav-h) + 20px);
       padding-bottom: 148px;
     }
@@ -1351,7 +1380,6 @@
     /* ================= 第 5 屏：30 秒本地安装 + 极简页脚（完整一屏） ================= */
     .screen-install {
       background: var(--bg-soft);
-      border-top: 1px solid var(--line);
       justify-content: space-between;
       padding-bottom: 0;
     }
@@ -1565,12 +1593,17 @@
       .floating-quote-card { transform: rotate(-2.4deg) !important; }
     }
 
-    /* ================= 全尺寸自适应（窄屏或超矮窗口自动取消强制吸附，绝不卡死） ================= */
+    /* ================= 全尺寸自适应（半屏桌面保持单行导航，仅手机端折行） ================= */
     @media (max-width: 1120px) {
       .chapter-rail { display: none; }
       .services-layout { grid-template-columns: 1fr; gap: 16px; }
       .editorial-grid { grid-template-columns: 230px 1fr; gap: 36px; }
       .live-demo-card { width: 230px; min-height: 230px; }
+    }
+    @media (max-width: 960px) {
+      .topbar { gap: 12px; }
+      .nav-links { gap: 2px; font-size: 13.5px; }
+      .nav-links a { padding: 6px 10px; }
     }
     @media (max-width: 920px), (max-height: 670px) {
       html { scroll-snap-type: none; }
@@ -1579,13 +1612,6 @@
       .screen-install { padding-bottom: 0; }
     }
     @media (max-width: 920px) {
-      .topbar-wrap { background: var(--glass-bg); backdrop-filter: blur(20px); border-bottom-color: var(--line); }
-      .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px 16px; }
-      .nav-links {
-        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
-        padding-top: 10px; border-top: 1px solid var(--line); gap: 22px; white-space: nowrap;
-      }
-      .nav-links::-webkit-scrollbar { display: none; }
       .editorial-grid { grid-template-columns: 1fr; gap: 32px; }
       .live-demo-card { width: 100%; max-width: 320px; min-height: 210px; }
       .services-cards { grid-template-columns: 1fr; }
@@ -1593,6 +1619,16 @@
       .scenarios-grid { grid-template-columns: 1fr; }
       .floating-quote-card { position: static; width: 100%; transform: none !important; margin-top: 20px; }
       .install-steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      :root { --nav-h: 112px; }
+      .topbar-wrap { background: var(--glass-bg); backdrop-filter: blur(20px); border-bottom-color: var(--line); }
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding: 8px 0 2px; border-top: 1px solid var(--line); gap: 4px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
     }
     @media (max-width: 640px) {
       .container { width: calc(100% - 36px); }
@@ -1602,9 +1638,11 @@
       .nav-actions { gap: 6px; }
       .icon-btn { height: 32px; min-width: 32px; padding: 0 9px; font-size: 12px; }
       .nav-cta { height: 34px; padding: 0 14px; font-size: 12.5px; }
-      .hero-title { font-size: clamp(34px, 9vw, 44px); }
-      .inline-badge-blue { width: 38px; height: 38px; border-radius: 12px; margin: -4px 6px 0; }
-      .inline-pill-amber { font-size: 12.5px; padding: 5px 12px; }
+      .hero-pill { font-size: 11.5px; padding: 6px 12px; gap: 6px; white-space: nowrap; }
+      .hero-stars { font-size: 10.5px; gap: 1px; }
+      .hero-title { font-size: clamp(27px, 7.4vw, 40px); }
+      .inline-badge-blue { width: 32px; height: 32px; border-radius: 10px; margin: -4px 4px 0; }
+      .inline-pill-amber { font-size: 11.5px; padding: 4px 10px; margin-left: 6px; }
       .hero-ctas { flex-direction: column; width: 100%; }
       .hero-ctas .btn-primary-pill,
       .hero-ctas .btn-secondary-pill { width: 100%; justify-content: center; }

@@ -67,6 +67,24 @@
       --shadow-lg: 0 28px 68px rgba(0, 0, 0, 0.56);
     }
 
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root) {
+      animation: pageOut 0.28s var(--ease-apple) both;
+    }
+    ::view-transition-new(root) {
+      animation: pageIn 0.36s var(--ease-apple) both;
+    }
+    @keyframes pageOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-8px); }
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -87,6 +105,15 @@
       flex-direction: column;
       overflow-x: clip;
       transition: background 0.35s ease, color 0.3s ease;
+    }
+    main {
+      animation: mainSoftIn 0.34s var(--ease-apple) both;
+      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+    }
+    body.is-page-leaving main { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    @keyframes mainSoftIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     :root[data-theme="dark"] body {
       background:
@@ -112,6 +139,7 @@
       position: sticky;
       top: 0;
       z-index: 60;
+      view-transition-name: dualpage-topbar;
       background: var(--glass-bg);
       backdrop-filter: blur(22px) saturate(185%);
       -webkit-backdrop-filter: blur(22px) saturate(185%);
@@ -146,31 +174,27 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 30px;
-      font-size: 14.5px;
+      gap: 6px;
+      font-size: 14px;
       font-weight: 500;
       color: var(--ink-2);
     }
     .nav-links a {
-      position: relative;
-      padding: 6px 0;
-      transition: color 0.22s ease;
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.22s ease, background 0.22s ease;
     }
-    .nav-links a:hover,
+    .nav-links a:hover {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.055);
+    }
     .nav-links a.is-current {
       color: var(--ink);
-      font-weight: 600;
+      background: rgba(15, 23, 42, 0.08);
     }
-    .nav-links a.is-current::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      border-radius: 999px;
-      background: var(--ink);
-    }
+    :root[data-theme="dark"] .nav-links a:hover { background: rgba(255, 255, 255, 0.07); }
+    :root[data-theme="dark"] .nav-links a.is-current { background: rgba(255, 255, 255, 0.12); }
     .nav-actions {
       display: flex;
       align-items: center;
@@ -315,6 +339,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
       margin-bottom: 14px;
       padding: 0 4px;
     }
@@ -781,16 +807,23 @@
       .provider-tabs { grid-template-columns: repeat(2, 1fr); }
       .lower-bento { grid-template-columns: 1fr; }
     }
+    @media (max-width: 960px) {
+      .topbar { gap: 12px; }
+      .nav-links { gap: 2px; font-size: 13.5px; }
+      .nav-links a { padding: 6px 10px; }
+    }
     @media (max-width: 820px) {
-      .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px 16px; }
-      .nav-links {
-        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
-        padding-top: 10px; border-top: 1px solid var(--line); gap: 20px; white-space: nowrap;
-      }
-      .nav-links::-webkit-scrollbar { display: none; }
       .workspace-head { flex-direction: column; align-items: flex-start; }
       .form-row { grid-template-columns: 1fr; gap: 10px; }
       .glossary-add-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding: 8px 0 2px; border-top: 1px solid var(--line); gap: 4px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
     }
     @media (max-width: 560px) {
       .container { width: calc(100% - 32px); }

@@ -200,4 +200,35 @@
   });
 
   renderStage();
+
+  /* Smooth cross-page navigation transitions */
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-page-leaving');
+  });
+  if (!prefersReduced) {
+    document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          e.button !== 0 ||
+          link.target === '_blank'
+        ) {
+          return;
+        }
+        const href = link.getAttribute('href');
+        if (!href || /^https?:\/\//i.test(href)) return;
+        e.preventDefault();
+        document.body.classList.add('is-page-leaving');
+        setTimeout(() => {
+          window.location.href = href;
+        }, 165);
+      });
+    });
+  }
 })();

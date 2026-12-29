@@ -421,13 +421,90 @@
     screens.forEach((s) => screenObserver.observe(s));
   }
 
-  /* ---------- 7. Scroll Progress + Topbar Glass + Quote Parallax ---------- */
+  /* ---------- 7. Silky Scroll Progress + Depth Crossfade + Smooth Anchor Glide ---------- */
   let rafId = null;
   let currentDrift = 0;
+  const screenStates = screens.map(() => ({ y: 0, scale: 1, opacity: 1 }));
+  let customScrollRaf = null;
+
+  function smoothScrollToY(targetY, duration = 760) {
+    if (prefersReduced) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+    if (customScrollRaf) cancelAnimationFrame(customScrollRaf);
+    const startY = window.scrollY;
+    const delta = targetY - startY;
+    if (Math.abs(delta) < 2) return;
+    const prevSnap = root.style.scrollSnapType;
+    root.style.scrollSnapType = 'none';
+    const startTime = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      // 柔和的五次缓出减速曲线，起止零顿挫
+      const eased = t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+      window.scrollTo(0, startY + delta * eased);
+      if (t < 1) {
+        customScrollRaf = requestAnimationFrame(step);
+      } else {
+        customScrollRaf = null;
+        root.style.scrollSnapType = prevSnap;
+      }
+    }
+    customScrollRaf = requestAnimationFrame(step);
+  }
+
+  // 所有页内锚点统一使用柔和丝滑缓动滚屏
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const id = (link.getAttribute('href') || '').slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY;
+      smoothScrollToY(top, 780);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', `#${id}`);
+      }
+    });
+  });
+
+  // 跨页面跳转丝滑柔切（仅淡出主内容区，顶栏保持稳固且无二次闪烁）
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-page-leaving');
+  });
+
+  if (!prefersReduced) {
+    document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          e.button !== 0 ||
+          link.target === '_blank'
+        ) {
+          return;
+        }
+        const href = link.getAttribute('href');
+        if (!href || /^https?:\/\//i.test(href)) return;
+        e.preventDefault();
+        document.body.classList.add('is-page-leaving');
+        setTimeout(() => {
+          window.location.href = href;
+        }, 165);
+      });
+    });
+  }
 
   function onScrollFrame() {
     rafId = null;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const vh = window.innerHeight || 900;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     const pct = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     if (scrollProgress) {
       scrollProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
@@ -436,16 +513,54 @@
       topbar.classList.toggle('is-scrolled', window.scrollY > 24);
     }
 
-    if (!prefersReduced && floatingQuote && scenariosStage && window.innerWidth > 920) {
+    let needMore = false;
+    const desktopDepth = !prefersReduced && window.innerWidth > 760 && vh >= 680;
+
+    // 连续跟随滚屏的柔和景深淡入淡出（消除硬切感）
+    screens.forEach((screen, idx) => {
+      const st = screenStates[idx];
+      let targetY = 0;
+      let targetScale = 1;
+      let targetOpacity = 1;
+
+      if (desktopDepth) {
+        const rect = screen.getBoundingClientRect();
+        const centerDist = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        const clamped = Math.max(-1.1, Math.min(1.1, centerDist));
+        const abs = Math.abs(clamped);
+        targetY = clamped * 26;
+        targetScale = 1 - Math.min(0.048, abs * 0.042);
+        targetOpacity = Math.max(0.28, 1 - Math.pow(abs, 1.55) * 0.68);
+      }
+
+      st.y += (targetY - st.y) * 0.18;
+      st.scale += (targetScale - st.scale) * 0.18;
+      st.opacity += (targetOpacity - st.opacity) * 0.18;
+
+      screen.style.setProperty('--sc-y', `${st.y.toFixed(2)}px`);
+      screen.style.setProperty('--sc-scale', st.scale.toFixed(4));
+      screen.style.setProperty('--sc-opacity', st.opacity.toFixed(3));
+
+      if (
+        Math.abs(targetY - st.y) > 0.25 ||
+        Math.abs(targetScale - st.scale) > 0.0008 ||
+        Math.abs(targetOpacity - st.opacity) > 0.005
+      ) {
+        needMore = true;
+      }
+    });
+
+    if (desktopDepth && floatingQuote && scenariosStage) {
       const rect = scenariosStage.getBoundingClientRect();
-      const vh = window.innerHeight || 900;
       const p = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
       const targetDrift = p * 22;
-      currentDrift += (targetDrift - currentDrift) * 0.2;
+      currentDrift += (targetDrift - currentDrift) * 0.18;
       floatingQuote.style.setProperty('--quote-drift', `${currentDrift.toFixed(2)}px`);
-      if (Math.abs(targetDrift - currentDrift) > 0.2) {
-        rafId = requestAnimationFrame(onScrollFrame);
-      }
+      if (Math.abs(targetDrift - currentDrift) > 0.2) needMore = true;
+    }
+
+    if (needMore) {
+      rafId = requestAnimationFrame(onScrollFrame);
     }
   }
 
@@ -471,13 +586,13 @@
       const next = screens[Math.min(screens.length - 1, activeScreenIdx + 1)];
       if (next) {
         e.preventDefault();
-        next.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+        smoothScrollToY(next.getBoundingClientRect().top + window.scrollY, 780);
       }
     } else if (e.key === 'PageUp' || (e.key === 'ArrowUp' && e.altKey)) {
       const prev = screens[Math.max(0, activeScreenIdx - 1)];
       if (prev) {
         e.preventDefault();
-        prev.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+        smoothScrollToY(prev.getBoundingClientRect().top + window.scrollY, 780);
       }
     }
   });
