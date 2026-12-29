@@ -1,4 +1,4 @@
-/* DualPage Guide (Stitch Editorial Light) — MV3 CSP Safe Script */
+/* DualPage Full-Screen Editorial Deck — MV3 CSP Safe Script */
 (() => {
   'use strict';
 
@@ -6,15 +6,25 @@
   const themeBtn = document.getElementById('themeBtn');
   const langBtn = document.getElementById('langBtn');
   const topbar = document.getElementById('topbar');
+  const scrollProgress = document.getElementById('scrollProgress');
   const miniThumb = document.getElementById('miniThumbToggle');
   const miniDotBadge = document.getElementById('miniDotBadge');
+  const miniStateText = document.getElementById('miniStateText');
+  const miniEnText = document.getElementById('miniEnText');
+  const miniZhText = document.getElementById('miniZhText');
+  const darkCapCard = document.getElementById('darkCapCard');
+  const engineNodes = Array.from(document.querySelectorAll('#engineChain .engine-node'));
+  const installSteps = Array.from(document.querySelectorAll('#installSteps .install-step'));
   const floatingQuote = document.getElementById('floatingQuoteCard');
   const scenariosStage = document.getElementById('scenariosStage');
+  const screens = Array.from(document.querySelectorAll('.screen'));
+  const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav]'));
 
   const prefersReduced =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- 1. Theme Toggle + Persistence ---------- */
+  /* ---------- 1. Storage & Theme ---------- */
   function readStorage(key) {
     try {
       return window.localStorage.getItem(key);
@@ -38,8 +48,7 @@
     }
   }
 
-  const savedTheme = readStorage('dualpage-guide-theme');
-  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  applyTheme(readStorage('dualpage-guide-theme') === 'dark' ? 'dark' : 'light');
 
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -49,7 +58,7 @@
     });
   }
 
-  /* ---------- 2. Bilingual Copy Toggle (Zero innerHTML) ---------- */
+  /* ---------- 2. Bilingual Copy Toggle ---------- */
   const dictEn = {
     'nav.why': 'Philosophy',
     'nav.cap': 'Capabilities',
@@ -57,6 +66,8 @@
     'nav.demo': 'Live Demo',
     'nav.api': 'API Setup',
     'nav.cta': 'Get v3.2',
+    'rail.hero': 'Overview',
+    'rail.install': 'Install',
     'hero.pill': 'DualPage v3.2 · Zero-server local bilingual reader',
     'hero.t1': 'Read',
     'hero.t2': 'Every Web Page',
@@ -66,6 +77,8 @@
     'hero.cta1': 'Download v3.2',
     'hero.cta2': 'Live Playground',
     'hero.trusted': 'Built for modern browsers & daily reading',
+    'hero.scroll': 'Scroll to explore',
+    'edit.click': 'Click to toggle',
     'edit.q1': 'Good tools should feel invisible. DualPage is crafted for deep reading, ',
     'edit.q2':
       'preserving original typography and breathing room so you finish every foreign article effortlessly.',
@@ -146,10 +159,7 @@
       el.textContent = lang === 'en' ? dictEn[k] || origZh[k] : origZh[k];
     });
     updateMetricSuffixes();
-  }
-
-  if (currentLang === 'en') {
-    applyLang('en');
+    syncMiniStateLabel();
   }
 
   if (langBtn) {
@@ -160,33 +170,64 @@
     });
   }
 
-  /* ---------- 3. Interactive Mini Bilingual Card (Click or Alt+T) ---------- */
-  function toggleMiniCard() {
-    if (!miniThumb) return;
-    const isOrig = miniThumb.classList.toggle('is-original');
-    if (miniDotBadge) {
-      miniDotBadge.textContent = isOrig ? '原' : '译';
+  /* ---------- 3. Screen 2 Live Auto-Demo Bilingual Card ---------- */
+  const demoPairs = [
+    { en: 'Read like a native.', zh: '如原生般自然阅读。' },
+    { en: 'Zero servers. Pure speed.', zh: '零服务器，纯本地极速。' },
+    { en: 'Original layout intact.', zh: '原网页排版呼吸感完整保留。' },
+  ];
+  let pairIdx = 0;
+  let autoDemoTimer = null;
+
+  function syncMiniStateLabel() {
+    if (!miniStateText || !miniThumb) return;
+    const isOrig = miniThumb.classList.contains('is-original');
+    if (currentLang === 'en') {
+      miniStateText.textContent = isOrig ? 'Original only' : 'Bilingual live';
+    } else {
+      miniStateText.textContent = isOrig ? '已切回原文' : '实时对照中';
     }
+  }
+
+  function triggerSweep() {
+    if (!miniThumb) return;
     miniThumb.classList.remove('is-sweeping');
     void miniThumb.offsetWidth;
     miniThumb.classList.add('is-sweeping');
   }
 
-  if (miniThumb) {
-    miniThumb.addEventListener('click', toggleMiniCard);
+  function toggleMiniCard(advancePhrase) {
+    if (!miniThumb) return;
+    const isOrig = miniThumb.classList.toggle('is-original');
+    if (!isOrig && advancePhrase) {
+      pairIdx = (pairIdx + 1) % demoPairs.length;
+      if (miniEnText) miniEnText.textContent = demoPairs[pairIdx].en;
+      if (miniZhText) miniZhText.textContent = demoPairs[pairIdx].zh;
+    }
+    if (miniDotBadge) miniDotBadge.textContent = isOrig ? '原' : '译';
+    syncMiniStateLabel();
+    triggerSweep();
   }
 
-  window.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key === 't' || e.key === 'T')) {
-      e.preventDefault();
-      toggleMiniCard();
-    }
-  });
+  if (miniThumb) {
+    miniThumb.addEventListener('click', () => {
+      toggleMiniCard(true);
+      restartAutoDemo();
+    });
+  }
 
-  /* ---------- 4. Quiet Scroll Reveals + Metric Count-Up ---------- */
+  function restartAutoDemo() {
+    if (prefersReduced || !miniThumb) return;
+    if (autoDemoTimer) clearInterval(autoDemoTimer);
+    autoDemoTimer = setInterval(() => {
+      const statementEl = document.getElementById('statement');
+      if (!statementEl || !statementEl.classList.contains('is-inview')) return;
+      toggleMiniCard(true);
+    }, 3400);
+  }
+
+  /* ---------- 4. Metric Count-Up ---------- */
   function animateCount(el) {
-    if (el.dataset.counted === '1') return;
-    el.dataset.counted = '1';
     const target = Number(el.getAttribute('data-count-to') || '0');
     const getSuffix = () =>
       el.getAttribute('data-count-suffix') ||
@@ -195,12 +236,13 @@
         : el.getAttribute('data-count-suffix-zh')) ||
       '';
 
+    el.dataset.counted = '1';
     if (prefersReduced || !target) {
       el.textContent = `${target}${getSuffix()}`;
       return;
     }
 
-    const duration = 680;
+    const duration = 900;
     const start = performance.now();
     function tick(now) {
       const t = Math.min(1, (now - start) / duration);
@@ -216,59 +258,127 @@
     requestAnimationFrame(tick);
   }
 
-  const revealEls = document.querySelectorAll('.reveal');
-  if (prefersReduced || !('IntersectionObserver' in window)) {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
-    document.querySelectorAll('[data-count-to]').forEach(animateCount);
-  } else {
-    const vh = window.innerHeight || 900;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.remove('is-pending');
-          entry.target.classList.add('is-visible');
-          entry.target.querySelectorAll('[data-count-to]').forEach(animateCount);
-          io.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-    );
-    revealEls.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top > vh * 0.94) {
-        el.classList.add('is-pending');
-        io.observe(el);
-      } else {
-        el.classList.add('is-visible');
-        el.querySelectorAll('[data-count-to]').forEach(animateCount);
-      }
+  /* ---------- 5. Living Micro-Animations (Screen 3 Engine Chain + Dark Card Glow + Screen 5 Steps) ---------- */
+  let engineIdx = 0;
+  if (!prefersReduced && engineNodes.length > 0) {
+    setInterval(() => {
+      const capEl = document.getElementById('capabilities');
+      if (!capEl || !capEl.classList.contains('is-inview')) return;
+      engineIdx = (engineIdx + 1) % engineNodes.length;
+      engineNodes.forEach((node, i) => node.classList.toggle('is-lit', i === engineIdx));
+    }, 1350);
+  }
+
+  if (darkCapCard && !prefersReduced) {
+    darkCapCard.addEventListener('pointermove', (e) => {
+      const r = darkCapCard.getBoundingClientRect();
+      darkCapCard.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      darkCapCard.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     });
   }
 
-  /* ---------- 5. Subtle Topbar Elevation & Quote Card Micro-Parallax ---------- */
+  let stepIdx = -1;
+  if (!prefersReduced && installSteps.length > 0) {
+    setInterval(() => {
+      const instEl = document.getElementById('install');
+      if (!instEl || !instEl.classList.contains('is-inview')) return;
+      stepIdx = (stepIdx + 1) % installSteps.length;
+      installSteps.forEach((s, i) => s.classList.toggle('is-pulse', i === stepIdx));
+    }, 1800);
+  }
+
+  /* ---------- 6. Per-Screen Choreography & Active Rail Sync ---------- */
+  let activeScreenIdx = 0;
+
+  function setActiveChapter(id) {
+    railDots.forEach((dot) => dot.classList.toggle('is-active', dot.getAttribute('data-rail') === id));
+    navLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('data-nav') === id));
+    const idx = screens.findIndex((s) => s.id === id);
+    if (idx !== -1) activeScreenIdx = idx;
+  }
+
+  function enterScreen(screen) {
+    const firstTime = !screen.classList.contains('is-inview');
+    screen.classList.add('is-inview');
+    if (firstTime) {
+      screen.querySelectorAll('[data-count-to]').forEach((el) => {
+        setTimeout(() => animateCount(el), 220);
+      });
+      if (screen.id === 'statement') {
+        setTimeout(triggerSweep, 520);
+        restartAutoDemo();
+      }
+    }
+  }
+
+  if (prefersReduced || !('IntersectionObserver' in window)) {
+    screens.forEach((s) => enterScreen(s));
+  } else {
+    // 立即触发首屏（或 URL Hash 目标屏）入场动画，短延迟一帧保证 CSS transition 起跳可见
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const hashId = (window.location.hash || '').replace(/^#/, '');
+        const hashEl = hashId ? document.getElementById(hashId) : null;
+        if (screens[0]) enterScreen(screens[0]);
+        if (hashEl && hashEl.classList.contains('screen')) {
+          enterScreen(hashEl);
+          setActiveChapter(hashEl.id);
+        }
+      });
+    });
+
+    const ratios = new Map();
+    const screenObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+          const tallScreen = entry.boundingClientRect.height > window.innerHeight * 1.15;
+          const minRatio = tallScreen ? 0.06 : 0.22;
+          if (entry.isIntersecting && entry.intersectionRatio >= minRatio) {
+            enterScreen(entry.target);
+          }
+        });
+
+        let bestId = null;
+        let bestRatio = 0;
+        ratios.forEach((r, id) => {
+          if (r > bestRatio) {
+            bestRatio = r;
+            bestId = id;
+          }
+        });
+        if (bestId && bestRatio >= 0.15) {
+          setActiveChapter(bestId);
+        }
+      },
+      { threshold: [0.06, 0.22, 0.45, 0.7] }
+    );
+    screens.forEach((s) => screenObserver.observe(s));
+  }
+
+  /* ---------- 7. Scroll Progress + Topbar Glass + Quote Parallax ---------- */
   let rafId = null;
   let currentDrift = 0;
 
   function onScrollFrame() {
     rafId = null;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    if (scrollProgress) {
+      scrollProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
+    }
     if (topbar) {
-      topbar.classList.toggle('is-scrolled', window.scrollY > 12);
+      topbar.classList.toggle('is-scrolled', window.scrollY > 24);
     }
 
-    if (
-      !prefersReduced &&
-      floatingQuote &&
-      scenariosStage &&
-      window.innerWidth > 900
-    ) {
+    if (!prefersReduced && floatingQuote && scenariosStage && window.innerWidth > 920) {
       const rect = scenariosStage.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const progress = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
-      const targetDrift = progress * 14;
-      currentDrift += (targetDrift - currentDrift) * 0.25;
+      const vh = window.innerHeight || 900;
+      const p = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
+      const targetDrift = p * 22;
+      currentDrift += (targetDrift - currentDrift) * 0.2;
       floatingQuote.style.setProperty('--quote-drift', `${currentDrift.toFixed(2)}px`);
-      if (Math.abs(targetDrift - currentDrift) > 0.15) {
+      if (Math.abs(targetDrift - currentDrift) > 0.2) {
         rafId = requestAnimationFrame(onScrollFrame);
       }
     }
@@ -277,11 +387,39 @@
   window.addEventListener(
     'scroll',
     () => {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(onScrollFrame);
-      }
+      if (rafId === null) rafId = requestAnimationFrame(onScrollFrame);
     },
     { passive: true }
   );
   onScrollFrame();
+
+  /* ---------- 8. Keyboard Shortcuts (Alt+T & PageUp/PageDown) ---------- */
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 't' || e.key === 'T')) {
+      e.preventDefault();
+      toggleMiniCard(true);
+      restartAutoDemo();
+      return;
+    }
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === 'PageDown' || (e.key === 'ArrowDown' && e.altKey)) {
+      const next = screens[Math.min(screens.length - 1, activeScreenIdx + 1)];
+      if (next) {
+        e.preventDefault();
+        next.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    } else if (e.key === 'PageUp' || (e.key === 'ArrowUp' && e.altKey)) {
+      const prev = screens[Math.max(0, activeScreenIdx - 1)];
+      if (prev) {
+        e.preventDefault();
+        prev.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    }
+  });
+
+  if (currentLang === 'en') {
+    applyLang('en');
+  } else {
+    syncMiniStateLabel();
+  }
 })();
