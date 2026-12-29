@@ -455,6 +455,19 @@
     customScrollRaf = requestAnimationFrame(step);
   }
 
+  // 首屏「下载 v3.2 安装包」：直接触发 ZIP 下载，并同步平滑滚到第 5 屏展示 3 步安装说明
+  const heroPrimaryCta = document.getElementById('heroPrimaryCta');
+  if (heroPrimaryCta) {
+    heroPrimaryCta.addEventListener('click', () => {
+      const instEl = document.getElementById('install');
+      if (instEl) {
+        setTimeout(() => {
+          smoothScrollToY(instEl.getBoundingClientRect().top + window.scrollY, 780);
+        }, 120);
+      }
+    });
+  }
+
   // 所有页内锚点统一使用柔和丝滑缓动滚屏
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', (e) => {
