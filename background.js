@@ -296,10 +296,10 @@ function isInjectableHttpUrl(url) {
 async function ensureAllFramesInjected(tabId, includeCss = true) {
   if (includeCss) {
     try {
-      await chrome.scripting.insertCSS({ target: { tabId, allFrames: true }, files: ["content.css"] });
+      await chrome.scripting.insertCSS({ target: { tabId, allFrames: true }, files: ["content/content.css"] });
     } catch {
       try {
-        await chrome.scripting.insertCSS({ target: { tabId, allFrames: false }, files: ["content.css"] });
+        await chrome.scripting.insertCSS({ target: { tabId, allFrames: false }, files: ["content/content.css"] });
       } catch {}
     }
   }

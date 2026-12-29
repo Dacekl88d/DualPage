@@ -55,3 +55,22 @@
 ## 隐私说明
 
 详见 [PRIVACY.md](./PRIVACY.md)。
+
+## 项目目录
+
+- `index.html`、`guide.html`、`playground.html`：官网与在线演示，现有 URL 保持不变。
+- `site/`：官网和演示页的交互脚本。
+- `manifest.json`、`background.js`：浏览器扩展入口及后台服务。
+- `popup.html`、`options.html`、`ui/`：扩展弹窗、配置页及其样式和脚本。
+- `content/`：网页内容注入、翻译逻辑、浮动控件和样式。
+- `shared/`、`icons/`：共享配置与品牌资源。
+- `.stitch/`、`DESIGN.md`：现有设计资料；`PRIVACY.md` 保留正式隐私说明入口。
+- `docs/`、`tools/`：维护说明与文件路径自检。
+
+开发、打包和发布前运行：
+
+```bash
+python3 tools/check_layout.py
+```
+
+详见 [项目维护与打包说明](docs/maintainer.md)。
