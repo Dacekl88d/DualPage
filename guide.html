@@ -364,93 +364,93 @@
     }
     .screen.is-inview .line-mask.l2 .line-inner { transition-delay: 0.14s; }
 
-    /* ================= 第 1 屏：Hero（极简编辑风标题 + Notion 级多节拍实景剧场） ================= */
+    /* ================= 第 1 屏：Hero（整屏留白 + 天空蓝呼吸光晕） ================= */
     .screen-hero {
       text-align: center;
-      justify-content: center;
-      padding-top: calc(var(--nav-h) + 18px);
-      padding-bottom: 24px;
+      justify-content: space-between;
+      padding-top: calc(var(--nav-h) + 48px);
+      padding-bottom: 36px;
       background:
-        radial-gradient(88% 66% at 50% -10%, rgba(154, 211, 255, 0.50) 0%, rgba(208, 234, 255, 0.22) 42%, rgba(246, 250, 255, 0.04) 72%, transparent 100%),
-        linear-gradient(180deg, #eff7ff 0%, #f9fcff 46%, var(--bg) 100%);
+        radial-gradient(88% 72% at 50% -10%, rgba(154, 211, 255, 0.58) 0%, rgba(208, 234, 255, 0.30) 44%, rgba(246, 250, 255, 0.06) 76%, transparent 100%),
+        linear-gradient(180deg, #ecf6ff 0%, #f8fbff 54%, var(--bg) 100%);
     }
     :root[data-theme="dark"] .screen-hero {
       background:
-        radial-gradient(82% 62% at 50% -10%, rgba(56, 163, 255, 0.22) 0%, rgba(56, 163, 255, 0.06) 46%, transparent 100%),
+        radial-gradient(82% 68% at 50% -10%, rgba(56, 163, 255, 0.24) 0%, rgba(56, 163, 255, 0.07) 48%, transparent 100%),
         linear-gradient(180deg, #0b1324 0%, var(--bg) 100%);
     }
     .hero-aurora {
       position: absolute;
       inset: -18% -12% auto -12%;
-      height: 70%;
+      height: 82%;
       background:
-        radial-gradient(36% 52% at 34% 24%, rgba(106, 198, 255, 0.28) 0%, transparent 72%),
-        radial-gradient(38% 54% at 68% 18%, rgba(147, 197, 253, 0.24) 0%, transparent 72%);
+        radial-gradient(36% 52% at 34% 24%, rgba(106, 198, 255, 0.32) 0%, transparent 72%),
+        radial-gradient(38% 54% at 68% 18%, rgba(147, 197, 253, 0.28) 0%, transparent 72%);
       pointer-events: none;
       animation: auroraFloat 11s ease-in-out infinite alternate;
       will-change: transform;
     }
     :root[data-theme="dark"] .hero-aurora {
       background:
-        radial-gradient(36% 52% at 34% 24%, rgba(56, 163, 255, 0.18) 0%, transparent 72%),
-        radial-gradient(38% 54% at 68% 18%, rgba(99, 102, 241, 0.14) 0%, transparent 72%);
+        radial-gradient(36% 52% at 34% 24%, rgba(56, 163, 255, 0.20) 0%, transparent 72%),
+        radial-gradient(38% 54% at 68% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 72%);
     }
     .hero-grid-bg {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(10, 132, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(10, 132, 255, 0.045) 1px, transparent 1px);
+        linear-gradient(to right, rgba(10, 132, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 132, 255, 0.055) 1px, transparent 1px);
       background-size: 64px 64px;
-      -webkit-mask-image: radial-gradient(62% 52% at 50% 24%, #000 0%, rgba(0, 0, 0, 0.22) 54%, transparent 100%);
-      mask-image: radial-gradient(62% 52% at 50% 24%, #000 0%, rgba(0, 0, 0, 0.22) 54%, transparent 100%);
+      -webkit-mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
+      mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 1.1s ease;
+      transition: opacity 1.2s ease;
     }
     .screen-hero.is-inview .hero-grid-bg { opacity: 1; }
     :root[data-theme="dark"] .hero-grid-bg {
       background-image:
-        linear-gradient(to right, rgba(56, 163, 255, 0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 163, 255, 0.07) 1px, transparent 1px);
+        linear-gradient(to right, rgba(56, 163, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 163, 255, 0.08) 1px, transparent 1px);
     }
     .hero-cursor-glow {
       position: absolute;
       width: 520px;
       height: 520px;
       left: 50%;
-      top: 30%;
+      top: 42%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 163, 255, 0.14) 0%, rgba(125, 211, 252, 0.05) 42%, transparent 72%);
+      background: radial-gradient(circle, rgba(56, 163, 255, 0.16) 0%, rgba(125, 211, 252, 0.06) 42%, transparent 72%);
       transform: translate(calc(-50% + var(--hx, 0px)), calc(-50% + var(--hy, 0px)));
       pointer-events: none;
       will-change: transform;
       z-index: 1;
     }
     :root[data-theme="dark"] .hero-cursor-glow {
-      background: radial-gradient(circle, rgba(56, 163, 255, 0.13) 0%, rgba(99, 102, 241, 0.05) 44%, transparent 72%);
+      background: radial-gradient(circle, rgba(56, 163, 255, 0.14) 0%, rgba(99, 102, 241, 0.06) 44%, transparent 72%);
     }
     .hero-center {
       position: relative;
       z-index: 2;
-      margin: 0 auto 16px;
-      padding: 0;
+      margin: auto;
+      padding: 20px 0;
     }
     .hero-pill {
       position: relative;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 15px;
+      gap: 9px;
+      padding: 8px 18px;
       border-radius: 999px;
       background: var(--bg);
       border: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--ink-2);
-      margin-bottom: 14px;
+      margin-bottom: 30px;
     }
     .hero-pill::after {
       content: "";
@@ -468,7 +468,7 @@
       align-items: center;
       gap: 2px;
       color: #f59e0b;
-      font-size: 12px;
+      font-size: 13px;
     }
     .hero-stars i {
       font-style: normal;
@@ -479,19 +479,19 @@
     .screen-hero.is-inview .hero-stars i {
       animation: starIgnite 0.5s var(--ease-spring) forwards;
     }
-    .screen-hero.is-inview .hero-stars i:nth-child(1) { animation-delay: 0.12s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(2) { animation-delay: 0.18s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(3) { animation-delay: 0.24s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(4) { animation-delay: 0.30s; }
-    .screen-hero.is-inview .hero-stars i:nth-child(5) { animation-delay: 0.36s; }
+    .screen-hero.is-inview .hero-stars i:nth-child(1) { animation-delay: 0.14s; }
+    .screen-hero.is-inview .hero-stars i:nth-child(2) { animation-delay: 0.20s; }
+    .screen-hero.is-inview .hero-stars i:nth-child(3) { animation-delay: 0.26s; }
+    .screen-hero.is-inview .hero-stars i:nth-child(4) { animation-delay: 0.32s; }
+    .screen-hero.is-inview .hero-stars i:nth-child(5) { animation-delay: 0.38s; }
 
     .hero-title {
-      font-size: clamp(36px, 4.2vw, 56px);
+      font-size: clamp(46px, 5.8vw, 78px);
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.16;
       letter-spacing: -0.036em;
-      max-width: 920px;
-      margin: 0 auto 12px;
+      max-width: 1020px;
+      margin: 0 auto 24px;
     }
     .hero-emphasis {
       position: relative;
@@ -519,14 +519,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: clamp(38px, 3.6vw, 48px);
-      height: clamp(38px, 3.6vw, 48px);
-      border-radius: 14px;
+      width: clamp(46px, 4.6vw, 62px);
+      height: clamp(46px, 4.6vw, 62px);
+      border-radius: 18px;
       background: linear-gradient(145deg, #4db4ff 0%, #0a84ff 100%);
       color: #ffffff;
       vertical-align: middle;
-      margin: -6px 8px 0;
-      box-shadow: 0 12px 26px rgba(10, 132, 255, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.5);
+      margin: -8px 10px 0;
+      box-shadow: 0 14px 30px rgba(10, 132, 255, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.5);
       transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(-6deg);
       opacity: 0;
       transition: transform 0.32s var(--ease-spring), box-shadow 0.3s ease;
@@ -535,7 +535,7 @@
       content: "";
       position: absolute;
       inset: -4px;
-      border-radius: 17px;
+      border-radius: 21px;
       border: 2px solid rgba(56, 163, 255, 0.52);
       opacity: 0;
       pointer-events: none;
@@ -543,30 +543,30 @@
     .screen-hero.is-inview .inline-badge-blue {
       opacity: 1;
       animation:
-        badgePopIn 0.72s var(--ease-spring) 0.24s both,
+        badgePopIn 0.72s var(--ease-spring) 0.26s both,
         badgeFloatBlue 5.2s ease-in-out 1.05s infinite;
     }
     .screen-hero.is-inview .inline-badge-blue::after {
-      animation: badgeHalo 1.15s var(--ease-apple) 0.40s 1;
+      animation: badgeHalo 1.15s var(--ease-apple) 0.42s 1;
     }
     .inline-badge-blue:hover {
       animation-play-state: paused;
-      transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(0deg) scale(1.12);
-      box-shadow: 0 16px 32px rgba(10, 132, 255, 0.42);
+      transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(0deg) scale(1.13);
+      box-shadow: 0 18px 36px rgba(10, 132, 255, 0.42);
     }
     .inline-pill-amber {
       display: inline-flex;
       align-items: center;
-      padding: 5px 14px;
+      padding: 7px 18px;
       border-radius: 999px;
       background: linear-gradient(135deg, #fb923c 0%, #f59e0b 100%);
       color: #ffffff;
-      font-size: clamp(13px, 1.15vw, 15px);
+      font-size: clamp(14px, 1.3vw, 17px);
       font-weight: 700;
       letter-spacing: 0.01em;
       vertical-align: middle;
-      margin: -6px 0 0 10px;
-      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      margin: -8px 0 0 12px;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       opacity: 0;
       cursor: pointer;
       user-select: none;
@@ -575,723 +575,30 @@
     .screen-hero.is-inview .inline-pill-amber {
       opacity: 1;
       animation:
-        keycapLand 0.86s var(--ease-spring) 0.38s both,
+        keycapLand 0.86s var(--ease-spring) 0.42s both,
         badgeFloatAmber 6s ease-in-out 1.35s infinite;
     }
     .inline-pill-amber:hover {
       animation-play-state: paused;
       transform: rotate(0deg) scale(1.09);
-      box-shadow: 0 14px 28px rgba(245, 158, 11, 0.38);
+      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.38);
     }
     .inline-pill-amber.is-pressed {
       transform: rotate(2deg) scale(0.92) translateY(2px) !important;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
     }
     .hero-sub {
-      font-size: clamp(14px, 1.18vw, 15.5px);
+      font-size: clamp(16.5px, 1.45vw, 19.5px);
       color: var(--ink-2);
-      max-width: 760px;
-      margin: 0 auto 16px;
-      line-height: 1.55;
+      max-width: 680px;
+      margin: 0 auto 38px;
+      line-height: 1.66;
     }
     .hero-ctas {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-    }
-    .hero-ctas .btn-primary-pill { height: 46px; padding: 0 22px 0 7px; font-size: 14.5px; gap: 11px; }
-    .hero-ctas .btn-circle-arrow { width: 34px; height: 34px; font-size: 15px; }
-    .hero-ctas .btn-secondary-pill { height: 46px; padding: 0 22px; font-size: 14.5px; }
-
-    /* ================= Notion 风格 4 节拍交互剧场（纯 DOM + 光标 + 悬浮 Dock + 暂停控制） ================= */
-    .notion-stage-wrap {
-      position: relative;
-      z-index: 2;
-      width: min(92vw, 1160px);
-      margin: 0 auto;
-    }
-    .notion-stage {
-      position: relative;
-      height: clamp(410px, 50vh, 496px);
-      border-radius: 26px;
-      overflow: hidden;
-      padding: 20px 36px 68px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: left;
-      background:
-        radial-gradient(62% 78% at 14% 16%, rgba(125, 200, 255, 0.72) 0%, transparent 64%),
-        radial-gradient(56% 74% at 86% 20%, rgba(165, 180, 252, 0.56) 0%, transparent 62%),
-        radial-gradient(64% 68% at 52% 96%, rgba(186, 230, 253, 0.62) 0%, transparent 68%),
-        linear-gradient(145deg, #dbeeff 0%, #eaf3ff 48%, #e4ecff 100%);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 28px 72px rgba(15, 35, 75, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    }
-    :root[data-theme="dark"] .notion-stage {
-      background:
-        radial-gradient(60% 72% at 16% 18%, rgba(56, 163, 255, 0.28) 0%, transparent 64%),
-        radial-gradient(52% 68% at 84% 22%, rgba(99, 102, 241, 0.24) 0%, transparent 62%),
-        linear-gradient(145deg, #0d1629 0%, #10192b 54%, #111528 100%);
-      border-color: rgba(255, 255, 255, 0.10);
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-    }
-
-    /* 背景轻柔流动光晕 */
-    .stage-wallpaper-orb {
-      position: absolute;
-      width: 440px;
-      height: 440px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, transparent 68%);
-      top: -120px;
-      right: 12%;
-      pointer-events: none;
-      animation: stageOrbDrift 10s ease-in-out infinite alternate;
-    }
-    :root[data-theme="dark"] .stage-wallpaper-orb {
-      background: radial-gradient(circle, rgba(56, 163, 255, 0.20) 0%, transparent 68%);
-    }
-
-    /* 舞台主浏览器窗口 */
-    .stage-browser {
-      position: relative;
-      width: min(100%, 880px);
-      height: 100%;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(15, 23, 42, 0.09);
-      box-shadow: 0 24px 60px rgba(15, 35, 75, 0.16), 0 4px 14px rgba(15, 23, 42, 0.06);
-      display: flex;
-      flex-direction: column;
-      overflow: visible;
-      transition: transform 0.65s var(--ease-apple);
-    }
-    :root[data-theme="dark"] .stage-browser {
-      background: rgba(18, 22, 31, 0.96);
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.58);
-    }
-    .notion-stage[data-beat="popup"] .stage-browser {
-      transform: translateX(-34px) scale(0.985);
-    }
-
-    .stage-chrome {
-      height: 42px;
-      padding: 0 14px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg-soft);
-      border-radius: 18px 18px 0 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-    .stage-dots { display: flex; gap: 6px; }
-    .stage-dots span { width: 10px; height: 10px; border-radius: 50%; }
-    .stage-dots .d-r { background: #ff5f57; }
-    .stage-dots .d-y { background: #febc2e; }
-    .stage-dots .d-g { background: #28c840; }
-
-    .stage-address {
-      flex: 1;
-      max-width: 390px;
-      height: 26px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--ink-2);
-      padding: 0 12px;
-    }
-    .stage-address-lock { color: #22c55e; font-size: 10px; }
-
-    .stage-toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .stage-beat-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      transition: all 0.3s ease;
-    }
-    .stage-ext-btn {
-      position: relative;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--line);
-      transition: background 0.25s ease, transform 0.25s var(--ease-spring), border-color 0.25s ease;
-    }
-    .stage-ext-btn::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0;
-      transform: scale(0);
-      transition: opacity 0.3s ease, transform 0.35s var(--ease-spring);
-    }
-    .notion-stage[data-beat="bilingual"] .stage-ext-btn::after,
-    .notion-stage[data-beat="selection"] .stage-ext-btn::after,
-    .notion-stage[data-beat="popup"] .stage-ext-btn::after {
-      opacity: 1;
-      transform: scale(1);
-    }
-    .notion-stage[data-beat="popup"] .stage-ext-btn {
-      background: var(--accent-soft);
-      border-color: rgba(10, 132, 255, 0.45);
-      color: var(--accent);
-      transform: scale(1.06);
-    }
-
-    /* 窗口正文内容区 */
-    .stage-page {
-      position: relative;
-      flex: 1;
-      padding: 24px 36px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 14px;
-      overflow: hidden;
-      border-radius: 0 0 18px 18px;
-    }
-    .stage-eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-    }
-    .stage-doc-h {
-      font-size: clamp(19px, 1.9vw, 24px);
-      font-weight: 700;
-      letter-spacing: -0.024em;
-      line-height: 1.26;
-      color: var(--ink);
-    }
-    .stage-para-en {
-      font-size: 14.5px;
-      line-height: 1.62;
-      color: var(--ink-2);
-      max-width: 640px;
-    }
-
-    /* 流式擦除出现的双语译文（仿 Notion 实时生成柔焦渐显） */
-    .bi-line {
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transform: translateY(-6px);
-      filter: blur(4px);
-      transition:
-        max-height 0.58s var(--ease-apple),
-        opacity 0.52s ease,
-        transform 0.58s var(--ease-apple),
-        filter 0.52s ease,
-        margin-top 0.5s var(--ease-apple);
-    }
-    .bi-line.is-h {
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--accent);
-      line-height: 1.35;
-    }
-    .bi-line.is-p {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--accent);
-      line-height: 1.56;
-      max-width: 640px;
-    }
-    .notion-stage[data-beat="bilingual"] .bi-line,
-    .notion-stage[data-beat="selection"] .bi-line,
-    .notion-stage[data-beat="popup"] .bi-line {
-      max-height: 64px;
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-      margin-top: 5px;
-    }
-    .notion-stage[data-beat="bilingual"] .bi-line.d-p { transition-delay: 0.24s; }
-
-    /* 译文扫描光带（仅在进入双语节拍时扫过一遍） */
-    .stage-scan-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 54px;
-      top: -64px;
-      background: linear-gradient(180deg, transparent 0%, rgba(56, 163, 255, 0.14) 55%, rgba(10, 132, 255, 0.24) 94%, transparent 100%);
-      pointer-events: none;
-      opacity: 0;
-    }
-    .notion-stage[data-beat="bilingual"] .stage-scan-line {
-      animation: pageScanDown 0.95s var(--ease-apple) 0.05s 1;
-    }
-
-    /* 受保护代码块 + 自动弹出“代码块已跳过”徽章 */
-    .stage-code-bar {
-      max-width: 580px;
-      background: #101319;
-      color: #e2e8f0;
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      transition: border-color 0.35s ease, box-shadow 0.35s ease;
-    }
-    .stage-code-lock {
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 163, 255, 0.18);
-      color: #7dd3fc;
-      opacity: 0;
-      transform: scale(0.82);
-      transition: opacity 0.4s ease 0.42s, transform 0.45s var(--ease-spring) 0.42s;
-    }
-    .notion-stage[data-beat="bilingual"] .stage-code-bar,
-    .notion-stage[data-beat="selection"] .stage-code-bar,
-    .notion-stage[data-beat="popup"] .stage-code-bar {
-      border-color: rgba(56, 163, 255, 0.32);
-    }
-    .notion-stage[data-beat="bilingual"] .stage-code-lock,
-    .notion-stage[data-beat="selection"] .stage-code-lock,
-    .notion-stage[data-beat="popup"] .stage-code-lock {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* 划词高亮与悬浮毛玻璃气泡（Beat 2: selection） */
-    .sel-word {
-      position: relative;
-      display: inline-block;
-      padding: 0 4px;
-      border-radius: 5px;
-      background: transparent;
-      color: inherit;
-      transition: background 0.35s ease, color 0.3s ease;
-    }
-    .notion-stage[data-beat="selection"] .sel-word {
-      background: rgba(10, 132, 255, 0.18);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .stage-sel-pop {
-      position: absolute;
-      left: 360px;
-      top: 178px;
-      z-index: 12;
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1px solid rgba(10, 132, 255, 0.24);
-      border-radius: 16px;
-      padding: 12px 16px;
-      box-shadow: 0 18px 42px rgba(15, 35, 75, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 224px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px) scale(0.92);
-      transition: opacity 0.34s ease, transform 0.45s var(--ease-spring);
-    }
-    .notion-stage[data-beat="selection"] .stage-sel-pop {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      transition-delay: 0.28s;
-    }
-    .sel-pop-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .sel-pop-actions {
-      display: flex;
-      gap: 6px;
-      font-size: 10.5px;
-      font-weight: 600;
-    }
-    .sel-pop-actions span {
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      color: var(--ink-2);
-    }
-    .sel-pop-zh {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    /* 真实 Apple 液态玻璃悬浮胶囊（停靠在浏览器右侧） */
-    .stage-capsule {
-      position: absolute;
-      right: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 10;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 13px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 248, 255, 0.84));
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 12px 28px rgba(15, 35, 75, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      overflow: hidden;
-      transition: background 0.35s ease, color 0.3s ease, border-color 0.3s ease, transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
-    }
-    :root[data-theme="dark"] .stage-capsule {
-      background: linear-gradient(180deg, rgba(44, 52, 68, 0.9), rgba(26, 32, 44, 0.86));
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-    }
-    .stage-capsule::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
-      transform: translateX(-130%);
-    }
-    .notion-stage[data-beat="bilingual"] .stage-capsule,
-    .notion-stage[data-beat="selection"] .stage-capsule,
-    .notion-stage[data-beat="popup"] .stage-capsule {
-      background: linear-gradient(180deg, #38a3ff 0%, #0a84ff 100%);
-      border-color: rgba(255, 255, 255, 0.32);
-      color: #ffffff;
-      box-shadow: 0 12px 28px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    }
-    .notion-stage[data-beat="bilingual"] .stage-capsule::before {
-      animation: capsuleSheen 1.2s var(--ease-apple) 0.08s 1;
-    }
-    .stage-capsule-dots {
-      opacity: 0.65;
-      padding-left: 6px;
-      border-left: 1px solid currentColor;
-      font-size: 12px;
-      line-height: 1;
-    }
-
-    /* 叠放弹出的 DualPage 圆角扩展弹窗（Beat 3: popup，致敬 Notion 的双窗叠层！） */
-    .stage-popup {
-      position: absolute;
-      right: -28px;
-      top: 46px;
-      width: 288px;
-      z-index: 15;
-      border-radius: 22px;
-      background: rgba(246, 248, 252, 0.96);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      border: 1px solid rgba(15, 23, 42, 0.10);
-      box-shadow: 0 28px 64px rgba(15, 35, 75, 0.24);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-14px) scale(0.92);
-      transform-origin: top right;
-      transition: opacity 0.38s ease, transform 0.55s var(--ease-spring);
-    }
-    :root[data-theme="dark"] .stage-popup {
-      background: rgba(24, 29, 40, 0.96);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
-    }
-    .notion-stage[data-beat="popup"] .stage-popup {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      transition-delay: 0.18s;
-    }
-    .sp-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .sp-head-left { display: inline-flex; align-items: center; gap: 7px; }
-    .sp-head-pill {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .sp-seg {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 3px;
-      border-radius: 999px;
-      background: rgba(118, 118, 128, 0.14);
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-    .sp-seg-thumb {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      left: 3px;
-      width: calc(50% - 3px);
-      border-radius: 999px;
-      background: var(--bg);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
-      transition: transform 0.45s var(--ease-spring) 0.45s;
-    }
-    .notion-stage[data-beat="popup"] .sp-seg-thumb {
-      transform: translateX(100%);
-    }
-    .sp-seg-label {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      padding: 6px 0;
-      color: var(--ink-2);
-      transition: color 0.3s ease 0.45s;
-    }
-    .notion-stage[data-beat="popup"] .sp-seg-label.is-vid { color: var(--ink); }
-    .sp-video-card {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .sp-v-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .sp-v-thumb {
-      width: 44px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #38a3ff 0%, #6366f1 100%);
-      color: #fff;
-      font-size: 11px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .sp-v-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.3; }
-    .sp-v-meta { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
-    .sp-v-bar {
-      height: 5px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      overflow: hidden;
-    }
-    .sp-v-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38a3ff, #0a84ff);
-      transition: width 1.1s var(--ease-apple) 0.62s;
-    }
-    .notion-stage[data-beat="popup"] .sp-v-fill { width: 100%; }
-    .sp-v-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .sp-dl-chip {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 11px;
-    }
-
-    /* 真实模拟 macOS 光标 + 点击波纹（Notion 级细腻编排核心） */
-    .stage-cursor {
-      position: absolute;
-      left: 72%;
-      top: 56%;
-      z-index: 25;
-      pointer-events: none;
-      transform: translate(-4px, -2px);
-      transition: left 0.82s var(--ease-apple), top 0.82s var(--ease-apple), opacity 0.3s ease;
-      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.25));
-    }
-    .notion-stage[data-beat="idle"] .stage-cursor { left: 66%; top: 62%; }
-    .notion-stage[data-beat="bilingual"] .stage-cursor { left: 82%; top: 47%; }
-    .notion-stage[data-beat="selection"] .stage-cursor { left: 48%; top: 44%; }
-    .notion-stage[data-beat="popup"] .stage-cursor { left: 81%; top: 13%; }
-
-    .cursor-ripple {
-      position: absolute;
-      left: -8px;
-      top: -8px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      opacity: 0;
-      transform: scale(0.4);
-    }
-    .stage-cursor.is-clicking .cursor-ripple {
-      animation: cursorClickRipple 0.55s var(--ease-apple) 1;
-    }
-
-    /* 底部悬浮玻璃 Dock（仿 Notion 底部 macOS Dock，可点击切节拍！） */
-    .stage-dock {
-      position: absolute;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow: 0 14px 34px rgba(15, 35, 75, 0.14);
-    }
-    :root[data-theme="dark"] .stage-dock {
-      background: rgba(20, 26, 38, 0.78);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-    }
-    .dock-item {
-      position: relative;
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-      transition: background 0.25s ease, color 0.25s ease, transform 0.28s var(--ease-spring);
-    }
-    .dock-item:hover {
-      background: rgba(255, 255, 255, 0.7);
-      color: var(--ink);
-      transform: translateY(-2px);
-    }
-    :root[data-theme="dark"] .dock-item:hover {
-      background: rgba(255, 255, 255, 0.10);
-      color: #ffffff;
-    }
-    .dock-item.is-active {
-      background: var(--obsidian);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
-      transform: translateY(-2px);
-    }
-    :root[data-theme="dark"] .dock-item.is-active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .dock-item::after {
-      content: "";
-      position: absolute;
-      bottom: -4px;
-      left: 50%;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--ink);
-      transform: translateX(-50%) scale(0);
-      transition: transform 0.28s var(--ease-spring);
-    }
-    :root[data-theme="dark"] .dock-item::after { background: #ffffff; }
-    .dock-item.is-active::after { transform: translateX(-50%) scale(1); }
-    .dock-ico { font-size: 12px; opacity: 0.85; }
-
-    /* 右下角暂停 / 播放控制钮（与 Notion 一致的细节克制感） */
-    .stage-pause-btn {
-      position: absolute;
-      right: 18px;
-      bottom: 18px;
-      z-index: 20;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 20px rgba(15, 35, 75, 0.12);
-      transition: transform 0.25s var(--ease-spring), background 0.2s ease;
-    }
-    :root[data-theme="dark"] .stage-pause-btn {
-      background: rgba(24, 30, 44, 0.88);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-    }
-    .stage-pause-btn:hover { transform: scale(1.08); }
-
-    @keyframes stageOrbDrift {
-      from { transform: translate3d(0, 0, 0) scale(1); }
-      to { transform: translate3d(-40px, 24px, 0) scale(1.08); }
-    }
-    @keyframes pageScanDown {
-      0% { top: -54px; opacity: 0; }
-      18% { opacity: 1; }
-      85% { opacity: 0.85; }
-      100% { top: 100%; opacity: 0; }
-    }
-    @keyframes cursorClickRipple {
-      0% { opacity: 0.85; transform: scale(0.35); }
-      100% { opacity: 0; transform: scale(1.9); }
+      gap: 16px;
     }
     .btn-primary-pill {
       position: relative;
@@ -2279,16 +1586,6 @@
         padding-top: 10px; border-top: 1px solid var(--line); gap: 22px; white-space: nowrap;
       }
       .nav-links::-webkit-scrollbar { display: none; }
-      .notion-stage { height: auto; padding: 18px 16px 76px; }
-      .stage-page { padding: 18px 18px 20px; }
-      .stage-capsule { display: none; }
-      .stage-sel-pop { left: 16px; right: 16px; top: auto; bottom: 16px; min-width: 0; }
-      .stage-popup { position: static; width: 100%; margin-top: 12px; transform: none !important; opacity: 1; display: none; }
-      .notion-stage[data-beat="popup"] .stage-popup { display: flex; }
-      .notion-stage[data-beat="popup"] .stage-browser { transform: none; }
-      .stage-cursor { display: none; }
-      .stage-dock { max-width: calc(100% - 68px); overflow-x: auto; scrollbar-width: none; }
-      .stage-dock::-webkit-scrollbar { display: none; }
       .editorial-grid { grid-template-columns: 1fr; gap: 32px; }
       .live-demo-card { width: 100%; max-width: 320px; min-height: 210px; }
       .services-cards { grid-template-columns: 1fr; }
@@ -2402,135 +1699,21 @@
         </div>
       </div>
 
-      <div class="notion-stage-wrap" data-anim="rise-lg" data-delay="4">
-        <div class="notion-stage" id="notionStage" data-beat="idle">
-          <div class="stage-wallpaper-orb" aria-hidden="true"></div>
-
-          <div class="stage-browser">
-            <div class="stage-chrome">
-              <div class="stage-dots" aria-hidden="true">
-                <span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>
-              </div>
-              <div class="stage-address">
-                <span class="stage-address-lock" aria-hidden="true">●</span>
-                <span>substack.com/p/designing-calm-interfaces</span>
-              </div>
-              <div class="stage-toolbar-right">
-                <span class="stage-beat-tag" id="stageBeatTag">准备就绪 · 原文</span>
-                <span class="stage-ext-btn" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 100 100">
-                    <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                      <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.78" />
-                      <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                    </g>
-                  </svg>
-                </span>
-              </div>
-            </div>
-
-            <div class="stage-page">
-              <div class="stage-scan-line" aria-hidden="true"></div>
-              <div class="stage-eyebrow">ESSAY · INTERFACE CRAFT</div>
-              <div>
-                <div class="stage-doc-h">Designing Calm Interfaces for Deep Reading</div>
-                <div class="bi-line is-h">为深度阅读设计克制而平静的界面</div>
-              </div>
-              <div>
-                <p class="stage-para-en">
-                  Good translation tools should feel invisible. They preserve <mark class="sel-word">typography</mark> and rhythm so your eyes never lose focus.
-                </p>
-                <div class="bi-line is-p d-p">好的翻译工具应当让人感受不到它的存在，完整保留原网页的字体排印与阅读节奏。</div>
-              </div>
-              <div class="stage-code-bar">
-                <span>$ npm install dualpage-core</span>
-                <span class="stage-code-lock">代码块已跳过</span>
-              </div>
-
-              <!-- 划词即译毛玻璃气泡（Beat 2） -->
-              <div class="stage-sel-pop" aria-hidden="true">
-                <div class="sel-pop-head">
-                  <span>typography · n.</span>
-                  <div class="sel-pop-actions"><span>朗读</span><span>复制</span></div>
-                </div>
-                <div class="sel-pop-zh">字体排印 · 版式设计</div>
-              </div>
-
-              <!-- 右侧 Apple 液态玻璃悬浮胶囊 -->
-              <div class="stage-capsule" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 100 100">
-                  <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                    <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.75" />
-                    <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                  </g>
-                </svg>
-                <span id="stageCapsuleText">翻译</span>
-                <span class="stage-capsule-dots">⋯</span>
-              </div>
-            </div>
-
-            <!-- 叠放弹出的 DualPage 圆角扩展弹窗（Beat 3） -->
-            <div class="stage-popup" aria-hidden="true">
-              <div class="sp-head">
-                <span class="sp-head-left">
-                  <svg width="16" height="16" viewBox="0 0 100 100">
-                    <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                      <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.75" />
-                      <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                    </g>
-                  </svg>
-                  <span>DualPage</span>
-                </span>
-                <span class="sp-head-pill">零服务器</span>
-              </div>
-              <div class="sp-seg">
-                <div class="sp-seg-thumb" aria-hidden="true"></div>
-                <span class="sp-seg-label">网页翻译</span>
-                <span class="sp-seg-label is-vid">网页视频</span>
-              </div>
-              <div class="sp-video-card">
-                <div class="sp-v-row">
-                  <span class="sp-v-thumb">▶</span>
-                  <div>
-                    <div class="sp-v-title">Calm Interfaces Keynote.mp4</div>
-                    <div class="sp-v-meta">1080P · MP4 / HLS · 已嗅探</div>
-                  </div>
-                </div>
-                <div class="sp-v-bar"><div class="sp-v-fill"></div></div>
-                <div class="sp-v-foot">
-                  <span>高清直链就绪</span>
-                  <span class="sp-dl-chip">一键下载</span>
-                </div>
-              </div>
-            </div>
+      <div class="container hero-bottom" data-anim="rise" data-delay="5">
+        <div>
+          <div class="trusted-label" data-i18n="hero.trusted">适用浏览器与日常阅读场景</div>
+          <div class="trusted-row">
+            <span>Chrome</span>
+            <span>Microsoft Edge</span>
+            <span>Arc</span>
+            <span>Substack</span>
+            <span>GitHub Docs</span>
           </div>
-
-          <!-- 模拟 macOS 指针 + 点击波纹 -->
-          <div class="stage-cursor" id="stageCursor" aria-hidden="true">
-            <span class="cursor-ripple"></span>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M5.5 3.2L18.8 12.6L12.4 13.7L15.2 19.6L12.7 20.8L9.9 14.9L5.5 18.6V3.2Z" fill="#101319" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
-            </svg>
-          </div>
-
-          <!-- 底部悬浮玻璃 Dock（可点击切节拍） -->
-          <div class="stage-dock" id="stageDock" role="tablist" aria-label="功能演示节拍">
-            <button type="button" class="dock-item is-active" data-beat-btn="idle" role="tab">
-              <span class="dock-ico">○</span><span>原网页</span>
-            </button>
-            <button type="button" class="dock-item" data-beat-btn="bilingual" role="tab">
-              <span class="dock-ico">译</span><span>一键双语</span>
-            </button>
-            <button type="button" class="dock-item" data-beat-btn="selection" role="tab">
-              <span class="dock-ico">Aa</span><span>划词气泡</span>
-            </button>
-            <button type="button" class="dock-item" data-beat-btn="popup" role="tab">
-              <span class="dock-ico">▶</span><span>弹窗视频</span>
-            </button>
-          </div>
-
-          <!-- 暂停 / 播放控制按钮 -->
-          <button type="button" class="stage-pause-btn" id="stagePauseBtn" aria-label="暂停或继续演示动画" title="暂停 / 继续动画">❚❚</button>
         </div>
+        <a href="#statement" class="scroll-cue">
+          <span data-i18n="hero.scroll">向下翻页</span>
+          <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
+        </a>
       </div>
     </section>
 
