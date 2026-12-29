@@ -183,12 +183,14 @@
       padding: 7px 13px;
       border-radius: 999px;
       white-space: nowrap;
-      transition: color 0.22s ease, background 0.22s ease;
+      transition: color 0.22s var(--ease-apple), background 0.22s var(--ease-apple), transform 0.22s var(--ease-apple);
     }
     .nav-links a:hover {
       color: var(--ink);
       background: rgba(15, 23, 42, 0.055);
+      transform: translateY(-1px);
     }
+    .nav-links a:active { transform: scale(0.96); }
     .nav-links a.is-current {
       color: var(--ink);
       background: rgba(15, 23, 42, 0.08);
@@ -213,9 +215,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s var(--ease-spring), color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.22s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
     }
-    .icon-btn:hover { transform: translateY(-1.5px); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
+    .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
+    .icon-btn:active { transform: scale(0.94); }
 
     .btn-ghost {
       height: 36px;
@@ -343,6 +346,7 @@
       gap: 4px 12px;
       margin-bottom: 14px;
       padding: 0 4px;
+      animation: fadeRise 0.64s var(--ease-apple) 0.08s both;
     }
     .section-eyebrow-label {
       font-size: 13px;
@@ -363,7 +367,7 @@
       border-radius: 28px;
       box-shadow: var(--shadow-md);
       overflow: hidden;
-      animation: fadeRise 0.72s var(--ease-apple) 0.08s both;
+      animation: fadeRise 0.68s var(--ease-apple) 0.16s both;
     }
 
     .provider-tabs {
@@ -387,12 +391,15 @@
       flex-direction: column;
       gap: 6px;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.28s var(--ease-spring), border-color 0.22s ease, background 0.24s ease, box-shadow 0.28s ease;
+      transition: transform 0.26s var(--ease-apple), border-color 0.22s ease, background 0.24s ease, box-shadow 0.26s ease;
     }
     .p-tab:hover {
-      transform: translateY(-3px);
+      transform: translateY(-3px) scale(1.015);
       border-color: rgba(10, 132, 255, 0.36);
       box-shadow: var(--shadow-md);
+    }
+    .p-tab:active {
+      transform: translateY(0) scale(0.975);
     }
     .p-tab.active {
       background: var(--obsidian);
@@ -564,7 +571,6 @@
       grid-template-columns: 1.42fr 1fr;
       gap: 24px;
       align-items: start;
-      animation: fadeRise 0.8s var(--ease-apple) 0.16s both;
     }
     .sub-card {
       background: var(--surface);
@@ -574,7 +580,9 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      animation: fadeRise 0.68s var(--ease-apple) 0.24s both;
     }
+    .right-stack .sub-card { animation-delay: 0.32s; }
     .sub-card-head {
       padding: 22px 24px 0;
     }
@@ -673,8 +681,10 @@
       font-size: 13.5px;
       font-weight: 600;
       color: var(--ink);
-      animation: itemPop 0.28s var(--ease-spring) both;
+      animation: itemPop 0.28s var(--ease-apple) both;
+      transition: transform 0.22s var(--ease-apple), border-color 0.2s ease;
     }
+    .domain-tag:hover { transform: translateY(-1px); border-color: rgba(10, 132, 255, 0.28); }
     .domain-tag button {
       color: var(--ink-muted);
       font-size: 13px;
@@ -697,7 +707,10 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      animation: fadeRise 0.68s var(--ease-apple) 0.40s both;
+      transition: transform 0.28s var(--ease-apple), box-shadow 0.28s ease;
     }
+    .privacy-obsidian:hover { transform: translateY(-3px); }
     .privacy-badge {
       align-self: flex-start;
       display: inline-flex;
@@ -799,8 +812,12 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .workspace-head, .panel-card, .lower-bento, .free-banner, .form-body,
+      ::view-transition-old(root),
+      ::view-transition-new(root),
+      main,
+      .workspace-head, .section-eyebrow, .panel-card, .sub-card, .privacy-obsidian, .free-banner, .form-body,
       .glossary-item, .domain-tag, .status-dot { animation: none !important; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
 
     @media (max-width: 1060px) {

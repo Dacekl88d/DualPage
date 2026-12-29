@@ -147,12 +147,14 @@
       padding: 7px 13px;
       border-radius: 999px;
       white-space: nowrap;
-      transition: color 0.22s ease, background 0.22s ease;
+      transition: color 0.22s var(--ease-apple), background 0.22s var(--ease-apple), transform 0.22s var(--ease-apple);
     }
     .nav-links a:hover {
       color: var(--ink);
       background: rgba(15, 23, 42, 0.055);
+      transform: translateY(-1px);
     }
+    .nav-links a:active { transform: scale(0.96); }
     .nav-links a.is-current {
       color: var(--ink);
       background: rgba(15, 23, 42, 0.08);
@@ -161,11 +163,11 @@
     :root[data-theme="dark"] .nav-links a.is-current { background: rgba(255, 255, 255, 0.12); }
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .icon-btn {
-      height: 34px;
-      min-width: 34px;
+      height: 36px;
+      min-width: 36px;
       padding: 0 11px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink-2);
       border: 1px solid var(--line);
@@ -173,22 +175,24 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.22s var(--ease-spring), color 0.2s ease;
+      transition: transform 0.22s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
     }
-    .icon-btn:hover { transform: translateY(-1px); color: var(--ink); }
+    .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); }
+    .icon-btn:active { transform: scale(0.94); }
     .nav-cta {
-      height: 36px;
+      height: 38px;
       padding: 0 18px;
       border-radius: 999px;
       background: var(--ink);
       color: var(--bg);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      transition: transform 0.22s var(--ease-spring), opacity 0.2s ease;
+      transition: transform 0.22s var(--ease-apple), opacity 0.2s ease;
     }
-    .nav-cta:hover { transform: translateY(-1px); opacity: 0.9; }
+    .nav-cta:hover { transform: translateY(-1.5px) scale(1.02); opacity: 0.92; }
+    .nav-cta:active { transform: scale(0.96); }
 
     /* Main Workspace */
     main {
@@ -218,7 +222,8 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.24s var(--ease-spring), color 0.2s ease;
     }
-    .back-pill:hover { color: var(--ink); transform: translateX(-2px); }
+    .back-pill:hover { color: var(--ink); transform: translateX(-2px) scale(1.01); }
+    .back-pill:active { transform: scale(0.96); }
     .page-title {
       font-size: clamp(28px, 3.4vw, 40px);
       font-weight: 700;
@@ -236,7 +241,6 @@
       grid-template-columns: 280px 1fr;
       gap: 28px;
       align-items: start;
-      animation: fadeRise 0.72s var(--ease-apple) 0.08s both;
     }
 
     /* Left Controls */
@@ -251,7 +255,9 @@
       border-radius: 22px;
       padding: 18px;
       box-shadow: var(--shadow-sm);
+      animation: fadeRise 0.64s var(--ease-apple) 0.08s both;
     }
+    .control-group:nth-child(2) { animation-delay: 0.16s; }
     .control-label {
       font-size: 12px;
       font-weight: 700;
@@ -289,7 +295,8 @@
       justify-content: space-between;
       transition: transform 0.22s var(--ease-spring), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
-    .opt-btn:hover { color: var(--ink); transform: translateX(2px); }
+    .opt-btn:hover { color: var(--ink); transform: translateX(3px); }
+    .opt-btn:active { transform: scale(0.98); }
     .opt-btn.is-active {
       background: var(--obsidian);
       color: #ffffff;
@@ -310,6 +317,7 @@
       border-radius: 26px;
       box-shadow: var(--shadow-lg);
       overflow: hidden;
+      animation: fadeRise 0.68s var(--ease-apple) 0.24s both;
     }
     .browser-chrome {
       display: flex;
@@ -448,7 +456,7 @@
       align-items: center;
       gap: 16px;
       margin-top: 4px;
-      animation: popSpring 0.36s var(--ease-spring) both;
+      animation: popSpring 0.36s var(--ease-apple) both;
     }
     .pop-word { font-weight: 700; font-size: 14px; }
     .pop-zh { color: var(--accent); font-weight: 600; font-size: 13.5px; }
@@ -489,9 +497,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .page-head, .playground-grid, .stage-item, .selection-popover {
+      ::view-transition-old(root),
+      ::view-transition-new(root),
+      main,
+      .page-head, .control-group, .browser-stage, .stage-item, .selection-popover {
         animation: none !important;
       }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
 
     @media (max-width: 960px) {

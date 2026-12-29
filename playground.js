@@ -167,6 +167,10 @@
     if (showEn) p2Wrap.appendChild(el('p', 'para-en', s.p2En));
     if (showZh) p2Wrap.appendChild(el('p', 'para-zh', s.p2Zh));
     browserBody.appendChild(p2Wrap);
+
+    Array.from(browserBody.children).forEach((child, idx) => {
+      child.style.animationDelay = `${(idx * 0.08).toFixed(2)}s`;
+    });
   }
 
   function setMode(mode) {
