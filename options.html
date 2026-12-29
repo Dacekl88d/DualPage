@@ -3,72 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DualPage — API 与高级配置中心</title>
+  <title>DualPage — API 与翻译引擎配置中心</title>
   <link rel="icon" type="image/png" href="icons/icon48.png" />
   <style>
     :root {
-      --bg: #F2F2F7;
-      --surface: #FFFFFF;
-      --surface-sub: #F9F9FB;
-      --nav-bg: rgba(255, 255, 255, 0.78);
-      --text: #1D1D1F;
-      --text-sec: #6E6E73;
-      --text-tert: #86868B;
-      --sep: rgba(0, 0, 0, 0.08);
-      --blue: #0071E3;
-      --blue-soft: rgba(0, 113, 227, 0.12);
-      --green: #34C759;
-      --red: #FF3B30;
-      --pill: rgba(118, 118, 128, 0.12);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #000000;
-        --surface: #1C1C1E;
-        --surface-sub: #242426;
-        --nav-bg: rgba(28, 28, 30, 0.8);
-        --text: #F5F5F7;
-        --text-sec: #A1A1A6;
-        --text-tert: #86868B;
-        --sep: rgba(255, 255, 255, 0.1);
-        --blue: #0A84FF;
-        --blue-soft: rgba(10, 132, 255, 0.18);
-        --green: #30D158;
-        --red: #FF453A;
-        --pill: rgba(118, 118, 128, 0.28);
-      }
+      --bg: #ffffff;
+      --bg-soft: #f6f9fd;
+      --bg-ice: #f1f6fe;
+      --surface: #ffffff;
+      --surface-sub: #f7f9fc;
+      --ink: #0f172a;
+      --ink-2: #4b596d;
+      --ink-muted: #94a3b8;
+      --text: #0f172a;
+      --text-sec: #4b596d;
+      --text-tert: #94a3b8;
+      --obsidian: #101319;
+      --accent: #0a84ff;
+      --blue: #0a84ff;
+      --accent-soft: #eaf4ff;
+      --blue-soft: rgba(10, 132, 255, 0.12);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --red: #ef4444;
+      --line: rgba(15, 23, 42, 0.08);
+      --sep: rgba(15, 23, 42, 0.08);
+      --pill: rgba(15, 23, 42, 0.055);
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.045);
+      --shadow-md: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 28px 68px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
     }
 
     :root[data-theme="dark"] {
-      --bg: #000000;
-      --surface: #1C1C1E;
-      --surface-sub: #242426;
-      --nav-bg: rgba(28, 28, 30, 0.8);
-      --text: #F5F5F7;
-      --text-sec: #A1A1A6;
-      --text-tert: #86868B;
-      --sep: rgba(255, 255, 255, 0.1);
-      --blue: #0A84FF;
-      --blue-soft: rgba(10, 132, 255, 0.18);
-      --green: #30D158;
-      --red: #FF453A;
-      --pill: rgba(118, 118, 128, 0.28);
-    }
-
-    .theme-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 0.5px solid var(--sep);
-      background: var(--pill);
-      color: var(--text);
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      --bg: #070a10;
+      --bg-soft: #0d111a;
+      --bg-ice: #131826;
+      --surface: #0f141e;
+      --surface-sub: #151b28;
+      --ink: #f8fafc;
+      --ink-2: #a8b5c8;
+      --ink-muted: #64748b;
+      --text: #f8fafc;
+      --text-sec: #a8b5c8;
+      --text-tert: #64748b;
+      --obsidian: #181e2c;
+      --accent: #38a3ff;
+      --blue: #38a3ff;
+      --accent-soft: rgba(56, 163, 255, 0.16);
+      --blue-soft: rgba(56, 163, 255, 0.18);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.16);
+      --red: #f87171;
+      --line: rgba(255, 255, 255, 0.09);
+      --sep: rgba(255, 255, 255, 0.09);
+      --pill: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(10, 14, 22, 0.80);
+      --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 20px 50px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 28px 68px rgba(0, 0, 0, 0.56);
     }
 
     * {
@@ -76,573 +72,984 @@
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--nav-bg);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 0.5px solid var(--sep);
-    }
-
-    .nav-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      height: 54px;
-      padding: 0 20px;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(76% 42% at 50% -6%, rgba(162, 214, 255, 0.44) 0%, rgba(212, 236, 255, 0.18) 44%, rgba(255, 255, 255, 0) 78%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      overflow-x: clip;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+    :root[data-theme="dark"] body {
+      background:
+        radial-gradient(74% 40% at 50% -6%, rgba(56, 163, 255, 0.18) 0%, rgba(56, 163, 255, 0.04) 46%, transparent 78%),
+        var(--bg);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .brand:hover {
-      opacity: 0.8;
-    }
-
-    .brand img {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-    }
-
-    .brand span.sub {
-      font-weight: 500;
-      color: var(--text-sec);
-      font-size: 14px;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-ghost {
-      border: none;
-      background: var(--pill);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-primary {
-      border: none;
-      background: var(--blue);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.92;
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .container {
-      max-width: 820px;
+      width: min(92vw, 1280px);
       margin: 0 auto;
-      padding: 28px 20px 64px;
+    }
+
+    /* ================= 1. 统一玻璃顶栏（与官网 / 演练场完全同源） ================= */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
       gap: 24px;
     }
-
-    .page-title h1 {
-      font-size: 28px;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
-      letter-spacing: -0.6px;
+      font-size: 18px;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      transition: opacity 0.2s ease;
     }
-
-    .page-title p {
-      font-size: 14px;
-      color: var(--text-sec);
-      margin-top: 4px;
-    }
-
-    .section-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-sec);
-      padding: 0 14px 7px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: 16px;
-      border: 0.5px solid var(--sep);
-      overflow: hidden;
-    }
-
-    /* 引擎选择标签页 */
-    .provider-tabs {
+    .brand:hover { opacity: 0.84; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      color: var(--ink);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .nav-links a {
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.22s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.is-current {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .nav-links a.is-current::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 14px;
-      background: var(--surface-sub);
-      border-bottom: 0.5px solid var(--sep);
     }
-
-    .p-tab {
-      border: 1px solid var(--sep);
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border: 1px solid var(--line);
       background: var(--surface);
-      color: var(--text);
-      padding: 10px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s var(--ease-spring), color 0.2s ease, border-color 0.2s ease;
     }
+    .icon-btn:hover { transform: translateY(-1.5px); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
 
-    .p-tab:hover {
-      border-color: var(--blue);
+    .btn-ghost {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, box-shadow 0.24s ease;
     }
-
-    .p-tab.active {
-      border-color: var(--blue);
-      background: var(--blue-soft);
+    .btn-ghost:hover {
+      transform: translateY(-1.5px);
+      border-color: rgba(10, 132, 255, 0.30);
     }
+    .btn-ghost:active { transform: scale(0.97); }
 
-    .p-tab-name {
+    .btn-primary {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
       font-size: 13.5px;
       font-weight: 600;
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      transition: transform 0.26s var(--ease-spring), box-shadow 0.26s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.20);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* ================= 2. 主工作台 ================= */
+    main {
+      flex: 1;
+      padding: 46px 0 84px;
     }
 
-    .p-tab-meta {
-      font-size: 11px;
-      color: var(--text-sec);
-      margin-top: 2px;
-      display: block;
+    .workspace-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 34px;
+      animation: fadeRise 0.65s var(--ease-apple) both;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 16px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    .workspace-title {
+      font-size: clamp(32px, 3.6vw, 46px);
+      font-weight: 700;
+      letter-spacing: -0.032em;
+      line-height: 1.16;
+    }
+    .workspace-sub {
+      font-size: 16px;
+      color: var(--ink-2);
+      margin-top: 10px;
+      max-width: 660px;
+    }
+    .head-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .form-body {
-      padding: 6px 0;
-    }
-
-    .form-row {
+    /* 预览模式提示条（仅非扩展环境下展示） */
+    .preview-notice {
+      margin-bottom: 24px;
+      padding: 13px 18px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(10, 132, 255, 0.22);
+      color: var(--ink);
+      font-size: 13.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 13px 18px;
-      border-bottom: 0.5px solid var(--sep);
+      flex-wrap: wrap;
+      animation: fadeRise 0.5s var(--ease-apple) both;
     }
+    .preview-notice strong { color: var(--accent); }
 
-    .form-row:last-child {
-      border-bottom: none;
+    .section-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 4px;
     }
-
-    .form-label {
-      width: 150px;
-      flex-shrink: 0;
+    .section-eyebrow-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
     }
-
-    .form-label strong {
-      display: block;
-      font-size: 14px;
+    .section-eyebrow-meta {
+      font-size: 12.5px;
+      color: var(--ink-muted);
       font-weight: 500;
     }
 
-    .form-label span {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-tert);
-      margin-top: 1px;
+    /* ================= 3. 引擎选择与 API 配置大卡 ================= */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: fadeRise 0.72s var(--ease-apple) 0.08s both;
     }
 
-    .input-wrap {
-      flex: 1;
+    .provider-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 22px 24px;
+      background: var(--surface-sub);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .p-tab {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 16px 18px;
+      border-radius: 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s var(--ease-spring), border-color 0.22s ease, background 0.24s ease, box-shadow 0.28s ease;
+    }
+    .p-tab:hover {
+      transform: translateY(-3px);
+      border-color: rgba(10, 132, 255, 0.36);
+      box-shadow: var(--shadow-md);
+    }
+    .p-tab.active {
+      background: var(--obsidian);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.20);
+      transform: translateY(-2px);
+    }
+    :root[data-theme="dark"] .p-tab.active {
+      background: linear-gradient(145deg, #1b2842 0%, #131b2e 100%);
+      border-color: rgba(56, 163, 255, 0.48);
+      box-shadow: 0 16px 36px rgba(10, 132, 255, 0.18);
+    }
+    .p-tab-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+    }
+    .p-tab-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .p-tab-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .p-tab.active .p-tab-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .p-tab-meta {
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .p-tab.active .p-tab-meta {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .free-banner {
+      padding: 30px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 15px;
+      color: var(--ink-2);
+      animation: panelSwap 0.36s var(--ease-apple) both;
+    }
+    .free-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .free-banner strong { color: var(--ink); }
+
+    .form-body {
+      padding: 10px 28px;
+      animation: panelSwap 0.36s var(--ease-apple) both;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-label strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .form-label span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     input[type="text"],
     input[type="password"] {
       width: 100%;
-      height: 36px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 0.5px solid var(--sep);
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
       background: var(--surface-sub);
-      color: var(--text);
-      font-size: 13.5px;
+      color: var(--ink);
+      font-size: 14.5px;
       outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-
-    input:focus,
+    input[type="text"]:focus,
+    input[type="password"]:focus,
     textarea:focus {
-      border-color: var(--blue);
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px var(--blue-soft);
     }
 
     textarea {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 0.5px solid var(--sep);
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
       background: var(--surface-sub);
-      color: var(--text);
-      font-size: 13px;
-      line-height: 1.55;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       resize: vertical;
       outline: none;
-    }
-
-    .free-banner {
-      padding: 18px;
-      font-size: 13.5px;
-      color: var(--text-sec);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .card-footer {
-      padding: 12px 18px;
+      padding: 18px 28px;
       background: var(--surface-sub);
-      border-top: 0.5px solid var(--sep);
+      border-top: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
     }
-
     .test-result {
-      font-size: 13px;
-      color: var(--text-sec);
+      font-size: 13.5px;
+      color: var(--ink-2);
+      font-weight: 500;
     }
-
     .test-result.ok {
       color: var(--green);
-      font-weight: 500;
+      font-weight: 600;
     }
-
     .test-result.err {
       color: var(--red);
-      font-weight: 500;
+      font-weight: 600;
     }
-
     .btn-group {
       display: flex;
-      gap: 8px;
-    }
-
-    .block-pad {
-      padding: 16px 18px;
-    }
-
-    .domain-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .domain-tag {
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--pill);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12.5px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .domain-tag button {
-      border: none;
-      background: transparent;
-      color: var(--text-sec);
-      cursor: pointer;
-      font-size: 13px;
-      line-height: 1;
+    /* ================= 4. 下半区非对称双栏 Bento（术语表 + 自动翻译域名） ================= */
+    .lower-bento {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 24px;
+      align-items: start;
+      animation: fadeRise 0.8s var(--ease-apple) 0.16s both;
     }
-
-    .add-domain-row {
+    .sub-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+    }
+    .sub-card-head {
+      padding: 22px 24px 0;
+    }
+    .sub-card-head h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sub-card-head p {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      margin-top: 4px;
+    }
+    .block-pad {
+      padding: 20px 24px 24px;
     }
 
     .glossary-add-row {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
-
     .glossary-items {
       display: flex;
       flex-direction: column;
-      border: 0.5px solid var(--sep);
-      border-radius: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
       overflow: hidden;
-      margin-bottom: 12px;
-      max-height: 220px;
+      margin-bottom: 14px;
+      max-height: 256px;
       overflow-y: auto;
+      background: var(--surface-sub);
     }
-
     .glossary-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      background: var(--surface-sub);
-      border-bottom: 0.5px solid var(--sep);
+      gap: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      animation: itemPop 0.3s var(--ease-apple) both;
     }
-
-    .glossary-item:last-child {
-      border-bottom: none;
-    }
-
+    .glossary-item:last-child { border-bottom: none; }
     .glossary-pair {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-
-    .glossary-src {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .glossary-arrow {
-      color: var(--text-tert);
-      font-size: 12px;
-    }
-
-    .glossary-dst {
-      color: var(--blue);
-      font-weight: 500;
-    }
-
+    .glossary-src { font-weight: 600; color: var(--ink); }
+    .glossary-arrow { color: var(--ink-muted); font-size: 13px; }
+    .glossary-dst { color: var(--accent); font-weight: 600; }
     .glossary-del {
-      border: none;
-      background: transparent;
-      color: var(--text-tert);
-      cursor: pointer;
+      color: var(--ink-muted);
       font-size: 14px;
-      padding: 2px 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .glossary-del:hover { color: var(--red); background: rgba(239, 68, 68, 0.08); }
+
+    .batch-details summary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 6px 0 10px;
+      user-select: none;
+    }
+    .batch-details summary:hover { color: var(--ink); }
+
+    /* 自动翻译网站 + 右侧隐私深色卡 */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .domain-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 16px;
+      min-height: 36px;
+    }
+    .domain-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      animation: itemPop 0.28s var(--ease-spring) both;
+    }
+    .domain-tag button {
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+    .domain-tag button:hover { color: var(--red); }
+
+    .add-domain-row {
+      display: flex;
+      gap: 10px;
     }
 
-    .glossary-del:hover {
-      color: var(--red);
+    .privacy-obsidian {
+      background: var(--obsidian);
+      color: #ffffff;
+      border-radius: 26px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .privacy-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .privacy-obsidian h3 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .privacy-obsidian p {
+      font-size: 14px;
+      line-height: 1.62;
+      color: rgba(255, 255, 255, 0.74);
+    }
+    .privacy-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .privacy-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #101319;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .hidden {
-      display: none !important;
+    /* ================= 5. 极简页脚 & Toast ================= */
+    footer {
+      background: var(--obsidian);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 28px 0;
+      font-size: 13.5px;
     }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .footer-brand svg { color: #ffffff; }
+    .footer-brand strong { color: #ffffff; }
+
+    .hidden { display: none !important; }
 
     #optToast {
       position: fixed;
-      top: 18px;
+      top: 84px;
       left: 50%;
-      transform: translate(-50%, -10px);
-      background: rgba(29, 29, 31, 0.92);
-      color: #FFFFFF;
-      padding: 9px 18px;
+      transform: translate(-50%, -12px);
+      background: var(--obsidian);
+      color: #ffffff;
+      padding: 11px 22px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: transform 0.3s var(--ease-spring), opacity 0.24s ease;
       z-index: 999;
     }
-
     #optToast.show {
       opacity: 1;
       transform: translate(-50%, 0);
     }
+
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes panelSwap {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes itemPop {
+      from { opacity: 0; transform: scale(0.95) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .workspace-head, .panel-card, .lower-bento, .free-banner, .form-body,
+      .glossary-item, .domain-tag, .status-dot { animation: none !important; }
+    }
+
+    @media (max-width: 1060px) {
+      .provider-tabs { grid-template-columns: repeat(2, 1fr); }
+      .lower-bento { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 12px 0; gap: 10px 16px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding-top: 10px; border-top: 1px solid var(--line); gap: 20px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .workspace-head { flex-direction: column; align-items: flex-start; }
+      .form-row { grid-template-columns: 1fr; gap: 10px; }
+      .glossary-add-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .container { width: calc(100% - 32px); }
+      .provider-tabs { grid-template-columns: 1fr; padding: 16px; }
+      .form-body, .card-footer, .block-pad { padding-left: 18px; padding-right: 18px; }
+      .add-domain-row { flex-direction: column; }
+    }
   </style>
 </head>
 <body>
-  <nav class="nav">
-    <div class="nav-inner">
+  <header class="topbar-wrap">
+    <div class="container topbar">
       <a class="brand" href="guide.html" title="返回 DualPage 主页">
-        <img src="icons/icon128.png" alt="DualPage" />
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 100 100">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78" />
+              <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+            </g>
+          </svg>
+        </span>
         <span>DualPage</span>
-        <span class="sub">· API 与配置中心</span>
       </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="guide.html#statement">理念</a>
+        <a href="guide.html#capabilities">能力</a>
+        <a href="guide.html#scenarios">场景</a>
+        <a href="playground.html">实时演示</a>
+        <a href="options.html" class="is-current">API 配置</a>
+      </nav>
+
       <div class="nav-actions">
-        <button type="button" id="themeToggleBtn" class="theme-btn" title="切换浅色 / 深色模式">☾</button>
-        <a class="btn-ghost" href="guide.html">使用说明</a>
-        <button type="button" id="exportBtn" class="btn-ghost" title="导出配置（自动移除所有 API Key，可安全分享）">导出配置</button>
-        <button type="button" id="importBtn" class="btn-ghost">导入配置</button>
-        <input type="file" id="importFile" accept=".json" class="hidden" />
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="切换浅色 / 深色模式">☾</button>
+        <a class="btn-ghost" href="guide.html">返回主页</a>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-    <div class="page-title">
-      <h1>API 与翻译引擎配置</h1>
-      <p>每个平台的 API Key 独立保存，切换引擎无需重复填写；所有密钥仅存储在你的本机浏览器中。</p>
-    </div>
-
-    <!-- 区块 1：引擎与 API 独立配置 -->
-    <div>
-      <div class="section-label">选择并配置当前翻译引擎</div>
-      <div class="card">
-        <div class="provider-tabs" id="providerTabs">
-          <button type="button" class="p-tab" data-engine="google">
-            <span class="p-tab-name">Google 网页</span>
-            <span class="p-tab-meta">免 Key 极速推荐</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="browser">
-            <span class="p-tab-name">浏览器本地 AI</span>
-            <span class="p-tab-meta">离线免 Key · 0 延迟</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="pollinations">
-            <span class="p-tab-name">Pollinations AI</span>
-            <span class="p-tab-meta">开源免 Key</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="zhipu">
-            <span class="p-tab-name">智谱 GLM-4</span>
-            <span class="p-tab-meta">国内免费 AI</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="siliconflow">
-            <span class="p-tab-name">硅基流动</span>
-            <span class="p-tab-meta">国内免费 Qwen</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="deepseek">
-            <span class="p-tab-name">DeepSeek</span>
-            <span class="p-tab-meta">高性价比 AI</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="openai">
-            <span class="p-tab-name">自定义 API</span>
-            <span class="p-tab-meta">OpenAI / 中转站</span>
-          </button>
-          <button type="button" class="p-tab" data-engine="gemini">
-            <span class="p-tab-name">Google Gemini</span>
-            <span class="p-tab-meta">Gemini API</span>
-          </button>
+  <main>
+    <div class="container">
+      <div class="workspace-head">
+        <div>
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>纯本地浏览器存储 · 密钥绝不经过中转服务器</span>
+          </div>
+          <h1 class="workspace-title">API 与翻译引擎配置</h1>
+          <p class="workspace-sub">每个平台的 API Key 独立保存，切换引擎无需重复填写；支持免费免 Key 线路与主流大模型自由切换。</p>
         </div>
 
-        <div id="freeInfoBox" class="free-banner hidden">
-          当前选中的是<strong>免 Key 引擎</strong>，无需填写 API 密钥，点击右下角「设为当前引擎」即可直接使用。
-        </div>
-
-        <div id="apiFormBox" class="form-body">
-          <div class="form-row">
-            <div class="form-label">
-              <strong>API Key</strong>
-              <span>仅存本机，可点击右侧显隐</span>
-            </div>
-            <div class="input-wrap">
-              <input type="password" id="optApiKey" placeholder="粘贴你的 sk-... 密钥" />
-              <button type="button" id="toggleKeyVis" class="btn-ghost">显示</button>
-            </div>
-          </div>
-
-          <div class="form-row" id="optBaseUrlRow">
-            <div class="form-label">
-              <strong>接口地址 (Base URL)</strong>
-              <span>自动兼容是否带 /v1</span>
-            </div>
-            <div class="input-wrap">
-              <input type="text" id="optBaseUrl" placeholder="https://api.deepseek.com/v1" />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-label">
-              <strong>模型名称 (Model)</strong>
-              <span>按平台文档填写</span>
-            </div>
-            <div class="input-wrap">
-              <input type="text" id="optModel" placeholder="deepseek-chat" />
-            </div>
-          </div>
-        </div>
-
-        <div class="card-footer">
-          <div id="testResult" class="test-result">点击「测试连接」可实时查看译文与延迟</div>
-          <div class="btn-group">
-            <button type="button" id="optTestBtn" class="btn-ghost">测试连接</button>
-            <button type="button" id="optSaveEngineBtn" class="btn-primary">保存并设为当前引擎</button>
-          </div>
+        <div class="head-quick-actions">
+          <button type="button" id="exportBtn" class="btn-ghost" title="导出配置（自动移除所有 API Key，可安全分享）">导出安全配置</button>
+          <button type="button" id="importBtn" class="btn-ghost">导入配置</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" />
         </div>
       </div>
-    </div>
 
-    <!-- 区块 2：自定义术语表（可视化逐条管理 + 批量编辑） -->
-    <div id="glossary">
-      <div class="section-label">专属术语表管理</div>
-      <div class="card">
-        <div class="block-pad">
-          <div class="glossary-add-row">
-            <input type="text" id="glossSrcInput" placeholder="输入原文，如 Буст продаж" />
-            <input type="text" id="glossDstInput" placeholder="输入指定译文，如 销量助推" />
-            <button type="button" id="addGlossaryItemBtn" class="btn-primary">添加术语</button>
-          </div>
-          <div id="glossaryList" class="glossary-items"></div>
-          <details>
-            <summary style="font-size:12.5px;color:var(--text-sec);cursor:pointer;margin-bottom:8px;">批量文本编辑（每行：原文=译文）</summary>
-            <textarea id="optGlossary" rows="4" placeholder="每行一条，格式：原文=译文&#10;例如：&#10;Фулфилмент=官方仓履约&#10;ПВЗ=自提点"></textarea>
-          </details>
+      <div id="previewNotice" class="preview-notice hidden">
+        <span><strong>网页预览模式</strong> · 当前未在浏览器扩展环境中运行，可以自由预览全部界面与交互；安装扩展后点击「API 配置」即可真实保存密钥并测试连接。</span>
+        <a href="guide.html#install" class="btn-ghost">查看 30 秒安装 →</a>
+      </div>
+
+      <!-- 区块 1：引擎与 API 独立配置 -->
+      <section aria-label="翻译引擎配置">
+        <div class="section-eyebrow">
+          <span class="section-eyebrow-label">01 · 选择并配置当前翻译引擎</span>
+          <span class="section-eyebrow-meta">支持 3 路免 Key + 5 大 AI 平台独立密钥</span>
         </div>
-        <div class="card-footer">
-          <div class="test-result">支持 Excel 编辑后导入，免费与 AI 引擎均优先应用</div>
-          <div class="btn-group">
-            <button type="button" id="downloadGlossTplBtn" class="btn-ghost">下载 CSV 模板</button>
-            <button type="button" id="importGlossBtn" class="btn-ghost">导入 CSV/TXT</button>
-            <button type="button" id="exportGlossBtn" class="btn-ghost">导出 CSV</button>
-            <input type="file" id="importGlossFile" accept=".csv,.txt" class="hidden" />
+
+        <div class="panel-card">
+          <div class="provider-tabs" id="providerTabs">
+            <button type="button" class="p-tab" data-engine="google">
+              <div class="p-tab-top">
+                <span class="p-tab-name">Google 网页</span>
+                <span class="p-tab-pill">免 Key</span>
+              </div>
+              <span class="p-tab-meta">默认极速批量线路</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="browser">
+              <div class="p-tab-top">
+                <span class="p-tab-name">浏览器本地 AI</span>
+                <span class="p-tab-pill">离线</span>
+              </div>
+              <span class="p-tab-meta">Chrome / Edge 原生 0 延迟</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="pollinations">
+              <div class="p-tab-top">
+                <span class="p-tab-name">Pollinations AI</span>
+                <span class="p-tab-pill">免 Key</span>
+              </div>
+              <span class="p-tab-meta">开源免费 AI 兜底</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="zhipu">
+              <div class="p-tab-top">
+                <span class="p-tab-name">智谱 GLM-4</span>
+                <span class="p-tab-pill">国内免费</span>
+              </div>
+              <span class="p-tab-meta">支持免费视觉模型</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="siliconflow">
+              <div class="p-tab-top">
+                <span class="p-tab-name">硅基流动</span>
+                <span class="p-tab-pill">Qwen</span>
+              </div>
+              <span class="p-tab-meta">国内高速免费 Qwen</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="deepseek">
+              <div class="p-tab-top">
+                <span class="p-tab-name">DeepSeek</span>
+                <span class="p-tab-pill">高性价比</span>
+              </div>
+              <span class="p-tab-meta">深度长文与术语精准</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="openai">
+              <div class="p-tab-top">
+                <span class="p-tab-name">自定义 API</span>
+                <span class="p-tab-pill">兼容 v1</span>
+              </div>
+              <span class="p-tab-meta">OpenAI / Ollama / 中转站</span>
+            </button>
+            <button type="button" class="p-tab" data-engine="gemini">
+              <div class="p-tab-top">
+                <span class="p-tab-name">Google Gemini</span>
+                <span class="p-tab-pill">Gemini</span>
+              </div>
+              <span class="p-tab-meta">官方 Gemini API 直连</span>
+            </button>
+          </div>
+
+          <div id="freeInfoBox" class="free-banner hidden">
+            <div class="free-badge-icon" aria-hidden="true">✓</div>
+            <div>
+              当前选中的是 <strong>免 Key 引擎</strong>，无需填写 API 密钥，点击右下角「保存并设为当前引擎」即可开箱即用。
+            </div>
+          </div>
+
+          <div id="apiFormBox" class="form-body">
+            <div class="form-row">
+              <div class="form-label">
+                <strong>API Key</strong>
+                <span>仅存本机浏览器，可点击右侧切换显隐</span>
+              </div>
+              <div class="input-wrap">
+                <input type="password" id="optApiKey" placeholder="粘贴你的 sk-... 密钥" />
+                <button type="button" id="toggleKeyVis" class="btn-ghost">显示</button>
+              </div>
+            </div>
+
+            <div class="form-row" id="optBaseUrlRow">
+              <div class="form-label">
+                <strong>接口地址 (Base URL)</strong>
+                <span>仅允许 https:// 或本地 localhost</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="optBaseUrl" placeholder="https://api.deepseek.com/v1" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">
+                <strong>模型名称 (Model)</strong>
+                <span>按对应平台文档填写模型 ID</span>
+              </div>
+              <div class="input-wrap">
+                <input type="text" id="optModel" placeholder="deepseek-chat" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div id="testResult" class="test-result">点击「测试连接」可实时查看译文与延迟</div>
+            <div class="btn-group">
+              <button type="button" id="optTestBtn" class="btn-ghost">测试连接</button>
+              <button type="button" id="optSaveEngineBtn" class="btn-primary">保存并设为当前引擎</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 下半区双栏 Bento：术语表 + 自动翻译网站 & 隐私声明 -->
+      <div class="lower-bento">
+        <!-- 区块 2：自定义术语表 -->
+        <section id="glossary" class="sub-card" aria-label="专属术语表管理">
+          <div class="sub-card-head">
+            <h2>专属术语表管理</h2>
+            <p>支持 Excel / WPS 模板导入，免费引擎与 AI 引擎均优先应用你的行业译法。</p>
+          </div>
+          <div class="block-pad">
+            <div class="glossary-add-row">
+              <input type="text" id="glossSrcInput" placeholder="输入原文，如 Буст продаж" />
+              <input type="text" id="glossDstInput" placeholder="输入指定译文，如 销量助推" />
+              <button type="button" id="addGlossaryItemBtn" class="btn-primary">添加术语</button>
+            </div>
+
+            <div id="glossaryList" class="glossary-items"></div>
+
+            <details class="batch-details">
+              <summary>展开批量文本编辑（每行：原文=译文）</summary>
+              <textarea id="optGlossary" rows="4" placeholder="每行一条，格式：原文=译文&#10;例如：&#10;Фулфилмент=官方仓履约&#10;ПВЗ=自提点"></textarea>
+            </details>
+          </div>
+
+          <div class="card-footer">
+            <div class="btn-group">
+              <button type="button" id="downloadGlossTplBtn" class="btn-ghost">下载 CSV 模板</button>
+              <button type="button" id="importGlossBtn" class="btn-ghost">导入 CSV</button>
+              <button type="button" id="exportGlossBtn" class="btn-ghost">导出 CSV</button>
+              <input type="file" id="importGlossFile" accept=".csv,.txt" class="hidden" />
+            </div>
             <button type="button" id="optSaveGlossaryBtn" class="btn-primary">保存批量修改</button>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
 
-    <!-- 区块 3：自动翻译网站管理 -->
-    <div>
-      <div class="section-label">始终自动翻译的网站</div>
-      <div class="card">
-        <div class="block-pad">
-          <div id="domainList" class="domain-tags"></div>
-          <div class="add-domain-row">
-            <input type="text" id="newDomainInput" placeholder="输入域名，例如 partner.market.yandex.ru" />
-            <button type="button" id="addDomainBtn" class="btn-primary">添加</button>
-          </div>
+        <!-- 区块 3：自动翻译网站 + 零服务器安全卡片 -->
+        <div class="right-stack">
+          <section class="sub-card" aria-label="始终自动翻译的网站">
+            <div class="sub-card-head">
+              <h2>始终自动翻译的网站</h2>
+              <p>打开列表中的域名时自动开启双语对照，无需每次按 Alt + T。</p>
+            </div>
+            <div class="block-pad">
+              <div id="domainList" class="domain-tags"></div>
+              <div class="add-domain-row">
+                <input type="text" id="newDomainInput" placeholder="输入域名，例如 github.com" />
+                <button type="button" id="addDomainBtn" class="btn-primary">添加</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="privacy-obsidian" aria-label="本机隐私保障">
+            <span class="privacy-badge">● 零服务器安全架构</span>
+            <h3>你的密钥只属于你的电脑</h3>
+            <p>所有 API Key、术语表与缓存均仅保存在本机浏览器存储中；点击上方「导出安全配置」分享给同事时，会自动剥离全部明文密钥，彻底杜绝泄露。</p>
+            <div class="privacy-chips">
+              <span class="privacy-chip">防密钥重定向</span>
+              <span class="privacy-chip">HTTPS 强校验</span>
+              <span class="privacy-chip">分享自动脱敏</span>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+            <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.72" />
+            <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+          </g>
+        </svg>
+        <span><strong>DualPage</strong> · API 与高级配置中心</span>
+      </div>
+      <div>按 Alt + T 在任意网页随时开启双语对照</div>
+    </div>
+  </footer>
 
   <div id="optToast">已保存</div>
   <script src="shared/config.js"></script>

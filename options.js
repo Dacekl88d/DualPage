@@ -27,10 +27,14 @@ const importBtn = document.getElementById("importBtn");
 const importFile = document.getElementById("importFile");
 const optToast = document.getElementById("optToast");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
+const previewNotice = document.getElementById("previewNotice");
+
+const hasExtensionApi = typeof chrome !== "undefined" && Boolean(chrome?.runtime?.sendMessage);
 
 const {
   FREE_ENGINES: FREE_LIST,
   AI_PRESETS: DEFAULTS,
+  DEFAULT_SETTINGS,
   THEME_STORAGE_KEY,
   normalizeEngine,
   validateBaseUrl,
@@ -39,6 +43,36 @@ const {
   serializeGlossaryLines
 } = window.DUALPAGE_CONFIG;
 const FREE_ENGINES = new Set(FREE_LIST);
+
+async function sendRuntimeMessage(payload) {
+  if (hasExtensionApi) {
+    return chrome.runtime.sendMessage(payload);
+  }
+  // 网页直接预览模式：支持完整界面交互演示而不报错
+  if (payload.type === "GET_SETTINGS") {
+    return {
+      ok: true,
+      settings: structuredClone
+        ? structuredClone(DEFAULT_SETTINGS)
+        : JSON.parse(JSON.stringify(DEFAULT_SETTINGS))
+    };
+  }
+  if (payload.type === "SAVE_SETTINGS") {
+    settings = {
+      ...settings,
+      ...payload.settings,
+      aiProfiles: {
+        ...(settings?.aiProfiles || {}),
+        ...(payload.settings?.aiProfiles || {})
+      }
+    };
+    return { ok: true, settings };
+  }
+  if (payload.type === "TEST_ENGINE") {
+    return { ok: false, error: "当前为网页预览模式，请在已安装的 Chrome / Edge 扩展中测试连接" };
+  }
+  return { ok: false, error: "当前为网页预览模式" };
+}
 
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -50,12 +84,7 @@ function applyTheme(theme) {
 
 (function initTheme() {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
-  const initial =
-    saved === "dark" || saved === "light"
-      ? saved
-      : window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+  const initial = saved === "dark" ? "dark" : "light";
   applyTheme(initial);
 })();
 
@@ -144,7 +173,7 @@ async function saveEngineConfig(silent = false) {
     };
     patch.aiProfiles = { [engine]: prof };
   }
-  const resp = await chrome.runtime.sendMessage({ type: "SAVE_SETTINGS", settings: patch });
+  const resp = await sendRuntimeMessage({ type: "SAVE_SETTINGS", settings: patch });
   if (resp?.ok) {
     settings = resp.settings;
     if (!silent) showToast("已保存并切换为当前引擎");
@@ -177,7 +206,7 @@ optTestBtn.addEventListener("click", async () => {
     testResult.textContent = saved?.error || "配置校验失败";
     return;
   }
-  const resp = await chrome.runtime.sendMessage({ type: "TEST_ENGINE" });
+  const resp = await sendRuntimeMessage({ type: "TEST_ENGINE" });
   if (resp?.ok) {
     testResult.className = "test-result ok";
     testResult.textContent = `连接成功 · ${resp.latencyMs}ms · 测试译文：「${resp.sample}」`;
@@ -233,7 +262,7 @@ function renderGlossaryList() {
 }
 
 async function saveGlossaryText(newText, toastMsg = "术语表已保存") {
-  const resp = await chrome.runtime.sendMessage({
+  const resp = await sendRuntimeMessage({
     type: "SAVE_SETTINGS",
     settings: { customGlossary: newText }
   });
@@ -397,7 +426,7 @@ addDomainBtn.addEventListener("click", async () => {
   if (!raw) return;
   const set = new Set(settings?.autoTranslateDomains || []);
   set.add(raw);
-  const resp = await chrome.runtime.sendMessage({
+  const resp = await sendRuntimeMessage({
     type: "SAVE_SETTINGS",
     settings: { autoTranslateDomains: Array.from(set) }
   });
@@ -413,7 +442,7 @@ domainList.addEventListener("click", async (e) => {
   const host = e.target.closest("[data-del]")?.dataset.del;
   if (!host) return;
   const next = (settings?.autoTranslateDomains || []).filter((d) => d !== host);
-  const resp = await chrome.runtime.sendMessage({
+  const resp = await sendRuntimeMessage({
     type: "SAVE_SETTINGS",
     settings: { autoTranslateDomains: next }
   });
@@ -450,7 +479,7 @@ importFile.addEventListener("change", async (e) => {
       importFile.value = "";
       return;
     }
-    const resp = await chrome.runtime.sendMessage({
+    const resp = await sendRuntimeMessage({
       type: "SAVE_SETTINGS",
       settings: parsed,
       isImport: true
@@ -473,7 +502,10 @@ importFile.addEventListener("change", async (e) => {
 });
 
 async function init() {
-  const resp = await chrome.runtime.sendMessage({ type: "GET_SETTINGS" });
+  if (!hasExtensionApi && previewNotice) {
+    previewNotice.classList.remove("hidden");
+  }
+  const resp = await sendRuntimeMessage({ type: "GET_SETTINGS" });
   if (resp?.ok) {
     settings = resp.settings;
     optGlossary.value = settings.customGlossary || "";

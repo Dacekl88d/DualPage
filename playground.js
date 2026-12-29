@@ -31,13 +31,15 @@
     }
   }
 
-  applyTheme(readStorage('dualpage-guide-theme') === 'dark' ? 'dark' : 'light');
+  const THEME_KEY = 'dualpage_theme';
+  const savedTheme = readStorage(THEME_KEY) || readStorage('dualpage-guide-theme');
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(next);
-      writeStorage('dualpage-guide-theme', next);
+      writeStorage(THEME_KEY, next);
     });
   }
 
