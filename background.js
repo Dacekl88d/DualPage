@@ -18,18 +18,17 @@ const globalCache = new Map();
 let cacheLoaded = false;
 let cacheSaveTimer = null;
 
-// ================= 强力按标签页网页视频嗅探器（只读监听 + chrome.storage.session 抗休眠 + SW initiator 兜底） =================
+// ================= 强力按标签页网页视频嗅探器（只读监听 + chrome.storage.session 抗休眠） =================
 const MAX_VIDEOS_PER_TAB = 30;
 const tabMediaMap = new Map(); // tabId -> Map<normKey, VideoItem>
-const originMediaMap = new Map(); // origin -> Map<normKey, VideoItem> (捕获 PWA Service Worker tabId=-1 发起的请求)
-const tabLastUrlMap = new Map(); // tabId -> origin+pathname
-let mediaSessionLoaded = false;
-
-async function ensureMediaSessionLoaded() {
-  if (mediaSessionLoaded) return;
-  mediaSessionLoaded = true;
+// Never associate a tab-less worker request with every tab on its origin.
+let mediaReady;
+function ensureMediaSessionLoaded() {
+  return mediaReady ||= loadMediaSession();
+}
+async function loadMediaSession() {
   try {
-    const res = await chrome.storage.session?.get(["dpTabMediaV1", "dpOriginMediaV1"]);
+    const res = await chrome.storage.session?.get("dpTabMediaV1");
     const saved = res?.dpTabMediaV1;
     if (saved && typeof saved === "object") {
       for (const [tidStr, arr] of Object.entries(saved)) {
@@ -40,17 +39,6 @@ async function ensureMediaSessionLoaded() {
           if (item?.normKey && !bucket.has(item.normKey)) bucket.set(item.normKey, item);
         }
         tabMediaMap.set(tid, bucket);
-      }
-    }
-    const savedOrig = res?.dpOriginMediaV1;
-    if (savedOrig && typeof savedOrig === "object") {
-      for (const [orig, arr] of Object.entries(savedOrig)) {
-        if (!Array.isArray(arr)) continue;
-        const bucket = originMediaMap.get(orig) || new Map();
-        for (const item of arr) {
-          if (item?.normKey && !bucket.has(item.normKey)) bucket.set(item.normKey, item);
-        }
-        originMediaMap.set(orig, bucket);
       }
     }
   } catch {}
@@ -65,14 +53,12 @@ function schedulePersistMedia() {
       for (const [tid, bucket] of tabMediaMap.entries()) {
         if (bucket.size > 0) out[String(tid)] = Array.from(bucket.values()).slice(-MAX_VIDEOS_PER_TAB);
       }
-      const outOrig = {};
-      for (const [orig, bucket] of originMediaMap.entries()) {
-        if (bucket.size > 0) outOrig[orig] = Array.from(bucket.values()).slice(-15);
-      }
-      chrome.storage.session?.set({ dpTabMediaV1: out, dpOriginMediaV1: outOrig }).catch(() => {});
+      chrome.storage.session?.set({ dpTabMediaV1: out }).catch(() => {});
     } catch {}
   }, 250);
 }
+
+function safeDecode(s) { try { return decodeURIComponent(s); } catch { return s; } }
 
 function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
   if (!/^https?:\/\//i.test(url)) return null;
@@ -105,7 +91,7 @@ function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
   }
 
   // 跳过明确的非视频音频/图片/网页/字体
-  if (/^(image|font|text\/html|text\/css|application\/javascript|audio\/(mpeg|ogg|wav|aac|mp4|webm))/.test(contentType)) {
+  if (/^(image|font|text\/html|text\/css|application\/json|application\/javascript|audio\/(mpeg|ogg|wav|aac|mp4|webm))/.test(contentType)) {
     return null;
   }
 
@@ -113,7 +99,7 @@ function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
   if (contentType === "video/mp4" || contentType === "video/x-m4v") ext = "mp4";
   else if (contentType === "video/webm") ext = "webm";
   else if (contentType === "video/quicktime") ext = "mov";
-  else if (contentType.startsWith("video/")) ext = "mp4";
+  else if (contentType.startsWith("video/")) return null;
   else if (
     contentType === "application/vnd.apple.mpegurl" ||
     contentType === "application/x-mpegurl" ||
@@ -130,7 +116,7 @@ function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
       if (qm) ext = qm[1].toLowerCase();
     } else if (/\/m3u8(\/|$|\?)|playlist\.m3u8|master\.m3u8|index\.m3u8/i.test(lowerUrl)) {
       ext = "m3u8";
-    } else if (reqType === "media") {
+    } else if (reqType === "media" && contentType === "application/octet-stream") {
       // 浏览器 <video> 标签直接发起的 media 请求，即使 CDN 返回 application/octet-stream 且无后缀也要捕获！
       ext = "mp4";
     }
@@ -140,7 +126,7 @@ function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
 
   const sizeBytes = totalRangeSize || contentLength || 0;
   // 非 m3u8 且已知总大小极小（<25KB）通常是空探测包
-  if (ext !== "m3u8" && sizeBytes > 0 && sizeBytes < 25000) return null;
+  if (!contentType.startsWith("video/") && ext !== "m3u8" && sizeBytes > 0 && sizeBytes < 25000) return null;
 
   let quality = "";
   const dimMatch = url.match(/(\d{3,4})x(\d{3,4})/i);
@@ -156,7 +142,7 @@ function parseMediaFromHeaders(url, responseHeaders = [], reqType = "") {
   for (const k of ["range", "bytestart", "byteend", "sq", "rbuf", "r"]) normParams.delete(k);
   const normKey = `${u.origin}${u.pathname}?${normParams.toString()}`;
 
-  const rawName = decodeURIComponent(pathname.split("/").pop() || "").replace(/\?.*$/, "");
+  const rawName = safeDecode(pathname.split("/").pop() || "").replace(/\?.*$/, "");
   const isMasterM3u8 = ext === "m3u8" && /master|index|playlist|manifest/i.test(rawName);
   return {
     normKey,
@@ -198,38 +184,14 @@ function recordTabMedia(tabId, item) {
   schedulePersistMedia();
 }
 
-function recordOriginMedia(initiator, item) {
-  if (!initiator || !item) return;
-  let orig = "";
-  try {
-    orig = new URL(initiator).origin;
-  } catch {
-    return;
-  }
-  let bucket = originMediaMap.get(orig);
-  if (!bucket) {
-    bucket = new Map();
-    originMediaMap.set(orig, bucket);
-  }
-  bucket.delete(item.normKey);
-  bucket.set(item.normKey, item);
-  if (bucket.size > 15) bucket.delete(bucket.keys().next().value);
-  schedulePersistMedia();
-}
-
 if (chrome.webRequest?.onHeadersReceived) {
   chrome.webRequest.onHeadersReceived.addListener(
     (details) => {
-      if (details.statusCode < 200 || details.statusCode >= 400) return;
+      if (details.statusCode < 200 || details.statusCode >= 300 || details.tabId < 0) return;
       const item = parseMediaFromHeaders(details.url, details.responseHeaders, details.type);
       if (!item) return;
       ensureMediaSessionLoaded().then(() => {
-        if (details.tabId >= 0) {
-          recordTabMedia(details.tabId, item);
-        } else if (details.initiator) {
-          // X.com 等 PWA 通过页面 Service Worker 发起视频请求时 tabId === -1，按 initiator origin 兜底记录
-          recordOriginMedia(details.initiator, item);
-        }
+        recordTabMedia(details.tabId, item);
       });
     },
     { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "other", "object", "sub_frame"] },
@@ -318,7 +280,15 @@ async function ensureAllFramesInjected(tabId, includeCss = true) {
   }
 }
 
-async function controlTabTranslation(tabId, action, options = {}) {
+const controls = new Map();
+function controlTabTranslation(tabId, action, options = {}) {
+  const prior = controls.get(tabId) || Promise.resolve();
+  const job = prior.catch(() => {}).then(() => runTabControl(tabId, action, options));
+  controls.set(tabId, job);
+  return job.finally(() => { if (controls.get(tabId) === job) controls.delete(tabId); });
+}
+
+async function runTabControl(tabId, action, options) {
   await ensureTabActiveLoaded();
   const tab = await chrome.tabs.get(tabId).catch(() => null);
   const knownUrl = tab?.url || tab?.pendingUrl || options.tabUrl || "";
@@ -333,27 +303,22 @@ async function controlTabTranslation(tabId, action, options = {}) {
     const topState = await chrome.tabs.sendMessage(tabId, { type: "GET_PAGE_STATE" }, { frameId: 0 });
     if (topState?.ok && typeof topState.isActive === "boolean") {
       curActive = topState.isActive;
+      if (action === "toggle" && curActive && topState.failedCount && !topState.busy) action = "rescan";
       topAlive = true;
     }
   } catch {
     // 顶层脚本未就绪，将在下方热注入
   }
 
+  // A stale persisted tab flag must not turn the first click on a new document into Restore.
+  if (!topAlive) curActive = false;
   let nextActive = curActive;
   if (action === "toggle") nextActive = !curActive;
   else if (action === "start") nextActive = true;
   else if (action === "restore") nextActive = false;
   else if (action === "rescan") nextActive = true;
 
-  if (!topAlive || nextActive || action === "rescan") {
-    try {
-      await ensureAllFramesInjected(tabId, !topAlive);
-    } catch (e) {
-      if (!topAlive && (action === "toggle" || action === "start" || action === "rescan")) {
-        throw e;
-      }
-    }
-  }
+  if (!topAlive) await ensureAllFramesInjected(tabId, true);
 
   if (action === "applySettings") {
     const msg = { type: "APPLY_SETTINGS_AND_RETRANSLATE", settings };
@@ -364,17 +329,15 @@ async function controlTabTranslation(tabId, action, options = {}) {
   }
 
   if (action === "rescan") {
-    setTabActive(tabId, true);
     const msg = curActive
       ? { type: "RESCAN_PAGE", settings, showToast: options.showToast !== false }
       : { type: "SET_TRANSLATE_STATE", active: true, settings, showToast: options.showToast !== false };
-    try {
-      await chrome.tabs.sendMessage(tabId, msg);
-    } catch {}
+    const result = await chrome.tabs.sendMessage(tabId, msg);
+    if (!result?.ok) throw new Error("页面重新扫描失败");
+    setTabActive(tabId, true);
     return { ok: true, isActive: true };
   }
 
-  setTabActive(tabId, nextActive);
   const payload = {
     type: "SET_TRANSLATE_STATE",
     active: nextActive,
@@ -384,7 +347,8 @@ async function controlTabTranslation(tabId, action, options = {}) {
   let lastErr = null;
   for (let i = 0; i < 4; i++) {
     try {
-      await chrome.tabs.sendMessage(tabId, payload);
+      const ack = await chrome.tabs.sendMessage(tabId, payload);
+      if (!ack?.ok) throw new Error("页面未响应翻译指令");
       lastErr = null;
       break;
     } catch (e) {
@@ -392,7 +356,8 @@ async function controlTabTranslation(tabId, action, options = {}) {
       await new Promise((r) => setTimeout(r, 85));
     }
   }
-  if (lastErr && nextActive) throw lastErr;
+  if (lastErr) throw lastErr;
+  setTabActive(tabId, nextActive);
   if (!nextActive) {
     chrome.tabs.sendMessage(tabId, { type: "TAB_BUSY_STATE", busyCount: 0 }, { frameId: 0 }).catch(() => {});
   }
@@ -400,8 +365,7 @@ async function controlTabTranslation(tabId, action, options = {}) {
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  tabMediaMap.delete(tabId);
-  tabLastUrlMap.delete(tabId);
+  ensureMediaSessionLoaded().then(() => { tabMediaMap.delete(tabId); schedulePersistMedia(); });
   tabActiveMap.delete(tabId);
   tabBusyFrames.delete(tabId);
   schedulePersistMedia();
@@ -415,17 +379,12 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
     tabBusyFrames.delete(tabId);
     schedulePersistTabActive();
   }
-  if (!changeInfo.url) return;
-  try {
-    const u = new URL(changeInfo.url);
-    const key = `${u.origin}${u.pathname}`;
-    const prev = tabLastUrlMap.get(tabId);
-    if (prev && prev !== key) {
+  if (changeInfo.url || changeInfo.status === "loading") {
+    ensureMediaSessionLoaded().then(() => {
       tabMediaMap.delete(tabId);
       schedulePersistMedia();
-    }
-    tabLastUrlMap.set(tabId, key);
-  } catch {}
+    });
+  }
 });
 
 function sanitizeFilename(raw, ext) {
@@ -450,7 +409,7 @@ function getSortedTabVideos(tabId) {
   });
 }
 
-// 免费节点短期熔断表（某节点 429/超时后 45 秒内自动跳过，避免刷 X.com 时每批都等超时）
+// 免费节点短期熔断表（某节点 429/超时后 45 秒内降低优先级，避免刷 X.com 时每批都等超时）
 const endpointCooldownUntil = new Map();
 const COOLDOWN_MS = 45000;
 function isEndpointHealthy(name) {
@@ -470,7 +429,9 @@ async function ensureCacheLoaded() {
   try {
     const res = await chrome.storage.local.get("dpCacheV3").catch(() => ({}));
     if (Array.isArray(res?.dpCacheV3)) {
-      for (const [k, v] of res.dpCacheV3) globalCache.set(k, v);
+      for (const [k, v] of res.dpCacheV3) {
+        if (typeof k === "string" && typeof v === "string" && v.trim() && !globalCache.has(k)) globalCache.set(k, v);
+      }
     }
   } catch {
     // 忽略存储不可用
@@ -623,7 +584,7 @@ async function translateWithGoogle(texts, targetLang) {
     );
     if (!r.ok) throw new Error(`Google 翻译失败 (${r.status})`);
     const d = await r.json();
-    return [(d[0] || []).map((s) => s[0] || "").join("") || texts[0]];
+    return [(d[0] || []).map((s) => typeof s?.[0] === "string" ? s[0] : "").join("")];
   }
 
   const sep = "\n\n[DP_9981]\n\n";
@@ -640,40 +601,11 @@ async function translateWithGoogle(texts, targetLang) {
   );
   if (!resp.ok) throw new Error(`Google 翻译失败 (${resp.status})`);
   const data = await resp.json();
-  const full = (data[0] || []).map((s) => s[0] || "").join("");
+  const full = (data[0] || []).map((s) => typeof s?.[0] === "string" ? s[0] : "").join("");
   const parts = full.split(/\s*\[\s*DP_?9981\s*\]\s*/i);
-  if (parts.length === texts.length) return parts.map((p, i) => p.trim() || texts[i]);
+  if (parts.length === texts.length) return parts.map(p => p.trim());
 
-  // 分隔符被改写时优先走原生批量 clients5，避免瞬间打爆单条请求触发 429
-  try {
-    return await translateWithGoogleClient5(texts, targetLang);
-  } catch {
-    // 并发逐条兜底
-  }
-
-  const results = new Array(texts.length);
-  for (let i = 0; i < texts.length; i += 4) {
-    const slice = texts.slice(i, i + 4);
-    const chunk = await Promise.all(
-      slice.map(async (t) => {
-        const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t`;
-        const r = await fetchWithTimeout(
-          u,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-            body: new URLSearchParams({ q: t }).toString()
-          },
-          4500
-        );
-        if (!r.ok) throw new Error(`Google 翻译失败 (${r.status})`);
-        const d = await r.json();
-        return (d[0] || []).map((s) => s[0] || "").join("") || t;
-      })
-    );
-    chunk.forEach((v, j) => (results[i + j] = v));
-  }
-  return results;
+  throw new Error("Google 批量分隔符异常");
 }
 
 // 1B. Chrome 扩展专用 Google 备用节点（clients5，原生数组批量零分隔符损耗）
@@ -692,10 +624,10 @@ async function translateWithGoogleClient5(texts, targetLang) {
   if (!resp.ok) throw new Error(`Google 备用节点失败 (${resp.status})`);
   const data = await resp.json();
   if (Array.isArray(data) && data.length === texts.length) {
-    return data.map((item, i) => {
-      if (Array.isArray(item)) return typeof item[0] === "string" ? item[0] : texts[i];
+    return data.map(item => {
+      if (Array.isArray(item)) return typeof item[0] === "string" ? item[0] : null;
       if (typeof item === "string") return item;
-      return texts[i];
+      return null;
     });
   }
   if (texts.length === 1 && Array.isArray(data) && typeof data[0] === "string") {
@@ -746,7 +678,7 @@ async function translateWithEdgeFree(texts, targetLang) {
   if (!Array.isArray(data) || data.length !== texts.length) {
     throw new Error("Edge 翻译返回异常");
   }
-  return data.map((item, i) => item?.translations?.[0]?.text || texts[i]);
+  return data.map(item => item?.translations?.[0]?.text || null);
 }
 
 // 2. 浏览器原生本地离线翻译（Chrome 138+ / Edge Translator API，逐条语种识别防混合批次污染）
@@ -790,16 +722,15 @@ function withLocalTimeout(promise, ms, msg) {
   });
 }
 
-async function translateWithBrowserLocal(texts, targetLang, allowRescue = true) {
+async function translateWithBrowserLocal(texts, targetLang) {
   const Api = (typeof self !== "undefined" && self.Translator) || null;
   if (!Api || typeof Api.create !== "function") {
     throw new Error("当前浏览器暂不支持内置离线翻译（需 Chrome 138+），建议切换 Google 网页");
   }
   const target = targetLang === "zh-CN" ? "zh" : targetLang === "zh-TW" ? "zh-Hant" : targetLang;
-  const out = new Array(texts.length);
-  const rescueIdx = [];
-
-  for (let i = 0; i < texts.length; i++) {
+  const out = new Array(texts.length).fill(null);
+  const deadline = Date.now() + 13000;
+  for (let i = 0; i < texts.length && Date.now() < deadline; i++) {
     const t = texts[i];
     const source = detectItemSourceLang(t, target);
     if (source === target) {
@@ -807,43 +738,21 @@ async function translateWithBrowserLocal(texts, targetLang, allowRescue = true) 
       continue;
     }
     const key = `${source}->${target}`;
-    let tr = browserTranslatorCache.get(key);
-    if (!tr) {
-      tr = await withLocalTimeout(
-        Api.create({ sourceLanguage: source, targetLanguage: target }),
-        7000,
-        "本地离线模型加载超时"
-      );
-      browserTranslatorCache.set(key, tr);
-    }
-    const res = await withLocalTimeout(tr.translate(t), 5000, "本地离线翻译超时");
-    const trimmedRes = String(res || "").trim();
-    const trimmedSrc = String(t || "").trim();
-    const latinCount = (trimmedSrc.match(/[A-Za-z]/g) || []).length;
-    const unchangedForeign =
-      (target === "zh" || target === "zh-Hant") &&
-      latinCount >= 4 &&
-      trimmedRes.toLowerCase() === trimmedSrc.toLowerCase();
-    const mangledSingleChar =
-      (target === "zh" || target === "zh-Hant") &&
-      latinCount >= 9 &&
-      trimmedRes.length === 1;
-    if (allowRescue && (unchangedForeign || mangledSingleChar)) {
-      rescueIdx.push(i);
-    }
-    out[i] = res || t;
-  }
-
-  if (rescueIdx.length > 0 && allowRescue) {
     try {
-      const rescued = await translateWithGoogle(
-        rescueIdx.map((idx) => texts[idx]),
-        targetLang
-      );
-      rescueIdx.forEach((idx, j) => {
-        if (rescued[j]) out[idx] = rescued[j];
-      });
-    } catch {}
+      let tr = browserTranslatorCache.get(key);
+      if (!tr) {
+        tr = await withLocalTimeout(
+          Api.create({ sourceLanguage: source, targetLanguage: target }),
+          7000,
+          "本地离线模型加载超时"
+        );
+        browserTranslatorCache.set(key, tr);
+      }
+      const res = await withLocalTimeout(tr.translate(t), 5000, "本地离线翻译超时");
+      out[i] = res || null;
+    } catch {
+      browserTranslatorCache.delete(key);
+    }
   }
   return out;
 }
@@ -869,7 +778,7 @@ function parseJsonArrayOutput(rawText, fallbackTexts) {
   const tryArr = (s) => {
     const p = JSON.parse(s);
     if (Array.isArray(p) && p.length === fallbackTexts.length) {
-      return p.map((v, i) => (typeof v === "string" ? v : fallbackTexts[i]));
+      return p.map(v => (typeof v === "string" ? v : null));
     }
     return null;
   };
@@ -885,7 +794,7 @@ function parseJsonArrayOutput(rawText, fallbackTexts) {
       if (sub) return sub;
     } catch {}
   }
-  if (fallbackTexts.length === 1 && cleaned.length > 0) {
+  if (fallbackTexts.length === 1 && cleaned && !/^(?:\[|\{|null$)/.test(cleaned)) {
     return [cleaned.replace(/^["']|["']$/g, "")];
   }
   throw new Error("AI 返回格式无法解析");
@@ -901,10 +810,10 @@ function resolveChatCompletionsUrl(rawBaseUrl, provider = "openai") {
   return `${clean}/v1/chat/completions`;
 }
 
-function formatApiError(label, status, bodyText) {
+function formatApiError(label, status) {
   if (status === 401 || status === 403) return `${label} 鉴权失败 (${status})，请检查 API Key`;
   if (status === 429) return `${label} 触发限流 (429)，请稍后重试`;
-  return `${label} 错误 (${status}): ${(bodyText || "").slice(0, 100)}`;
+  return `${label} 错误 (${status})`;
 }
 
 async function translateWithPollinations(texts, settings, glossaryMap) {
@@ -951,7 +860,7 @@ async function translateWithOpenAICompat(texts, settings, glossaryMap) {
     },
     24000
   );
-  if (!resp.ok) throw new Error(formatApiError("AI 接口", resp.status, await resp.text()));
+  if (!resp.ok) throw new Error(formatApiError("AI 接口", resp.status));
   const data = await resp.json();
   return parseJsonArrayOutput(data?.choices?.[0]?.message?.content || "", texts);
 }
@@ -974,7 +883,7 @@ async function translateWithGemini(texts, settings, glossaryMap) {
     },
     24000
   );
-  if (!resp.ok) throw new Error(formatApiError("Gemini API", resp.status, await resp.text()));
+  if (!resp.ok) throw new Error(formatApiError("Gemini API", resp.status));
   const data = await resp.json();
   return parseJsonArrayOutput(data?.candidates?.[0]?.content?.parts?.[0]?.text || "", texts);
 }
@@ -992,106 +901,111 @@ async function handleTranslateBatch(texts, options = {}) {
   const settings = await getSettings();
   const glossaryMap = bypassGlossary ? {} : buildMergedGlossary(settings);
 
-  const results = new Array(texts.length);
+  const results = new Array(texts.length).fill(null);
   const duplicates = new Map();
   const pendingIdx = [];
-  const pendingTexts = [];
 
   texts.forEach((raw, idx) => {
     const trimmed = raw.trim();
-    if (!bypassGlossary && glossaryMap[trimmed]) {
+    if (!bypassGlossary && Object.hasOwn(glossaryMap, trimmed) && glossaryMap[trimmed]) {
       results[idx] = raw.replace(trimmed, glossaryMap[trimmed]);
       return;
     }
     const ck = makeCacheKey(settings, trimmed);
     if (!bypassCache && globalCache.has(ck)) {
-      results[idx] = globalCache.get(ck);
-      return;
+      const value = globalCache.get(ck);
+      if (translationStatus(trimmed, value, settings.targetLang) === "translated") {
+        results[idx] = value;
+        return;
+      }
+      globalCache.delete(ck);
     }
     if (duplicates.has(raw)) { duplicates.get(raw).push(idx); return; }
     duplicates.set(raw, []);
     pendingIdx.push(idx);
-    pendingTexts.push(raw);
   });
 
-  if (pendingTexts.length === 0) return { translations: results, engineUsed: "cache" };
-
-  let translated = null;
-  let engineUsed = settings.engine;
-
-  try {
-    if (settings.engine === "pollinations") {
-      try {
-        translated = await translateWithPollinations(pendingTexts, settings, glossaryMap);
-      } catch (err) {
-        if (noFallback) throw err;
-        engineUsed = "google-fallback";
-        translated = await translateWithGoogle(pendingTexts, settings.targetLang);
-      }
-    } else if (settings.engine === "browser") {
-      try {
-        translated = await translateWithBrowserLocal(pendingTexts, settings.targetLang, !noFallback);
-      } catch (err) {
-        if (noFallback) throw err;
-        engineUsed = "google-fallback";
-        translated = await translateWithGoogle(pendingTexts, settings.targetLang);
-      }
-    } else if (settings.engine === "google") {
-      const chain = [
-        { name: "google-c5", fn: () => translateWithGoogleClient5(pendingTexts, settings.targetLang) },
-        { name: "google", fn: () => translateWithGoogle(pendingTexts, settings.targetLang) },
-        { name: "edge-free", fn: () => translateWithEdgeFree(pendingTexts, settings.targetLang) },
-        { name: "browser", fn: () => translateWithBrowserLocal(pendingTexts, settings.targetLang, false) },
-        { name: "pollinations", fn: () => translateWithPollinations(pendingTexts, settings, glossaryMap) }
-      ];
-      if (noFallback) {
-        translated = await translateWithGoogle(pendingTexts, settings.targetLang);
-        engineUsed = "google";
-      } else {
-        // 先跑当前健康节点，若全部处于冷却则按原序强试一轮
-        const ordered = [
-          ...chain.filter((c) => isEndpointHealthy(c.name)),
-          ...chain.filter((c) => !isEndpointHealthy(c.name))
-        ];
-        let lastErr = null;
-        for (const tier of ordered) {
-          try {
-            translated = await tier.fn();
-            engineUsed = tier.name;
-            markEndpointUp(tier.name);
-            break;
-          } catch (err) {
-            lastErr = err;
-            markEndpointDown(tier.name);
-          }
-        }
-        if (!translated) throw lastErr || new Error("所有免费翻译节点暂不可用");
-      }
-    } else if (settings.engine === "gemini") {
-      translated = await translateWithGemini(pendingTexts, settings, glossaryMap);
-    } else {
-      translated = await translateWithOpenAICompat(pendingTexts, settings, glossaryMap);
-    }
-  } catch (err) {
-    if (err?.name === "AbortError") throw new Error("请求超时，请检查网络连接");
-    throw err;
+  const lang = settings.targetLang;
+  const engines = {
+    "google-c5": a => translateWithGoogleClient5(a, lang),
+    google: a => translateWithGoogle(a, lang),
+    "edge-free": a => translateWithEdgeFree(a, lang),
+    browser: a => translateWithBrowserLocal(a, lang),
+    pollinations: a => translateWithPollinations(a, settings, glossaryMap),
+    gemini: a => translateWithGemini(a, settings, glossaryMap)
+  };
+  let chain = [settings.engine];
+  if (!noFallback && settings.engine === "google") {
+    chain = ["google-c5", "google", "edge-free", "browser", "pollinations"];
+    const healthy = chain.filter(isEndpointHealthy);
+    // Deprioritize cooling endpoints, but allow a user retry to recover even if only
+    // a local API without the required language pair is considered healthy.
+    chain = [...healthy, ...chain.filter(name => !healthy.includes(name))];
+  } else if (!noFallback && ["browser", "pollinations"].includes(settings.engine)) {
+    chain.push("google");
   }
+  let remaining = pendingIdx;
+  let engineUsed = "cache";
+  let error = "";
+  for (const name of chain) {
+    if (!remaining.length) break;
+    const batch = remaining.map(i => texts[i]);
+    try {
+      const run = engines[name] || (a => translateWithOpenAICompat(a, settings, glossaryMap));
+      const list = await withLocalTimeout(run(batch), name === "browser" ? 14000 : 30000, "翻译超时");
+      if (!Array.isArray(list) || list.length !== batch.length) throw new Error("批量结果错位");
+      const missing = [];
+      remaining.forEach((idx, j) => {
+        const raw = texts[idx];
+        const status = translationStatus(raw, list[j], lang);
+        if (status === "failed") {
+          missing.push(idx);
+          return;
+        }
+        engineUsed = name;
+        const value = status === "unchanged" ? raw : list[j];
+        results[idx] = value;
+        for (const dup of duplicates.get(raw)) results[dup] = value;
+        if (!bypassCache && status === "translated") setGlobalCache(makeCacheKey(settings, raw.trim()), value);
+      });
+      remaining = missing;
+      markEndpointUp(name);
+    } catch (err) {
+      if (settings.engine === "google" && !noFallback) markEndpointDown(name);
+      error = /401|403|API Key|密钥|鉴权/.test(err.message) ? "请检查 API Key 或权限" :
+        /429/.test(err.message) ? "服务限流 (429)" : "翻译服务暂不可用";
+    }
+  }
+  if (remaining.length && noFallback) throw new Error(error || "未返回有效译文");
+  const statuses = results.map((v, i) => v === null ? "failed" :
+    v.trim() === texts[i].trim() ? "unchanged" : "translated");
+  return { translations: results, statuses, engineUsed, error: remaining.length ? error || "未返回有效译文" : "" };
+}
 
-  pendingIdx.forEach((origIdx, i) => {
-    const val = translated[i] ?? pendingTexts[i];
-    for (const idx of duplicates.get(pendingTexts[i])) results[idx] = val;
-    results[origIdx] = val;
-    if (!bypassCache && val !== pendingTexts[i]) setGlobalCache(makeCacheKey(settings, pendingTexts[i].trim()), val);
-  });
-
-  return { translations: results, engineUsed };
+// Keep ambiguous names, codes and mixed target-language text verbatim.
+function translationStatus(source, value, target) {
+  if (typeof value !== "string" || !value.trim()) return "failed";
+  if (/^(null|undefined)$/i.test(value.trim()) && source.trim() !== value.trim()) return "failed";
+  const text = source.trim();
+  if (text.toLowerCase() !== value.trim().toLowerCase()) return "translated";
+  const prose = text.replace(/https?:\/\/\S+|[@#]\S+|\S+@\S+/gi, "").trim();
+  const lang = target.split("-")[0];
+  const scripts = {zh: /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+    ko: /\p{Script=Hangul}/u, ru: /\p{Script=Cyrillic}/u, en: /[a-z]/i};
+  if (scripts[lang]?.test(prose) && !(lang === "zh" && /[ぁ-ヿ]/.test(prose))) return "unchanged";
+  if (/^[A-Z][\w-]+(?: (?:of|and|the|for|&|[A-Z][\w-]+))* [A-Z][\w-]+$/.test(prose) ||
+      /^(?:[a-z]+)(?:\s+[A-Z][\w-]*)+$/.test(prose) || /[{}_=]|=>|::/.test(prose)) return "unchanged";
+  const words = prose.match(/\p{L}+/gu) || [];
+  const sentence = words.length >= 2 && words.some(w => /^\p{Ll}+$/u.test(w)) &&
+    (words.length >= 3 || /[.!?]$/.test(prose) || /^[a-z]/.test(prose) || /^[A-Z][a-z]+ [a-z]+$/.test(prose));
+  return sentence || /[ぁ-ヿ가-힣]{3}|[\p{Script=Han}]{6}/u.test(prose) ? "failed" : "unchanged";
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "TRANSLATE_BATCH") {
     handleTranslateBatch(message.texts || [])
-      .then((res) => sendResponse({ ok: true, ...res }))
-      .catch((err) => sendResponse({ ok: false, error: err.message || String(err) }));
+      .then((res) => sendResponse({ ok: res.statuses.some(status => status !== "failed"), ...res }))
+      .catch(() => sendResponse({ ok: false, error: "翻译请求失败" }));
     return true;
   }
 
@@ -1211,11 +1125,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "CLEAR_TAB_VIDEOS") {
     const tabId = Number(message.tabId);
-    const tabOrigin = message.origin || "";
     ensureMediaSessionLoaded()
       .then(() => {
         if (Number.isInteger(tabId)) tabMediaMap.delete(tabId);
-        if (tabOrigin) originMediaMap.delete(tabOrigin);
         schedulePersistMedia();
         sendResponse({ ok: true });
       })
@@ -1232,6 +1144,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     // 主世界深度提取函数（可读取 X.com / React 组件内部真实高清含音轨 MP4 variants，无需等待网络重放，100% 兼容 CSP / Trusted Types）
     const mainWorldScanner = () => {
+      const loadedUrl = performance.getEntriesByType("navigation")[0]?.name;
+      const changedRoute = loadedUrl && loadedUrl !== location.href;
+      function safeDecode(s) { try { return decodeURIComponent(s); } catch { return s; } }
       const found = [];
       const seen = new Set();
       let blobCount = 0;
@@ -1277,7 +1192,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         const quality = extra.quality || parseQuality(cleaned);
         seen.add(cleaned);
-        const rawName = decodeURIComponent(path.split("/").pop() || "").replace(/\?.*$/, "");
+        const rawName = safeDecode(path.split("/").pop() || "").replace(/\?.*$/, "");
         found.push({
           url: cleaned,
           ext,
@@ -1390,23 +1305,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             }
           }
 
-          // 按视频 ID 分组，每条推文视频优先输出最高码率含音轨 MP4（彻底避免重复刷屏和无声流）
+          // Keep one MP4 per resolution, preferring higher bitrates.
           const byId = new Map();
+          const directIds = new Set();
           const getVidId = (u) => {
             const m = u.match(/\/(ext_tw_video|amplify_video|tweet_video)\/(\d+|[^/?]+)/i);
             return m ? `${m[1]}/${m[2]}` : u.split("?")[0];
           };
           for (const mv of mp4Variants) {
             const gid = getVidId(mv.url);
-            const cur = byId.get(gid);
+            directIds.add(gid);
+            const key = gid + ":" + (parseQuality(mv.url) || mv.bitrate || 0);
+            const cur = byId.get(key);
             if (!cur || (mv.bitrate || 0) > (cur.bitrate || 0)) {
-              byId.set(gid, { ...mv, ext: "mp4", gid });
+              byId.set(key, { ...mv, ext: "mp4", gid });
             }
           }
           // 若某条视频没有 mp4 变体，再兜底加入其 m3u8
           for (const hv of hlsVariants) {
             const gid = getVidId(hv.url);
-            if (!byId.has(gid)) byId.set(gid, { ...hv, ext: "m3u8", gid });
+            if (!directIds.has(gid) && !byId.has(gid)) byId.set(gid, { ...hv, ext: "m3u8", gid });
           }
 
           const labelBase = [author, tweetSnippet].filter(Boolean).join(" · ");
@@ -1414,7 +1332,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             addUrl(best.url, {
               ext: best.ext,
               bitrate: best.bitrate,
-              quality: parseQuality(best.url, ctx.videoHeight),
+              quality: parseQuality(best.url) || parseQuality("", ctx.videoHeight),
               duration,
               poster,
               label: labelBase || undefined,
@@ -1477,7 +1395,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           v.querySelectorAll("source[src]").forEach((s) => {
             const t = (s.type || "").toLowerCase();
             const ext = t.includes("mpegurl") ? "m3u8" : t.includes("webm") ? "webm" : "";
-            addUrl(s.src, { ext, quality, duration, poster, playing, vpDist, source: "video" });
+            const sourceQuality = parseQuality(s.src) || (s.src === v.currentSrc ? quality : "");
+            addUrl(s.src, { ext, quality: sourceQuality, duration, poster, playing, vpDist, source: "video" });
           });
         });
         root.querySelectorAll("*").forEach((el) => {
@@ -1488,7 +1407,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       // === 3. Performance Resource Timing ===
       try {
-        const entries = performance.getEntriesByType("resource") || [];
+        const entries = changedRoute ? [] : performance.getEntriesByType("resource");
         for (const e of entries) {
           const name = e.name || "";
           const init = (e.initiatorType || "").toLowerCase();
@@ -1510,9 +1429,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       try {
         document.querySelectorAll('meta[property^="og:video"], meta[name^="twitter:player:stream"]').forEach((m) => {
           const c = m.getAttribute("content") || "";
-          if (/\.(mp4|webm|mov|m3u8)(\?|$)/i.test(c)) addUrl(c, { source: "meta" });
+          if (!changedRoute && /\.(mp4|webm|mov|m3u8)(\?|$)/i.test(c)) addUrl(c, { source: "meta" });
         });
-        if (found.length < 4) {
+        if (!changedRoute && found.length < 4) {
           const scripts = Array.from(document.scripts || []);
           let scanned = 0;
           for (const sc of scripts) {
@@ -1545,7 +1464,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         });
         mainResult = resMain?.[0]?.result || null;
       } catch (e) {
-        scanErr = e?.message || String(e);
+        scanErr = "页面暂不可用";
       }
 
       // Pass 2: 独立补扫子 iframe 里的 <video>（静默容错）
@@ -1610,11 +1529,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       for (const v of subResults) upsert(v);
 
-      // 合并后台 webRequest 按 tab 与按 origin 捕获到的媒体
-      const netList = [...getSortedTabVideos(tabId)];
-      if (mainResult?.origin && originMediaMap.has(mainResult.origin)) {
-        netList.push(...Array.from(originMediaMap.get(mainResult.origin).values()));
-      }
+      const netList = getSortedTabVideos(tabId);
       for (const v of netList) {
         // 如果 X.com 已拿到该视频的含音轨 MP4，跳过同 ID 的无声/分片 m3u8 重复项
         const gm = v.url.match(/\/(ext_tw_video|amplify_video|tweet_video)\/(\d+|[^/?]+)/i);
@@ -1646,21 +1561,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === "DOWNLOAD_VIDEO") {
     const url = String(message.url || "").trim();
-    if (!/^https?:\/\//i.test(url)) {
-      sendResponse({ ok: false, error: "仅支持 http(s) 视频直链下载" });
+    if (!/^https?:\/\//i.test(url) || /\.m3u8(?:[?#]|$)/i.test(url)) {
+      sendResponse({ ok: false, error: "仅支持从弹窗下载 HTTP(S) 视频直链" });
       return false;
     }
     const filename = sanitizeFilename(message.title || message.filename, message.ext);
     chrome.downloads.download({ url, filename, saveAs: false }, (downloadId) => {
       if (chrome.runtime?.lastError || !downloadId) {
-        // 文件名被系统拒绝时降级用默认名重试
-        chrome.downloads.download({ url, saveAs: false }, (id2) => {
-          if (chrome.runtime?.lastError || !id2) {
-            sendResponse({ ok: false, error: chrome.runtime?.lastError?.message || "启动下载失败" });
-          } else {
-            sendResponse({ ok: true, downloadId: id2 });
-          }
-        });
+        sendResponse({ ok: false, error: "启动下载失败" });
       } else {
         sendResponse({ ok: true, downloadId });
       }

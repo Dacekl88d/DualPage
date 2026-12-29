@@ -90,7 +90,7 @@
         });
         if (res?.ok) return res;
       } catch {}
-      if (DP.translator.getState().isActive) DP.translator.rescan?.();
+      if (DP.translator.getState().isActive) { DP.translator.retryFailed(); DP.translator.rescan(); }
       else await DP.translator.start();
       return { ok: true, isActive: true };
     },
@@ -111,9 +111,12 @@
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === "GET_PAGE_STATE") {
+      const state = DP.translator.getState();
       sendResponse({
         ok: true,
-        isActive: DP.translator.getState().isActive,
+        isActive: state.isActive,
+        failedCount: state.failedCount,
+        busy: !!(state.inFlightBatches || state.pendingRetryCount),
         hostname: window.location.hostname,
         isX: !!DP.translator.isXSite?.(),
         isTop: IS_TOP_FRAME
@@ -176,7 +179,7 @@
     if (message.type === "RESCAN_PAGE") {
       const run = async () => {
         if (message.settings) DP.translator.setSettings(message.settings);
-        if (DP.translator.getState().isActive) DP.translator.rescan?.();
+        if (DP.translator.getState().isActive) { DP.translator.retryFailed(); DP.translator.rescan(); }
         else await DP.translator.start(message.settings);
       };
       if (IS_TOP_FRAME) {

@@ -22,13 +22,13 @@
 
   // X.com / Twitter 全场景核心内容容器（推文、引用推、个人简介、X 长文、社区注释、链接卡片、私信、热搜）
   const X_SIBLING_SAFE_SELECTOR =
-    '[data-testid="tweetText"], [data-testid="UserDescription"], [data-testid="twitter-article-title"], [data-testid="birdwatch-pivot"], [data-testid="birdwatch-note"]';
+    '[data-testid="tweetText"], [data-testid="UserDescription"], [data-testid="twitter-article-title"], [data-testid="birdwatch-pivot"], [data-testid="birdwatch-note"], article :is(div,span)[lang][dir="auto"]:not([data-testid]):not([data-testid="tweetText"] *)';
   const X_ARTICLE_BLOCK_SELECTOR =
     '[data-testid="twitterArticleRichTextView"] [data-block="true"], [data-testid="longformRichTextComponent"] [data-block="true"]';
   const X_PRIORITY_SELECTOR =
     `${X_SIBLING_SAFE_SELECTOR}, ${X_ARTICLE_BLOCK_SELECTOR}, [data-testid="card.layoutSmall.detail"], [data-testid="card.layoutLarge.detail"], [data-testid="trend"], [data-testid="news-story"], [data-testid="messageEntry"]`;
   const X_SKIP_ANCESTOR_SELECTOR =
-    '[data-testid="User-Name"], [data-testid="app-text-transition-container"], [data-testid="Tweet-User-Avatar"], [data-testid="caret"]';
+    '[data-testid="User-Name"], [data-testid="app-text-transition-container"], [data-testid="Tweet-User-Avatar"], [data-testid="caret"], button, [role="button"], [role="menuitem"], [role="tab"], [role="textbox"], [data-testid="UserName"], nav, time';
 
   const ATOMIC_BLOCK_SELECTOR = X_PRIORITY_SELECTOR;
   const BLOCK_SELECTOR =
@@ -56,9 +56,13 @@
   let reportedSubframeBusy = false;
   const mutQueue = new Set();
 
-  const originalTextMap = new WeakMap();
+  // One claim per element and source snapshot. Keep exhausted items out of passive sweeps.
+  let claimed = new WeakMap();
+  let exhaustedClaims = new WeakMap();
+  let rendered = new WeakMap();
+  let originalTextMap = new WeakMap();
   const iconFontCache = new WeakMap(); // el -> 是否为图标字体（getComputedStyle 代价高，只算一次）
-  const originalPlaceholderMap = new WeakMap();
+  let originalPlaceholderMap = new WeakMap();
   const blockTransMap = new WeakMap(); // el -> sibling or child .dp-bi-tag
   const transOwnerMap = new WeakMap(); // .dp-bi-tag -> owner el
 
@@ -79,7 +83,7 @@
   const pendingPlaceholders = new Set();
 
   // 失败批次自动退避重试 + 持久失败队列（用户可一键重试）
-  const MAX_RETRY_ATTEMPTS = 3;
+  const MAX_RETRY_ATTEMPTS = 1;
   const RETRY_BASE_DELAY_MS = 1000;
   const MAX_FAILED_ENTRIES = 200;
   const retryTimers = new Set();
@@ -101,9 +105,9 @@
 
   function pruneDisconnectedFailed() {
     for (const [orig, entry] of Array.from(failedEntries.entries())) {
-      for (const n of Array.from(entry.nodes)) if (!n?.isConnected || translatedNodes.has(n)) entry.nodes.delete(n);
-      for (const b of Array.from(entry.blocks)) if (!b?.isConnected || translatedBlocks.has(b)) entry.blocks.delete(b);
-      for (const p of Array.from(entry.placeholders)) if (!p?.isConnected || translatedPlaceholders.has(p)) entry.placeholders.delete(p);
+      for (const n of Array.from(entry.nodes)) if (!n?.isConnected || translatedNodes.has(n) || exhaustedClaims.get(n) !== orig) entry.nodes.delete(n);
+      for (const b of Array.from(entry.blocks)) if (!b?.isConnected || translatedBlocks.has(b) || exhaustedClaims.get(b) !== orig) entry.blocks.delete(b);
+      for (const p of Array.from(entry.placeholders)) if (!p?.isConnected || translatedPlaceholders.has(p) || exhaustedClaims.get(p) !== orig) entry.placeholders.delete(p);
       if (!entry.nodes.size && !entry.blocks.size && !entry.placeholders.size) {
         failedEntries.delete(orig);
       }
@@ -111,11 +115,15 @@
   }
 
   function recordFailedItem(orig, nodes, blocks, placeholders, errMsg) {
-    const liveNodes = (nodes || []).filter((n) => n?.isConnected && !translatedNodes.has(n));
-    const liveBlocks = (blocks || []).filter((b) => b?.isConnected && !translatedBlocks.has(b));
-    const livePlaceholders = (placeholders || []).filter((p) => p?.isConnected && !translatedPlaceholders.has(p));
+    const liveNodes = (nodes || []).filter((n) => n?.isConnected && n.nodeValue?.trim() === orig && !translatedNodes.has(n));
+    const liveBlocks = (blocks || []).filter((b) => b?.isConnected && getBlockText(b) === orig && !translatedBlocks.has(b));
+    const livePlaceholders = (placeholders || []).filter((p) => p?.isConnected && p.getAttribute("placeholder")?.trim() === orig && !translatedPlaceholders.has(p));
     if (!liveNodes.length && !liveBlocks.length && !livePlaceholders.length) return;
 
+    for (const el of [...liveNodes, ...liveBlocks, ...livePlaceholders]) {
+      claimed.delete(el);
+      exhaustedClaims.set(el, orig);
+    }
     let entry = failedEntries.get(orig);
     if (!entry) {
       if (failedEntries.size >= MAX_FAILED_ENTRIES) {
@@ -128,6 +136,11 @@
     liveBlocks.forEach((b) => entry.blocks.add(b));
     livePlaceholders.forEach((p) => entry.placeholders.add(p));
     if (errMsg) lastFailureError = String(errMsg);
+  }
+
+  function alreadySubmitted(el, text) {
+    if (exhaustedClaims.get(el) !== text) exhaustedClaims.delete(el);
+    return claimed.get(el) === text || exhaustedClaims.has(el);
   }
 
   // 超长段落安全切片器：按段落换行 -> 句末标点 -> 空格 -> 硬切片逐级拆分，保留原始分隔符避免破坏换行
@@ -320,7 +333,7 @@
     const trimmed = text.trim();
     if (trimmed.length < 2) return false;
     if (/^[\d\s.,:%+\-–—/\\|()[\]{}<>@#$^&*_=~`'"!?₽€$¥£·•…🔥✨🚀❤️👍👀]+$/.test(trimmed)) return false;
-    if (/^(https?:\/\/|www\.|[\w.-]+@[\w.-]+\.\w+)/i.test(trimmed)) return false;
+    if (/^(?:(?:https?:\/\/|www\.)\S+|[\w.-]+@[\w.-]+\.\w+)$/i.test(trimmed)) return false;
     if (/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/i.test(trimmed)) return false;
     if (/^@[A-Za-z0-9_]{1,30}$/.test(trimmed)) return false;
     if (isXSite() && isXNoiseText(trimmed)) return false;
@@ -396,8 +409,13 @@
     }
     // 仅对短品牌词/图标等叶级元素尊重 translate="no" / .notranslate，防止 Google 等站点整页外壳锁死翻译
     const noTransAnc = el.closest('[translate="no"], .notranslate');
-    if (noTransAnc && isSmallNoTranslateEl(noTransAnc)) return true;
-    if (isXSite() && el.closest(X_SKIP_ANCESTOR_SELECTOR)) return true;
+    if (noTransAnc && isSmallNoTranslateEl(noTransAnc) &&
+        !(IS_X_SITE && el.closest(X_SIBLING_SAFE_SELECTOR))) return true;
+    if (IS_X_SITE) {
+      const excluded = el.closest(X_SKIP_ANCESTOR_SELECTOR);
+      const post = el.closest(X_SIBLING_SAFE_SELECTOR);
+      if (excluded && (!post || post.contains(excluded) || !excluded.matches('[role="button"]'))) return true;
+    }
 
     const cls = typeof el.className === "string" ? el.className : "";
     if (cls && ICON_CLASS_RE.test(cls)) return true;
@@ -533,7 +551,7 @@
 
   function removeBlockTranslation(el) {
     const existing = blockTransMap.get(el) || el.querySelector?.(":scope > .dp-bi-tag");
-    if (existing && existing.isConnected) existing.remove();
+    if (existing) existing.remove();
     if (existing) {
       injectedBiEls.delete(existing);
       transOwnerMap.delete(existing);
@@ -546,6 +564,16 @@
 
   // 清理 X.com 虚拟滚动卸载原推文后遗留的孤儿兄弟译文节点
   function reapOrphanedTrans() {
+    for (const el of translatedBlocks) {
+      if (!el.isConnected) removeBlockTranslation(el);
+    }
+    for (const n of translatedNodes) {
+      if (!n.isConnected) {
+        if (n.nodeValue === rendered.get(n)) n.nodeValue = originalTextMap.get(n);
+        originalTextMap.delete(n);
+        translatedNodes.delete(n);
+      }
+    }
     for (const transEl of Array.from(injectedBiEls)) {
       if (!transEl.isConnected) {
         injectedBiEls.delete(transEl);
@@ -636,12 +664,12 @@
       }
 
       const txt = getBlockText(el);
-      if (!txt) continue;
+      if (!txt) { if (translatedBlocks.has(el)) removeBlockTranslation(el); continue; }
 
       // 兼容虚拟列表复用 & 点击「显示更多」展开全文：文本变化则立即失效重译
       if (translatedBlocks.has(el)) {
         const transEl = blockTransMap.get(el) || el.querySelector(":scope > .dp-bi-tag");
-        if (el.dataset?.dpOrig === txt && transEl && transEl.isConnected) continue;
+        if (el.dataset?.dpOrig === txt && (!transEl || transEl.isConnected)) continue;
         removeBlockTranslation(el);
       }
 
@@ -710,11 +738,11 @@
 
       const isAtomic = !!el.matches?.(ATOMIC_BLOCK_SELECTOR);
       const visibleTxt = getBlockText(el);
-      if (!visibleTxt) continue;
+      if (!visibleTxt) { if (translatedBlocks.has(el)) removeBlockTranslation(el); continue; }
 
       if (translatedBlocks.has(el)) {
         const transEl = blockTransMap.get(el) || el.querySelector(":scope > .dp-bi-tag");
-        if (el.dataset?.dpOrig === visibleTxt && transEl && transEl.isConnected) continue;
+        if (el.dataset?.dpOrig === visibleTxt && (!transEl || transEl.isConnected)) continue;
         removeBlockTranslation(el);
       }
 
@@ -760,7 +788,7 @@
             if (translatedBlocks.has(n)) {
               const transEl = blockTransMap.get(n) || n.querySelector?.(":scope > .dp-bi-tag");
               const curTxt = getBlockText(n);
-              if (n.dataset?.dpOrig === curTxt && transEl && transEl.isConnected) {
+              if (n.dataset?.dpOrig === curTxt && (!transEl || transEl.isConnected)) {
                 return NodeFilter.FILTER_REJECT;
               }
             }
@@ -801,7 +829,7 @@
 
         if (translatedBlocks.has(p)) {
           const transEl = blockTransMap.get(p) || p.querySelector?.(":scope > .dp-bi-tag");
-          if (p.dataset?.dpOrig === visibleTxt && transEl && transEl.isConnected) continue;
+          if (p.dataset?.dpOrig === visibleTxt && (!transEl || transEl.isConnected)) continue;
           removeBlockTranslation(p);
         }
 
@@ -819,7 +847,8 @@
 
   function collectPlaceholders(root) {
     const list = [];
-    if (!root || typeof root.querySelectorAll !== "function") return list;
+    if (IS_X_SITE || !root || typeof root.querySelectorAll !== "function") return list;
+    if (root.matches?.("input[placeholder],textarea[placeholder]") && !isElementHidden(root)) list.push(root);
     root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
       if (!el.closest("#dualpage-ui-host") && !isElementHidden(el)) list.push(el);
     });
@@ -837,13 +866,16 @@
     const orig = originalTextMap.has(node) ? originalTextMap.get(node) : node.nodeValue;
     if (!originalTextMap.has(node)) originalTextMap.set(node, orig);
     const t = (trans || "").trim();
-    if (!t || t.toLowerCase() === orig.trim().toLowerCase()) {
+    if (!t) return;
+    if (t.toLowerCase() === orig.trim().toLowerCase()) {
+      rendered.set(node, node.nodeValue);
       translatedNodes.add(node);
       return;
     }
     const lead = orig.match(/^\s*/)?.[0] || "";
     const trail = orig.match(/\s*$/)?.[0] || "";
     node.nodeValue = `${lead}${t}${trail}`;
+    rendered.set(node, node.nodeValue);
     translatedNodes.add(node);
   }
 
@@ -851,7 +883,8 @@
     if (!el?.isConnected) return;
     const orig = getBlockText(el);
     const t = (trans || "").trim();
-    if (!t || t.toLowerCase() === orig.toLowerCase()) {
+    if (!t) return;
+    if (t.toLowerCase() === orig.toLowerCase()) {
       el.dataset.dpOrig = orig;
       translatedBlocks.add(el);
       return;
@@ -929,6 +962,7 @@
     if (!el?.isConnected) return;
     if (!originalPlaceholderMap.has(el)) originalPlaceholderMap.set(el, el.getAttribute("placeholder") || "");
     el.setAttribute("placeholder", (trans || "").trim());
+    rendered.set(el, el.getAttribute("placeholder"));
     translatedPlaceholders.add(el);
   }
 
@@ -949,7 +983,7 @@
         continue;
       }
       const txt = getBlockText(el);
-      if (!shouldTranslateText(txt, lang)) continue;
+      if (alreadySubmitted(el, txt) || !shouldTranslateText(txt, lang)) continue;
 
       const isXPriority = highPriority || (isXSite() && !!el.matches?.(X_PRIORITY_SELECTOR));
       if (checkVp && intersectionObserver && !isNearViewport(el)) {
@@ -971,7 +1005,12 @@
     if (!isActive || !currentSettings) return;
     const lang = currentSettings.targetLang || "zh-CN";
     for (const n of nodes) {
-      if (!n?.isConnected || translatedNodes.has(n)) continue;
+      if (!n?.isConnected || alreadySubmitted(n, n.nodeValue.trim())) continue;
+      if (translatedNodes.has(n)) {
+        if (rendered.get(n) === n.nodeValue) continue;
+        translatedNodes.delete(n);
+        originalTextMap.delete(n);
+      }
       if (!shouldTranslateText(n.nodeValue, lang)) continue;
       const p = n.parentElement;
       if (checkVp && p && intersectionObserver && !isNearViewport(p)) {
@@ -989,10 +1028,15 @@
   }
 
   function enqueuePlaceholders(inputs) {
-    if (!isActive || !currentSettings) return;
+    if (!isActive || !currentSettings || IS_X_SITE) return;
     const lang = currentSettings.targetLang || "zh-CN";
     for (const el of inputs) {
-      if (!el?.isConnected || translatedPlaceholders.has(el)) continue;
+      if (!el?.isConnected) continue;
+      if (translatedPlaceholders.has(el)) {
+        if (rendered.get(el) === el.getAttribute("placeholder")) continue;
+        translatedPlaceholders.delete(el);
+        originalPlaceholderMap.delete(el);
+      }
       const ph = el.getAttribute("placeholder") || "";
       if (!shouldTranslateText(ph, lang)) continue;
       const cached = pageCache.get(getCacheKey(ph.trim()));
@@ -1039,7 +1083,7 @@
           bucket.delete(el);
           if (!el.isConnected || translatedBlocks.has(el)) continue;
           const t = getBlockText(el);
-          if (!t) continue;
+          if (!t || alreadySubmitted(el, t)) continue;
           const c = pageCache.get(getCacheKey(t));
           if (c) {
             applyBlock(el, c);
@@ -1064,7 +1108,7 @@
         pendingNodes.delete(n);
         if (!n.isConnected || translatedNodes.has(n)) continue;
         const t = (n.nodeValue || "").trim();
-        if (!t) continue;
+        if (!t || alreadySubmitted(n, t)) continue;
         const c = pageCache.get(getCacheKey(t));
         if (c) {
           applyNode(n, c);
@@ -1088,7 +1132,7 @@
         pendingPlaceholders.delete(el);
         if (!el.isConnected || translatedPlaceholders.has(el)) continue;
         const t = (el.getAttribute("placeholder") || "").trim();
-        if (!t) continue;
+        if (!t || alreadySubmitted(el, t)) continue;
         const c = pageCache.get(getCacheKey(t));
         if (c) {
           applyPlaceholder(el, c);
@@ -1112,71 +1156,89 @@
       hasSentFirstBatch = true;
       if (unique.length) dispatchBatch(unique, nMap, bMap, pMap, 0);
       for (const item of oversized) {
-        dispatchOversizedItem(item, maxChunkLen);
+        if (inFlightBatches < maxConc) dispatchOversizedItem(item, maxChunkLen);
+        else {
+          item.blocks.forEach(el => priorityBlocks.add(el));
+          item.nodes.forEach(el => pendingNodes.add(el));
+          item.placeholders.forEach(el => pendingPlaceholders.add(el));
+        }
       }
     }
   }
 
   function applyTranslationTargets(orig, trans, nodes, blocks, placeholders) {
+    if (typeof trans !== "string" || !trans.trim()) return;
+    for (const el of [...(nodes || []), ...(blocks || []), ...(placeholders || [])]) {
+      if (claimed.get(el) === orig) claimed.delete(el);
+    }
     cachePut(getCacheKey(orig), trans);
-    failedEntries.delete(orig);
-    (nodes || []).forEach((n) => applyNode(n, trans));
+    (nodes || []).forEach((n) => { if (n.nodeValue?.trim() === orig) applyNode(n, trans); });
     (blocks || []).forEach((b) => {
       if (!b?.isConnected) return;
       if (getBlockText(b) === orig) applyBlock(b, trans);
       else if (!translatedBlocks.has(b)) enqueueBlocks([b], true, false);
     });
-    (placeholders || []).forEach((p) => applyPlaceholder(p, trans));
+    (placeholders || []).forEach((p) => { if (p.getAttribute("placeholder")?.trim() === orig) applyPlaceholder(p, trans); });
   }
 
   function scheduleBatchRetry(fn, attempt, batchGeneration) {
     const delay = RETRY_BASE_DELAY_MS * Math.pow(2, attempt) + Math.floor(Math.random() * 180);
     pendingRetryCount++;
     syncBusyState();
-    const tid = setTimeout(() => {
+    const run = () => {
       retryTimers.delete(tid);
-      pendingRetryCount = Math.max(0, pendingRetryCount - 1);
-      if (!isActive || generation !== batchGeneration) {
-        syncBusyState();
+      if (!isActive || generation !== batchGeneration) return;
+      if (inFlightBatches >= (currentSettings.engine === "pollinations" ? 2 : 4)) {
+        tid = setTimeout(run, 150);
+        retryTimers.add(tid);
         return;
       }
+      pendingRetryCount = Math.max(0, pendingRetryCount - 1);
       fn();
-    }, delay);
+    };
+    let tid = setTimeout(run, delay);
     retryTimers.add(tid);
   }
 
   async function dispatchOversizedItem(item, maxChunkLen, attempt = 0) {
     const batchGeneration = generation;
+    for (const el of [...item.nodes, ...item.blocks, ...item.placeholders]) claimed.set(el, item.orig);
     const chunks = splitOversizedText(item.orig, maxChunkLen);
     inFlightBatches++;
     syncBusyState();
     let succeeded = false;
     let errMsg = "";
     try {
-      const translatedChunks = new Array(chunks.length);
+      const translatedChunks = item.translatedChunks ||= new Array(chunks.length);
       for (let i = 0; i < chunks.length; i += 2) {
         if (!isActive || generation !== batchGeneration) return;
-        const slice = chunks.slice(i, i + 2);
+        const slice = chunks.slice(i, i + 2)
+          .map((c,j) => ({...c,index:i+j})).filter(c => !translatedChunks[c.index]);
+        if (!slice.length) continue;
         const resp = await DP.safeSendMessage({
           type: "TRANSLATE_BATCH",
           texts: slice.map((c) => c.text)
         });
-        if (!resp || !isActive || generation !== batchGeneration) return;
+        if (!resp || !isActive || generation !== batchGeneration || refreshRoute()) return;
         if (!resp.ok) {
           throw new Error(resp.error || "翻译失败");
         }
         const list = resp.translations || [];
-        slice.forEach((c, j) => {
-          translatedChunks[i + j] = (list[j] || c.text) + c.sep;
+        let missing = list.length !== slice.length;
+        if (!missing) slice.forEach((c, j) => {
+          if (validItem(resp, j, c.text)) translatedChunks[c.index] = list[j] + c.sep;
+          else missing = true;
         });
+        if (missing) throw new Error(resp.error || "分段未返回有效译文");
       }
       if (!isActive || generation !== batchGeneration) return;
       const joined = translatedChunks.join("");
       applyTranslationTargets(item.orig, joined, item.nodes, item.blocks, item.placeholders);
       succeeded = true;
     } catch (err) {
-      errMsg = err?.message || String(err || "翻译失败");
+      errMsg = isNonRetryableError(err?.message) ? "请先检查配置与权限" : "分段翻译失败";
     } finally {
+      if (generation !== batchGeneration) return;
       inFlightBatches = Math.max(0, inFlightBatches - 1);
       if (!succeeded && isActive && generation === batchGeneration) {
         if (!isNonRetryableError(errMsg) && attempt < MAX_RETRY_ATTEMPTS) {
@@ -1193,48 +1255,60 @@
     }
   }
 
+  function validItem(resp, i, source) {
+    const value = resp?.translations?.[i];
+    return typeof value === "string" && value.trim() &&
+      resp.statuses?.[i] !== "failed" &&
+      (value.trim() !== source.trim() || resp.statuses?.[i] === "unchanged");
+  }
+
   async function dispatchBatch(unique, nMap, bMap, pMap, attempt = 0) {
     const batchGeneration = generation;
+    for (const orig of unique) {
+      for (const map of [nMap, bMap, pMap]) {
+        for (const el of map.get(orig) || []) claimed.set(el, orig);
+      }
+    }
     inFlightBatches++;
     syncBusyState();
-    let succeeded = false;
-    let errMsg = "";
+    const unresolved = new Set(unique);
+    let error = "页面通信异常";
+    let exhausted = false;
     try {
       const resp = await DP.safeSendMessage({ type: "TRANSLATE_BATCH", texts: unique });
-      if (!resp || !isActive || generation !== batchGeneration) return;
-      if (!resp.ok) {
-        throw new Error(resp.error || "翻译失败");
-      }
-      const list = resp.translations || [];
+      if (!isActive || generation !== batchGeneration || refreshRoute()) return;
+      if (!resp || resp.translations?.length !== unique.length) return;
+      if (!resp.ok && !resp.statuses?.every(status => status === "failed")) return;
+      error = resp.error || "未返回有效译文";
+      // The background has already tried all eligible providers for these items.
+      exhausted = Array.isArray(resp.statuses) && currentSettings.engine === "google";
       unique.forEach((orig, i) => {
-        const trans = list[i] || orig;
-        applyTranslationTargets(orig, trans, nMap.get(orig), bMap.get(orig), pMap.get(orig));
+        if (!validItem(resp, i, orig)) return;
+        applyTranslationTargets(orig, resp.translations[i], nMap.get(orig), bMap.get(orig), pMap.get(orig));
+        unresolved.delete(orig);
       });
-      succeeded = true;
-    } catch (err) {
-      errMsg = err?.message || String(err || "翻译异常");
+    } catch {
+      // Retry only outstanding messages. Never surface raw provider errors.
     } finally {
+      if (generation !== batchGeneration) return;
       inFlightBatches = Math.max(0, inFlightBatches - 1);
-      if (!succeeded && isActive && generation === batchGeneration) {
-        if (!isNonRetryableError(errMsg) && attempt < MAX_RETRY_ATTEMPTS) {
-          scheduleBatchRetry(() => dispatchBatch(unique, nMap, bMap, pMap, attempt + 1), attempt, batchGeneration);
+      if (unresolved.size && isActive) {
+        if (!exhausted && !isNonRetryableError(error) && attempt < MAX_RETRY_ATTEMPTS) {
+          scheduleBatchRetry(() => dispatchBatch([...unresolved], nMap, bMap, pMap, attempt + 1), attempt, batchGeneration);
         } else {
-          unique.forEach((orig) => {
-            recordFailedItem(orig, nMap.get(orig), bMap.get(orig), pMap.get(orig), errMsg);
-          });
-          DP.ui?.toast?.(`部分翻译失败（可在悬浮球菜单重试）：${errMsg}`, true);
+          for (const orig of unresolved) recordFailedItem(orig, nMap.get(orig), bMap.get(orig), pMap.get(orig), error);
+          if (failedEntries.size) DP.ui?.toast?.("部分翻译失败，可点击悬浮球重试", true);
         }
       }
       syncBusyState();
-      if (isActive && (priorityBlocks.size || pendingNodes.size || pendingBlocks.size || pendingPlaceholders.size)) {
-        scheduleFlush(15);
-      }
+      if (isActive) scheduleFlush(15);
     }
   }
 
   function retryFailed() {
     if (!isActive) return 0;
     pruneDisconnectedFailed();
+    exhaustedClaims = new WeakMap();
     const list = Array.from(failedEntries.values());
     if (!list.length) {
       lastFailureError = "";
@@ -1245,6 +1319,9 @@
     lastFailureError = "";
     let count = 0;
     for (const entry of list) {
+      for (const el of [...entry.nodes, ...entry.blocks, ...entry.placeholders]) {
+        if (claimed.get(el) === entry.orig) claimed.delete(el);
+      }
       for (const b of entry.blocks) {
         if (b?.isConnected && !translatedBlocks.has(b)) {
           priorityBlocks.add(b);
@@ -1270,14 +1347,26 @@
   }
 
   // 全站视口巡检：捕捞懒加载、滚动渐显（opacity:0 -> 1）、虚拟滚动、水合延迟渲染与 SPA 路由切换
+  function refreshRoute() {
+    if (!isActive || !document.body || lastHref === location.href) return false;
+    lastHref = location.href;
+    // Invalidate pending work without replacing DOM that the SPA retained.
+    generation++;
+    inFlightBatches = 0;
+    clearRetryState();
+    claimed = new WeakMap();
+    exhaustedClaims = new WeakMap();
+    hasSentFirstBatch = false;
+    rescan();
+    syncBusyState();
+    return true;
+  }
+
   function sweepViewport() {
     if (!isActive || !document.body) return;
     reapOrphanedTrans();
 
-    if (window.location.href !== lastHref) {
-      lastHref = window.location.href;
-      setTimeout(rescan, 180);
-    }
+    if (refreshRoute()) return;
 
     const isBi = currentSettings?.displayMode === "bilingual";
     if (isXSite()) {
@@ -1310,6 +1399,7 @@
   function flushMutationQueue() {
     mutTimer = null;
     if (!isActive || !mutQueue.size) return;
+    refreshRoute();
     const isBi = currentSettings?.displayMode === "bilingual";
     const fn = [];
     const fb = [];
@@ -1318,6 +1408,12 @@
     const changedBlocks = new Set();
 
     for (const node of mutQueue) {
+      const parent = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+      if (!parent?.isConnected || isSkippedElement(parent)) continue;
+      if (isBi) {
+        const owner = parent.closest("[data-dp-orig]") || parent.closest(BLOCK_SELECTOR);
+        if (owner && owner !== node) changedBlocks.add(owner);
+      }
       if (!node?.isConnected) continue;
       if (node.nodeType === Node.ELEMENT_NODE && !isSkippedElement(node)) {
         if (isBi) {
@@ -1389,7 +1485,9 @@
         if (!isActive) return;
         xDirty = true;
         for (const m of muts) {
+          if (m.target.closest?.("head, #dualpage-ui-host, .dp-bi-tag")) continue;
           if (m.type === "childList") {
+            if (m.removedNodes.length && m.target.closest?.("[data-dp-orig]")) mutQueue.add(m.target);
             for (const added of m.addedNodes) {
               if (
                 added.nodeType === Node.ELEMENT_NODE &&
@@ -1405,6 +1503,7 @@
             mutQueue.add(m.target);
           } else if (m.type === "attributes" && m.target?.nodeType === Node.ELEMENT_NODE) {
             const el = m.target;
+            if (m.attributeName === "placeholder" && el.matches("input,textarea")) enqueuePlaceholders([el]);
             if (
               el.id !== "dualpage-ui-host" &&
               !el.classList?.contains("dp-bi-tag") &&
@@ -1419,19 +1518,19 @@
           mutTimer = setTimeout(flushMutationQueue, 65);
         }
       });
-      mutationObserver.observe(document.body, {
+      mutationObserver.observe(document.documentElement, {
         childList: true,
         subtree: true,
         characterData: watchTextChanges(),
         attributes: true,
-        attributeFilter: ["class", "style", "hidden", "aria-hidden"]
+        attributeFilter: ["class", "style", "hidden", "aria-hidden", "lang", "data-testid", "placeholder"]
       });
     }
 
     if (!popstateHandler) {
       popstateHandler = () => {
         if (!isActive) return;
-        setTimeout(rescan, 240);
+        if (!refreshRoute()) setTimeout(rescan, 240);
       };
       window.addEventListener("popstate", popstateHandler);
       window.addEventListener("hashchange", popstateHandler);
@@ -1458,13 +1557,17 @@
         clearTimeout(scrollSettleTimer);
         scrollSettleTimer = setTimeout(sweepViewport, 560);
       };
-      window.addEventListener("scroll", scrollHandler, { passive: true });
+      window.addEventListener("scroll", scrollHandler, { passive: true, capture: true });
       window.addEventListener("resize", scrollHandler, { passive: true });
     }
 
-    if (isXSite() && !xSweepInterval) {
+    if (!xSweepInterval) {
       xSweepInterval = setInterval(() => {
         if (document.hidden) return; // 后台标签页不巡检
+        if (!IS_X_SITE) {
+          if (window.location.href !== lastHref) sweepViewport();
+          return;
+        }
         if (!xDirty && ++xIdleTicks < 4) return; // 静止时每 ~3.6s 兜底一次
         xDirty = false;
         xIdleTicks = 0;
@@ -1495,7 +1598,7 @@
       xSweepInterval = null;
     }
     if (scrollHandler) {
-      window.removeEventListener("scroll", scrollHandler);
+      window.removeEventListener("scroll", scrollHandler, true);
       window.removeEventListener("resize", scrollHandler);
       scrollHandler = null;
     }
@@ -1526,7 +1629,7 @@
     clearTimeout(flushTimer);
     flushTimer = null;
     for (const n of translatedNodes) {
-      if (n.isConnected && originalTextMap.has(n)) n.nodeValue = originalTextMap.get(n);
+      if (n.nodeValue === rendered.get(n) && originalTextMap.has(n)) n.nodeValue = originalTextMap.get(n);
     }
     translatedNodes.clear();
     for (const el of translatedBlocks) {
@@ -1536,13 +1639,18 @@
     }
     translatedBlocks.clear();
     for (const el of translatedPlaceholders) {
-      if (el.isConnected && originalPlaceholderMap.has(el)) {
+      if (el.isConnected && rendered.get(el) === el.getAttribute("placeholder") && originalPlaceholderMap.has(el)) {
         el.setAttribute("placeholder", originalPlaceholderMap.get(el));
       }
     }
     translatedPlaceholders.clear();
+    originalTextMap = new WeakMap();
+    originalPlaceholderMap = new WeakMap();
+    rendered = new WeakMap();
+    claimed = new WeakMap();
+    exhaustedClaims = new WeakMap();
     for (const el of injectedBiEls) {
-      if (el.isConnected) el.remove();
+      el.remove();
       transOwnerMap.delete(el);
     }
     injectedBiEls.clear();
@@ -1554,7 +1662,6 @@
     if (!isActive || !document.body) return;
     reapOrphanedTrans();
     if (currentSettings?.displayMode === "bilingual") {
-      if (isXSite()) enqueueBlocks(collectXPriorityBlocks(document.body), true, true);
       enqueueBlocks(collectBilingualBlocks(document.body, true), true, false);
     } else {
       enqueueNodes(collectTextNodes(document.body), true);
@@ -1573,6 +1680,7 @@
     ensurePageStyle();
     if (isActive) restore();
     else clearRetryState();
+    pageCache.clear();
     generation++;
     isActive = true;
     hasSentFirstBatch = false;

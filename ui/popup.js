@@ -131,9 +131,9 @@ async function directControlTabFromPopup(action, extra = {}) {
   let lastErr = null;
   for (let i = 0; i < 4; i++) {
     try {
-      const r = await chrome.tabs.sendMessage(currentTabId, payload, { frameId: 0 });
-      // 同时广播给同标签页所有子框架（静默容错）
-      chrome.tabs.sendMessage(currentTabId, payload).catch(() => {});
+      // Only the top frame acknowledges a broadcast. Avoid restarting it twice.
+      const r = await chrome.tabs.sendMessage(currentTabId, payload);
+      if (!r?.ok) throw new Error("页面未响应翻译指令");
       return { ok: true, isActive: typeof r?.isActive === "boolean" ? r.isActive : nextActive };
     } catch (e) {
       lastErr = e;
@@ -404,111 +404,97 @@ function sanitizeSafeName(raw, ext) {
   return `${base || `dualpage-video-${Date.now()}`}.${ext}`;
 }
 
-// 纯前端合并下载非加密 HLS (.m3u8) 公开分片流（自动选最高画质；遇到加密/DRM 诚实停止提示，不绕过 DRM）
-async function downloadUnencryptedHls(m3u8Url, titleHint, onProgress) {
-  const fetchText = async (u) => {
-    const r = await fetch(u, { credentials: "include" });
-    if (!r.ok) throw new Error(`拉取播放列表失败 (${r.status})`);
-    return await r.text();
-  };
-
-  let playlistUrl = m3u8Url;
-  let text = await fetchText(playlistUrl);
-
-  // 若为 Master 播放列表，自动挑选最高带宽的清晰度子列表
-  if (/#EXT-X-STREAM-INF/i.test(text)) {
-    const lines = text.split(/\r?\n/);
-    let bestUrl = "";
-    let bestBw = -1;
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
-        const bwMatch = lines[i].match(/BANDWIDTH=(\d+)/i);
-        const bw = bwMatch ? parseInt(bwMatch[1], 10) : 0;
-        let nextLine = "";
-        for (let j = i + 1; j < lines.length; j++) {
-          const cand = lines[j].trim();
-          if (cand && !cand.startsWith("#")) {
-            nextLine = cand;
-            break;
-          }
+let activeDownloads = 0;
+let scanGeneration = 0;
+function attachDownload(card, acts, video) {
+  const label = video.isHls ? "解析并下载" : "一键下载";
+  const button = makeEl("button", "ios-vid-dl", label);
+  const copy = makeEl("button", "ios-vid-copy", "复制链接");
+  const bar = makeEl("div", "ios-hls-prog hidden");
+  const fill = makeEl("div", "ios-hls-prog-fill");
+  const status = makeEl("div", "ios-video-stat");
+  const select = makeEl("select", "ios-vid-copy hidden");
+  select.setAttribute("aria-label", "选择视频清晰度");
+  status.setAttribute("role", "status");
+  const percent = value => { fill.style.width = value + "%"; };
+  let task = null;
+  let variants = null;
+  bar.appendChild(fill);
+  copy.type = button.type = "button";
+  copy.addEventListener("click", () => copyText(video.url, "已复制视频链接"));
+  button.addEventListener("click", async () => {
+    if (task) { task.abort(); return; }
+    task = new AbortController();
+    const {signal} = task;
+    activeDownloads++;
+    scanGeneration++;
+    rescanVideoBtn.disabled = clearVideoBtn.disabled = select.disabled = true;
+    button.textContent = "取消";
+    status.textContent = video.isHls ? "解析中，请保持弹窗开启" : "启动中";
+    bar.classList.remove("hidden");
+    percent(0);
+    let objectUrl;
+    try {
+      const title = currentTabTitle || video.label;
+      let id;
+      if (video.isHls) {
+        const variant = variants?.[select.selectedIndex];
+        const list = await DPMedia.playlist(variant?.url || video.url, signal);
+        if (list.variants && !variants) {
+          variants = list.variants;
+          for (const item of variants) select.appendChild(makeEl("option", "", item.label));
+          select.classList.remove("hidden");
+          status.textContent = "请选择画质，再点击下载";
+          return;
         }
-        if (nextLine && bw >= bestBw) {
-          bestBw = bw;
-          bestUrl = new URL(nextLine, playlistUrl).href;
-        }
-      }
-    }
-    if (!bestUrl) throw new Error("未解析到可用画质流");
-    playlistUrl = bestUrl;
-    text = await fetchText(playlistUrl);
-  }
-
-  // 检测到加密或 DRM 明确停止提示
-  const keyMatch = text.match(/#EXT-X-KEY:[^\r\n]*METHOD=([A-Z0-9-]+)/i);
-  if (keyMatch && keyMatch[1].toUpperCase() !== "NONE") {
-    throw new Error(`该流已加密 (${keyMatch[1]})，受保护内容无法直接合并`);
-  }
-
-  // 检查 fMP4 初始化头 (#EXT-X-MAP)
-  let initUri = "";
-  const mapMatch = text.match(/#EXT-X-MAP:[^\r\n]*URI="([^"]+)"/i);
-  if (mapMatch) initUri = new URL(mapMatch[1], playlistUrl).href;
-
-  const segUrls = [];
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    segUrls.push(new URL(line, playlistUrl).href);
-  }
-  if (!segUrls.length) throw new Error("播放列表内无视频分片");
-  if (segUrls.length > 600) throw new Error(`视频分片过多 (${segUrls.length})，建议复制链接用专用工具`);
-
-  const allUrls = initUri ? [initUri, ...segUrls] : segUrls;
-  const buffers = new Array(allUrls.length);
-  let done = 0;
-  const CONC = 6;
-  let cursor = 0;
-
-  const worker = async () => {
-    while (cursor < allUrls.length) {
-      const idx = cursor++;
-      const resp = await fetch(allUrls[idx], { credentials: "include" });
-      if (!resp.ok) throw new Error(`分片 #${idx + 1} 拉取失败 (${resp.status})`);
-      buffers[idx] = await resp.arrayBuffer();
-      done++;
-      onProgress?.(Math.round((done / allUrls.length) * 100));
-    }
-  };
-
-  await Promise.all(Array.from({ length: Math.min(CONC, allUrls.length) }, worker));
-
-  const isMp4Seg = !!initUri || /\.(m4s|mp4)(\?|$)/i.test(segUrls[0]);
-  const ext = isMp4Seg ? "mp4" : "ts";
-  const mime = isMp4Seg ? "video/mp4" : "video/mp2t";
-  const blob = new Blob(buffers, { type: mime });
-  const blobUrl = URL.createObjectURL(blob);
-  const filename = sanitizeSafeName(titleHint, ext);
-
-  await new Promise((resolve, reject) => {
-    chrome.downloads.download({ url: blobUrl, filename, saveAs: false }, (id) => {
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      if (chrome.runtime?.lastError || !id) {
-        reject(new Error(chrome.runtime?.lastError?.message || "触发保存失败"));
+        const {blob,ext} = await DPMedia.assemble(list, signal, (done,total) => {
+          status.textContent = "分片 " + done + "/" + total + " · 请保持弹窗开启";
+          percent(Math.floor(90*done/total));
+        });
+        signal.throwIfAborted();
+        objectUrl = URL.createObjectURL(blob);
+        const filename = sanitizeSafeName(title + (variant ? "_" + variant.label : ""), ext);
+        id = await chrome.downloads.download({url:objectUrl, filename, saveAs:false});
       } else {
-        resolve(id);
+        const result = await chrome.runtime.sendMessage({
+          type:"DOWNLOAD_VIDEO", url:video.url, ext:video.ext,
+          title:title + (video.quality ? "_" + video.quality : "")
+        });
+        id = result?.downloadId;
       }
-    });
+      if (!Number.isInteger(id)) throw new DPMedia.MediaError("无法启动下载");
+      status.textContent = "正在保存";
+      await DPMedia.monitor(id, signal, (received,total) => {
+        const pct = total > 0 ? Math.min(99, Math.floor(100*received/total)) : null;
+        status.textContent = "正在保存 " + (pct === null ? formatBytes(received) || "" : pct+"%");
+        if (pct !== null) percent(video.isHls ? 90+pct/10 : pct);
+      });
+      status.textContent = "已保存 ✓";
+    } catch (err) {
+      status.textContent = signal.aborted ? "已取消下载" :
+        err instanceof DPMedia.MediaError ? err.message : "保存失败，请检查浏览器下载列表";
+      showStatus(status.textContent, !signal.aborted);
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      task = null;
+      button.textContent = variants ? "下载所选画质" : label;
+      bar.classList.add("hidden");
+      select.disabled = false;
+      if (--activeDownloads === 0) rescanVideoBtn.disabled = clearVideoBtn.disabled = false;
+    }
   });
+  acts.append(button,copy);
+  card.append(select,status,bar,acts);
 }
 
 function renderVideoList(videos, blobCount, scanErr = "") {
-  if (!videoList || !videoCountBadge) return;
+  if (!videoList || !videoCountBadge || activeDownloads) return;
   const count = videos.length;
   videoCountBadge.textContent = String(count);
   videoCountBadge.classList.toggle("hidden", count === 0);
 
   if (videoPanelHint) {
-    if (count > 0) videoPanelHint.textContent = `已捕获 ${count} 个视频源（支持一键下载）`;
+    if (count > 0) videoPanelHint.textContent = `已捕获 ${count} 个视频源（请确认下载授权）`;
     else if (scanErr) videoPanelHint.textContent = `扫描受限：${scanErr.slice(0, 42)}`;
     else if (blobCount > 0 || isStreamOnlyHost(currentHostname)) videoPanelHint.textContent = "检测到流媒体播放器";
     else videoPanelHint.textContent = "自动嗅探网络流 + React 媒体直链";
@@ -532,6 +518,7 @@ function renderVideoList(videos, blobCount, scanErr = "") {
     const tags = makeEl("div", "ios-video-tags");
     tags.appendChild(makeEl("span", v.isHls ? "ios-fmt-tag hls" : "ios-fmt-tag", v.isHls ? "HLS · M3U8" : (v.ext || "mp4").toUpperCase()));
     if (v.playing) tags.appendChild(makeEl("span", "ios-fmt-tag", "播放中"));
+    if (v.bitrate) tags.appendChild(makeEl("span", "ios-video-stat", Math.round(v.bitrate/1000) + " kb/s"));
     if (v.quality) tags.appendChild(makeEl("span", "ios-video-stat", v.quality));
     const sz = formatBytes(v.sizeBytes);
     if (sz) tags.appendChild(makeEl("span", "ios-video-stat", sz));
@@ -544,80 +531,7 @@ function renderVideoList(videos, blobCount, scanErr = "") {
     card.appendChild(top);
 
     const acts = makeEl("div", "ios-video-acts");
-    if (v.isHls) {
-      const progWrap = makeEl("div", "ios-hls-prog hidden");
-      const progFill = makeEl("div", "ios-hls-prog-fill");
-      progWrap.appendChild(progFill);
-
-      const dlBtn = makeEl("button", "ios-vid-dl", "合并下载视频");
-      dlBtn.type = "button";
-      dlBtn.addEventListener("click", async () => {
-        dlBtn.disabled = true;
-        dlBtn.textContent = "解析中...";
-        progWrap.classList.remove("hidden");
-        progFill.style.width = "4%";
-        try {
-          await downloadUnencryptedHls(
-            v.url,
-            currentTabTitle ? `${currentTabTitle}${v.quality ? "_" + v.quality : ""}` : v.label,
-            (pct) => {
-              dlBtn.textContent = `下载中 ${pct}%`;
-              progFill.style.width = `${pct}%`;
-            }
-          );
-          dlBtn.textContent = "已保存 ✓";
-          showStatus("HLS 视频合并完成，已开始保存");
-          setTimeout(() => {
-            dlBtn.disabled = false;
-            dlBtn.textContent = "合并下载视频";
-            progWrap.classList.add("hidden");
-          }, 1800);
-        } catch (err) {
-          dlBtn.disabled = false;
-          dlBtn.textContent = "合并下载视频";
-          progWrap.classList.add("hidden");
-          showStatus(err?.message || "合并失败，可点复制链接", true);
-        }
-      });
-
-      const cpBtn = makeEl("button", "ios-vid-copy", "复制链接");
-      cpBtn.type = "button";
-      cpBtn.addEventListener("click", () => copyText(v.url, "已复制 M3U8 链接"));
-
-      acts.appendChild(dlBtn);
-      acts.appendChild(cpBtn);
-      card.appendChild(progWrap);
-      card.appendChild(acts);
-    } else {
-      const dlBtn = makeEl("button", "ios-vid-dl", "一键下载");
-      dlBtn.type = "button";
-      dlBtn.addEventListener("click", async () => {
-        dlBtn.disabled = true;
-        dlBtn.textContent = "启动中...";
-        const resp = await chrome.runtime.sendMessage({
-          type: "DOWNLOAD_VIDEO",
-          url: v.url,
-          ext: v.ext,
-          title: currentTabTitle ? `${currentTabTitle}${v.quality ? "_" + v.quality : ""}` : v.label
-        });
-        dlBtn.disabled = false;
-        dlBtn.textContent = resp?.ok ? "已开始下载 ✓" : "一键下载";
-        if (resp?.ok) {
-          showStatus("已开始下载视频");
-          setTimeout(() => (dlBtn.textContent = "一键下载"), 1600);
-        } else {
-          showStatus(resp?.error || "下载失败，可点复制直链", true);
-        }
-      });
-
-      const cpBtn = makeEl("button", "ios-vid-copy", "复制直链");
-      cpBtn.type = "button";
-      cpBtn.addEventListener("click", () => copyText(v.url, "已复制视频直链"));
-
-      acts.appendChild(dlBtn);
-      acts.appendChild(cpBtn);
-      card.appendChild(acts);
-    }
+    attachDownload(card, acts, v);
     videoList.appendChild(card);
   });
 
@@ -627,23 +541,9 @@ function renderVideoList(videos, blobCount, scanErr = "") {
       makeEl(
         "div",
         "ios-video-note-text",
-        count > 0
-          ? "页面另含加密/分离流 (blob)，若上方视频无声或不全，可复制命令下载："
-          : "该站点使用分离流 (YouTube / B站 / blob)，浏览器无法直接另存单文件，可复制链接或 yt-dlp 命令："
+        "仅支持有权下载的直链与未加密点播 HLS。无法直接保存受保护、分离或仅有 blob 的流。"
       )
     );
-    const nActs = makeEl("div", "ios-video-note-acts");
-    const cpPage = makeEl("button", "ios-vid-copy", "复制网页链接");
-    cpPage.type = "button";
-    cpPage.addEventListener("click", () => copyText(currentTabUrl, "已复制当前网页链接"));
-
-    const cpYt = makeEl("button", "ios-vid-dl", "复制 yt-dlp 命令");
-    cpYt.type = "button";
-    cpYt.addEventListener("click", () => copyText(`yt-dlp "${currentTabUrl}"`, "已复制 yt-dlp 命令"));
-
-    nActs.appendChild(cpPage);
-    nActs.appendChild(cpYt);
-    note.appendChild(nActs);
     videoList.appendChild(note);
   } else if (count === 0) {
     const empty = makeEl("div", "ios-video-empty-card");
@@ -662,6 +562,8 @@ function renderVideoList(videos, blobCount, scanErr = "") {
 }
 
 async function refreshTabVideos(deepScan = true) {
+  if (activeDownloads) return;
+  const request = ++scanGeneration;
   if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
     renderVideoList([], 0);
     return;
@@ -669,6 +571,7 @@ async function refreshTabVideos(deepScan = true) {
   try {
     if (deepScan) {
       const res = await chrome.runtime.sendMessage({ type: "SCAN_TAB_DEEP", tabId: currentTabId });
+      if (request !== scanGeneration) return;
       if (res?.ok) {
         if (res.title) currentTabTitle = res.title;
         renderVideoList(res.videos || [], res.blobCount || 0, res.scanErr || "");
@@ -676,9 +579,10 @@ async function refreshTabVideos(deepScan = true) {
       }
     }
     const bgRes = await chrome.runtime.sendMessage({ type: "GET_TAB_VIDEOS", tabId: currentTabId });
+    if (request !== scanGeneration) return;
     renderVideoList(bgRes?.videos || [], 0);
   } catch (e) {
-    renderVideoList([], 0, e?.message || "");
+    if (request === scanGeneration) renderVideoList([], 0, "页面暂不可用");
   }
 }
 
@@ -686,7 +590,7 @@ toggleBtn.addEventListener("click", async (e) => {
   playBtnRipple(e);
   if (!currentTabId) return;
   try {
-    const resp = await controlCurrentTab("toggle", { showToast: true });
+    const resp = await controlCurrentTab(pageActive ? "restore" : "start", { showToast: true });
     if (resp?.ok) {
       pageActive = !!resp.isActive;
       updateToggleBtnUI();
@@ -828,10 +732,9 @@ rescanVideoBtn?.addEventListener("click", async () => {
 });
 
 clearVideoBtn?.addEventListener("click", async () => {
+  scanGeneration++;
   if (currentTabId) {
-    let origin = "";
-    try { origin = new URL(currentTabUrl).origin; } catch {}
-    await chrome.runtime.sendMessage({ type: "CLEAR_TAB_VIDEOS", tabId: currentTabId, origin }).catch(() => {});
+    await chrome.runtime.sendMessage({ type: "CLEAR_TAB_VIDEOS", tabId: currentTabId }).catch(() => {});
   }
   renderVideoList([], 0);
   showStatus("已清空当前页视频列表");
