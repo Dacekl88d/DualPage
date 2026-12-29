@@ -67,28 +67,114 @@ function formatInjectError(err, step = "", permOk = null) {
   return `${raw || "当前页面不支持翻译"} ${diag}`;
 }
 
+async function injectTabScriptsDirect(tabId, includeCss = true) {
+  if (includeCss) {
+    try {
+      await chrome.scripting.insertCSS({ target: { tabId, allFrames: true }, files: ["content.css"] });
+    } catch {
+      try {
+        await chrome.scripting.insertCSS({ target: { tabId, allFrames: false }, files: ["content.css"] });
+      } catch {}
+    }
+  }
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      files: ["content/dom-translator.js", "content/floating-ui.js", "content/main.js"]
+    });
+  } catch {
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: false },
+      files: ["content/dom-translator.js", "content/floating-ui.js", "content/main.js"]
+    });
+  }
+}
+
+async function directControlTabFromPopup(action, extra = {}) {
+  let topAlive = false;
+  let curActive = pageActive;
+  try {
+    const st = await chrome.tabs.sendMessage(currentTabId, { type: "GET_PAGE_STATE" }, { frameId: 0 });
+    if (st?.ok && typeof st.isActive === "boolean") {
+      topAlive = true;
+      curActive = st.isActive;
+    }
+  } catch {}
+
+  const settings = extra.settings || currentSettings;
+  let nextActive = curActive;
+  if (action === "toggle") nextActive = !curActive;
+  else if (action === "start" || action === "rescan") nextActive = true;
+  else if (action === "restore") nextActive = false;
+
+  if (!topAlive) {
+    if (action === "applySettings") return { ok: true, isActive: false };
+    await injectTabScriptsDirect(currentTabId, true);
+  }
+
+  let payload;
+  if (action === "applySettings") {
+    payload = { type: "APPLY_SETTINGS_AND_RETRANSLATE", settings };
+  } else if (action === "rescan") {
+    payload = curActive
+      ? { type: "RESCAN_PAGE", settings, showToast: extra.showToast !== false }
+      : { type: "SET_TRANSLATE_STATE", active: true, settings, showToast: extra.showToast !== false };
+  } else {
+    payload = {
+      type: "SET_TRANSLATE_STATE",
+      active: nextActive,
+      settings,
+      showToast: extra.showToast !== false
+    };
+  }
+
+  let lastErr = null;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await chrome.tabs.sendMessage(currentTabId, payload, { frameId: 0 });
+      // 同时广播给同标签页所有子框架（静默容错）
+      chrome.tabs.sendMessage(currentTabId, payload).catch(() => {});
+      return { ok: true, isActive: typeof r?.isActive === "boolean" ? r.isActive : nextActive };
+    } catch (e) {
+      lastErr = e;
+      await new Promise((res) => setTimeout(res, 85));
+    }
+  }
+  throw lastErr || new Error("页面脚本通信失败，请刷新当前网页再试");
+}
+
 async function controlCurrentTab(action, extra = {}) {
-  if (!currentTabId || !isInjectableUrl(currentTabUrl)) {
+  if (!currentTabId || (currentTabUrl && !isInjectableUrl(currentTabUrl))) {
     throw new Error("浏览器系统页面不支持注入翻译");
   }
-  const resp = await chrome.runtime.sendMessage({
-    type: "TAB_TRANSLATE_CONTROL",
-    tabId: currentTabId,
-    action,
-    ...extra
-  });
-  if (!resp?.ok) {
+  let bgResp = null;
+  try {
+    bgResp = await chrome.runtime.sendMessage({
+      type: "TAB_TRANSLATE_CONTROL",
+      tabId: currentTabId,
+      tabUrl: currentTabUrl,
+      action,
+      ...extra
+    });
+    if (bgResp?.ok) return bgResp;
+  } catch {}
+
+  // 直连当前标签页兜底（即使后台旧版 Service Worker 尚未重载或休眠抖动，也能与悬浮窗 100% 一致生效）
+  try {
+    return await directControlTabFromPopup(action, extra);
+  } catch (fallbackErr) {
     let permOk = null;
     try {
-      const originPattern = `${new URL(currentTabUrl).origin}/*`;
-      permOk = await chrome.permissions.contains({ origins: [originPattern] });
+      if (currentTabUrl) {
+        const originPattern = `${new URL(currentTabUrl).origin}/*`;
+        permOk = await chrome.permissions.contains({ origins: [originPattern] });
+      }
     } catch {}
-    const err = new Error(resp?.error || "当前页面不支持翻译");
+    const err = new Error(fallbackErr?.message || bgResp?.error || "当前页面不支持翻译");
     err._dpStep = action;
     err._dpPerm = permOk;
     throw err;
   }
-  return resp;
 }
 
 function setSegmentUI(mode) {
@@ -217,18 +303,39 @@ async function init() {
     updateAiVisibility();
   }
 
-  if (currentTabId && isInjectableUrl(currentTabUrl)) {
+  if (currentTabId && (!currentTabUrl || isInjectableUrl(currentTabUrl))) {
+    let synced = false;
     try {
-      const stateResp = await chrome.runtime.sendMessage({
-        type: "GET_TAB_TRANSLATE_STATE",
-        tabId: currentTabId
-      });
-      if (stateResp?.ok) {
-        pageActive = !!stateResp.isActive;
+      const pageState = await chrome.tabs.sendMessage(
+        currentTabId,
+        { type: "GET_PAGE_STATE" },
+        { frameId: 0 }
+      );
+      if (pageState?.ok && typeof pageState.isActive === "boolean") {
+        pageActive = pageState.isActive;
+        if (!currentHostname && pageState.hostname) {
+          currentHostname = pageState.hostname;
+          currentHostEl.textContent = currentHostname;
+        }
         updateToggleBtnUI();
+        synced = true;
       }
-    } catch {
-      // 未注入时保持关闭状态，点击主按钮自动热注入
+    } catch {}
+
+    if (!synced) {
+      try {
+        const stateResp = await chrome.runtime.sendMessage({
+          type: "GET_TAB_TRANSLATE_STATE",
+          tabId: currentTabId,
+          tabUrl: currentTabUrl
+        });
+        if (stateResp?.ok) {
+          pageActive = !!stateResp.isActive;
+          updateToggleBtnUI();
+        }
+      } catch {
+        // 未注入时保持关闭状态，点击主按钮自动热注入
+      }
     }
   }
 

@@ -1034,7 +1034,7 @@
       pillLabel.textContent = nextLabel;
     }
     pill.title = hasErr
-      ? `有 ${failedCount} 处翻译失败（${lastFailureError || "网络异常"}）· 点右侧 ⋯ 重试失败项`
+      ? `有 ${failedCount} 处翻译失败（${lastFailureError || "网络异常"}）· 点击直接重试补译`
       : "点击翻译/还原 · 拖动可贴边停靠 · Alt+T 切换";
   }
 
@@ -1275,8 +1275,19 @@
       } else {
         closeMenu();
         triggerPulse();
-        if (DP.controller?.toggle) DP.controller.toggle();
-        else DP.translator.toggle();
+        const st = DP.translator.getState();
+        const busy = st.inFlightBatches > 0 || (st.pendingRetryCount || 0) > 0 || remoteBusyCount > 0;
+        const hasErr = st.isActive && !busy && (st.failedCount || 0) > 0;
+        if (hasErr) {
+          const retried = DP.translator.retryFailed?.() || 0;
+          if (DP.controller?.rescan) DP.controller.rescan();
+          else DP.translator.rescan?.();
+          toast(retried > 0 ? `正在重试 ${retried} 处失败段落并补译` : "正在重新扫描并补译本页");
+        } else if (DP.controller?.toggle) {
+          DP.controller.toggle();
+        } else {
+          DP.translator.toggle();
+        }
       }
     });
 

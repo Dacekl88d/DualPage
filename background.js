@@ -321,8 +321,9 @@ async function ensureAllFramesInjected(tabId, includeCss = true) {
 async function controlTabTranslation(tabId, action, options = {}) {
   await ensureTabActiveLoaded();
   const tab = await chrome.tabs.get(tabId).catch(() => null);
-  if (!tab || !isInjectableHttpUrl(tab.url)) {
-    throw new Error("当前页面不支持注入翻译");
+  const knownUrl = tab?.url || tab?.pendingUrl || options.tabUrl || "";
+  if (knownUrl && !isInjectableHttpUrl(knownUrl)) {
+    throw new Error("浏览器系统页面不支持注入翻译");
   }
   const settings = options.settings || (await getSettings());
 
@@ -748,32 +749,102 @@ async function translateWithEdgeFree(texts, targetLang) {
   return data.map((item, i) => item?.translations?.[0]?.text || texts[i]);
 }
 
-// 2. 浏览器原生本地离线翻译（Chrome 138+ Translator API）
+// 2. 浏览器原生本地离线翻译（Chrome 138+ / Edge Translator API，逐条语种识别防混合批次污染）
 const browserTranslatorCache = new Map();
-function detectSimpleSourceLang(sample, target) {
-  if (/[\u0400-\u04FF]/.test(sample)) return "ru";
-  if (/[\u3040-\u30FF]/.test(sample)) return "ja";
-  if (/[\uAC00-\uD7AF]/.test(sample)) return "ko";
-  if (/[\u4E00-\u9FFF]/.test(sample)) return "zh";
+function detectItemSourceLang(text, target) {
+  const s = String(text || "");
+  const cyr = (s.match(/[\u0400-\u04FF]/g) || []).length;
+  const kana = (s.match(/[\u3040-\u30FF]/g) || []).length;
+  const hangul = (s.match(/[\uAC00-\uD7AF]/g) || []).length;
+  const cjk = (s.match(/[\u4E00-\u9FFF]/g) || []).length;
+  const latin = (s.match(/[A-Za-z]/g) || []).length;
+
+  if (target === "zh" || target === "zh-Hant") {
+    if (cyr >= 2 && cyr >= latin) return "ru";
+    if (kana >= 2) return "ja";
+    if (hangul >= 2) return "ko";
+    if (latin >= 2) return "en";
+    if (cjk > 0 && latin === 0 && cyr === 0 && kana === 0 && hangul === 0) return target;
+    return "en";
+  }
+  if (cyr >= 2 && cyr >= latin && target !== "ru") return "ru";
+  if (kana >= 2 && target !== "ja") return "ja";
+  if (hangul >= 2 && target !== "ko") return "ko";
+  if (cjk >= 2 && !target.startsWith("zh")) return "zh";
   return target.startsWith("en") ? "zh" : "en";
 }
 
-async function translateWithBrowserLocal(texts, targetLang) {
+function withLocalTimeout(promise, ms, msg) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(msg || "本地离线翻译响应超时")), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+async function translateWithBrowserLocal(texts, targetLang, allowRescue = true) {
   const Api = (typeof self !== "undefined" && self.Translator) || null;
   if (!Api || typeof Api.create !== "function") {
     throw new Error("当前浏览器暂不支持内置离线翻译（需 Chrome 138+），建议切换 Google 网页");
   }
   const target = targetLang === "zh-CN" ? "zh" : targetLang === "zh-TW" ? "zh-Hant" : targetLang;
-  const source = detectSimpleSourceLang(texts.join(" "), target);
-  if (source === target) return texts.slice();
-  const key = `${source}->${target}`;
-  let tr = browserTranslatorCache.get(key);
-  if (!tr) {
-    tr = await Api.create({ sourceLanguage: source, targetLanguage: target });
-    browserTranslatorCache.set(key, tr);
+  const out = new Array(texts.length);
+  const rescueIdx = [];
+
+  for (let i = 0; i < texts.length; i++) {
+    const t = texts[i];
+    const source = detectItemSourceLang(t, target);
+    if (source === target) {
+      out[i] = t;
+      continue;
+    }
+    const key = `${source}->${target}`;
+    let tr = browserTranslatorCache.get(key);
+    if (!tr) {
+      tr = await withLocalTimeout(
+        Api.create({ sourceLanguage: source, targetLanguage: target }),
+        7000,
+        "本地离线模型加载超时"
+      );
+      browserTranslatorCache.set(key, tr);
+    }
+    const res = await withLocalTimeout(tr.translate(t), 5000, "本地离线翻译超时");
+    const trimmedRes = String(res || "").trim();
+    const trimmedSrc = String(t || "").trim();
+    const latinCount = (trimmedSrc.match(/[A-Za-z]/g) || []).length;
+    const unchangedForeign =
+      (target === "zh" || target === "zh-Hant") &&
+      latinCount >= 4 &&
+      trimmedRes.toLowerCase() === trimmedSrc.toLowerCase();
+    const mangledSingleChar =
+      (target === "zh" || target === "zh-Hant") &&
+      latinCount >= 9 &&
+      trimmedRes.length === 1;
+    if (allowRescue && (unchangedForeign || mangledSingleChar)) {
+      rescueIdx.push(i);
+    }
+    out[i] = res || t;
   }
-  const out = [];
-  for (const t of texts) out.push(await tr.translate(t));
+
+  if (rescueIdx.length > 0 && allowRescue) {
+    try {
+      const rescued = await translateWithGoogle(
+        rescueIdx.map((idx) => texts[idx]),
+        targetLang
+      );
+      rescueIdx.forEach((idx, j) => {
+        if (rescued[j]) out[idx] = rescued[j];
+      });
+    } catch {}
+  }
   return out;
 }
 
@@ -959,7 +1030,7 @@ async function handleTranslateBatch(texts, options = {}) {
       }
     } else if (settings.engine === "browser") {
       try {
-        translated = await translateWithBrowserLocal(pendingTexts, settings.targetLang);
+        translated = await translateWithBrowserLocal(pendingTexts, settings.targetLang, !noFallback);
       } catch (err) {
         if (noFallback) throw err;
         engineUsed = "google-fallback";
@@ -970,7 +1041,7 @@ async function handleTranslateBatch(texts, options = {}) {
         { name: "google-c5", fn: () => translateWithGoogleClient5(pendingTexts, settings.targetLang) },
         { name: "google", fn: () => translateWithGoogle(pendingTexts, settings.targetLang) },
         { name: "edge-free", fn: () => translateWithEdgeFree(pendingTexts, settings.targetLang) },
-        { name: "browser", fn: () => translateWithBrowserLocal(pendingTexts, settings.targetLang) },
+        { name: "browser", fn: () => translateWithBrowserLocal(pendingTexts, settings.targetLang, false) },
         { name: "pollinations", fn: () => translateWithPollinations(pendingTexts, settings, glossaryMap) }
       ];
       if (noFallback) {
@@ -1083,7 +1154,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     controlTabTranslation(tabId, message.action || "toggle", {
       settings: message.settings,
-      showToast: message.showToast
+      showToast: message.showToast,
+      tabUrl: message.tabUrl || sender.tab?.url || ""
     })
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, error: err?.message || String(err) }));

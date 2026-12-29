@@ -44,6 +44,8 @@
   let flushTimer = null;
   let mutTimer = null;
   let scrollSweepTimer = null;
+  let scrollSettleTimer = null;
+  let attrSweepTimer = null;
   let fadeRecheckTimer = null;
   let spaClickTimer = null;
   let xSweepInterval = null;
@@ -252,13 +254,23 @@
     if (!isActive || fadeRecheckTimer) return;
     fadeRecheckTimer = setTimeout(() => {
       fadeRecheckTimer = null;
-      if (isActive) rescan();
-    }, 380);
+      if (isActive) sweepViewport();
+    }, 420);
+  }
+
+  function scheduleViewportSweep(delay = 180) {
+    if (!isActive) return;
+    if (attrSweepTimer) return;
+    attrSweepTimer = setTimeout(() => {
+      attrSweepTimer = null;
+      if (isActive) sweepViewport();
+    }, delay);
   }
 
   const BI_STYLE_TEXT =
     `@keyframes dpBiGlideIn{0%{opacity:0;transform:translateY(6px) scale(.992);filter:blur(2.5px)}100%{opacity:.92;transform:translateY(0) scale(1);filter:blur(0)}}` +
     `@keyframes dpBiInlinePop{0%{opacity:0;filter:blur(1.5px)}100%{opacity:.8;filter:blur(0)}}` +
+    `.dp-unclamp{display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;overflow:visible!important}` +
     `.dp-bi-tag{font-style:normal!important;text-transform:none!important;text-decoration:none!important;letter-spacing:.01em;user-select:text}` +
     `.dp-bi-tag.dp-bi-block{display:block;margin:6px 0 3px;padding:0;background:none;border:none;color:inherit;font-size:.94em;font-weight:400;line-height:1.64;white-space:pre-wrap;word-break:break-word;opacity:.92;animation:dpBiGlideIn .34s cubic-bezier(.22,1,.36,1) both}` +
     `.dp-bi-tag.dp-x-trans{display:block;margin:7px 0 4px;padding:5px 0 5px 11px;border-left:2.5px solid rgba(29,155,240,.56);border-radius:2px;color:inherit;font-size:.95em;font-weight:400;line-height:1.62;white-space:pre-wrap;word-break:break-word;opacity:.94;animation:dpBiGlideIn .34s cubic-bezier(.22,1,.36,1) both}` +
@@ -354,9 +366,15 @@
         return true;
       }
       if (st.opacity === "0") {
-        if (isActive && !fadeCheckedEls.has(el) && el.textContent && el.textContent.trim().length >= 2) {
-          fadeCheckedEls.add(el);
-          scheduleFadeRecheck();
+        if (isActive && el.textContent && el.textContent.trim().length >= 2) {
+          if (intersectionObserver && !observedElements.has(el)) {
+            observedElements.add(el);
+            try { intersectionObserver.observe(el); } catch {}
+          }
+          if (!fadeCheckedEls.has(el)) {
+            fadeCheckedEls.add(el);
+            scheduleFadeRecheck();
+          }
         }
         return true;
       }
@@ -522,6 +540,7 @@
     }
     blockTransMap.delete(el);
     translatedBlocks.delete(el);
+    el?.classList?.remove?.("dp-unclamp");
     if (el?.dataset) delete el.dataset.dpOrig;
   }
 
@@ -869,6 +888,15 @@
     }
 
     const inline = shouldUseInlineBilingual(el, orig);
+    if (!inline) {
+      try {
+        const st = window.getComputedStyle(el);
+        const clamped =
+          (st.webkitLineClamp && st.webkitLineClamp !== "none" && Number(st.webkitLineClamp) > 0) ||
+          (st.display === "-webkit-box" && (st.overflow === "hidden" || st.overflowY === "hidden"));
+        if (clamped) el.classList.add("dp-unclamp");
+      } catch {}
+    }
     const cls = inline ? "dp-bi-tag dp-bi-inline" : "dp-bi-tag dp-bi-block";
     const text = inline ? ` · ${t}` : t;
     const existing = blockTransMap.get(el) || el.querySelector(":scope > .dp-bi-tag");
@@ -1094,7 +1122,9 @@
     failedEntries.delete(orig);
     (nodes || []).forEach((n) => applyNode(n, trans));
     (blocks || []).forEach((b) => {
-      if (b?.isConnected && getBlockText(b) === orig) applyBlock(b, trans);
+      if (!b?.isConnected) return;
+      if (getBlockText(b) === orig) applyBlock(b, trans);
+      else if (!translatedBlocks.has(b)) enqueueBlocks([b], true, false);
     });
     (placeholders || []).forEach((p) => applyPlaceholder(p, trans));
   }
@@ -1239,9 +1269,9 @@
     return count;
   }
 
-  // X.com 视口强力巡检：捕捞虚拟滚动延迟显示（opacity:0/height:0 -> 显示）、展开长推、路由切换与孤儿节点
-  function sweepXViewport() {
-    if (!isActive || !isXSite() || !document.body) return;
+  // 全站视口巡检：捕捞懒加载、滚动渐显（opacity:0 -> 1）、虚拟滚动、水合延迟渲染与 SPA 路由切换
+  function sweepViewport() {
+    if (!isActive || !document.body) return;
     reapOrphanedTrans();
 
     if (window.location.href !== lastHref) {
@@ -1250,20 +1280,31 @@
     }
 
     const isBi = currentSettings?.displayMode === "bilingual";
-    if (isBi) {
-      const xBlocks = collectXPriorityBlocks(document.body);
-      const visibleX = xBlocks.filter((el) => isNearViewport(el));
-      if (visibleX.length) enqueueBlocks(visibleX, false, true);
-    } else {
+    if (isXSite()) {
       const xBlocks = collectXPriorityBlocks(document.body).filter((el) => isNearViewport(el));
-      const nodes = [];
-      for (const el of xBlocks) nodes.push(...collectTextNodes(el));
-      if (nodes.length) enqueueNodes(nodes, false);
+      if (isBi) {
+        if (xBlocks.length) enqueueBlocks(xBlocks, false, true);
+      } else {
+        const nodes = [];
+        for (const el of xBlocks) nodes.push(...collectTextNodes(el));
+        if (nodes.length) enqueueNodes(nodes, false);
+      }
+      return;
+    }
+
+    if (isBi) {
+      const visibleBlocks = collectBilingualBlocks(document.body, false).filter((el) => isNearViewport(el));
+      if (visibleBlocks.length) enqueueBlocks(visibleBlocks, false, true);
+    } else {
+      const visibleNodes = collectTextNodes(document.body).filter(
+        (n) => n.parentElement && isNearViewport(n.parentElement)
+      );
+      if (visibleNodes.length) enqueueNodes(visibleNodes, false);
     }
   }
 
   function watchTextChanges() {
-    return isXSite() || currentSettings?.displayMode === "bilingual";
+    return true;
   }
 
   function flushMutationQueue() {
@@ -1322,16 +1363,22 @@
           const isBi = currentSettings?.displayMode === "bilingual";
           const vn = [];
           const vb = [];
+          let needDelayedRecheck = false;
           for (const e of entries) {
             if (e.isIntersecting) {
               intersectionObserver.unobserve(e.target);
               observedElements.delete(e.target);
-              if (isBi) vb.push(e.target);
+              if (isElementHidden(e.target)) {
+                needDelayedRecheck = true;
+                continue;
+              }
+              if (isBi) vb.push(...collectBilingualBlocks(e.target, false));
               else vn.push(...collectTextNodes(e.target));
             }
           }
-          if (vb.length) enqueueBlocks(vb, false);
+          if (vb.length) enqueueBlocks(vb, false, true);
           if (vn.length) enqueueNodes(vn, false);
+          if (needDelayedRecheck) scheduleViewportSweep(420);
         },
         { rootMargin: "700px 0px" }
       );
@@ -1356,6 +1403,16 @@
             }
           } else if (m.type === "characterData" && m.target) {
             mutQueue.add(m.target);
+          } else if (m.type === "attributes" && m.target?.nodeType === Node.ELEMENT_NODE) {
+            const el = m.target;
+            if (
+              el.id !== "dualpage-ui-host" &&
+              !el.classList?.contains("dp-bi-tag") &&
+              !translatedBlocks.has(el) &&
+              isNearViewport(el)
+            ) {
+              scheduleViewportSweep(260);
+            }
           }
         }
         if (mutQueue.size && !mutTimer) {
@@ -1365,7 +1422,9 @@
       mutationObserver.observe(document.body, {
         childList: true,
         subtree: true,
-        characterData: watchTextChanges()
+        characterData: watchTextChanges(),
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden", "aria-hidden"]
       });
     }
 
@@ -1390,25 +1449,27 @@
       document.addEventListener("click", spaClickHandler, { passive: true, capture: true });
     }
 
-    if (isXSite()) {
-      if (!scrollHandler) {
-        scrollHandler = () => {
-          if (!isActive) return;
-          xDirty = true;
-          clearTimeout(scrollSweepTimer);
-          scrollSweepTimer = setTimeout(sweepXViewport, 150);
-        };
-        window.addEventListener("scroll", scrollHandler, { passive: true });
-      }
-      if (!xSweepInterval) {
-        xSweepInterval = setInterval(() => {
-          if (document.hidden) return; // 后台标签页不巡检
-          if (!xDirty && ++xIdleTicks < 4) return; // 静止时每 ~3.6s 兜底一次
-          xDirty = false;
-          xIdleTicks = 0;
-          sweepXViewport();
-        }, 900);
-      }
+    if (!scrollHandler) {
+      scrollHandler = () => {
+        if (!isActive) return;
+        xDirty = true;
+        clearTimeout(scrollSweepTimer);
+        scrollSweepTimer = setTimeout(sweepViewport, 150);
+        clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = setTimeout(sweepViewport, 560);
+      };
+      window.addEventListener("scroll", scrollHandler, { passive: true });
+      window.addEventListener("resize", scrollHandler, { passive: true });
+    }
+
+    if (isXSite() && !xSweepInterval) {
+      xSweepInterval = setInterval(() => {
+        if (document.hidden) return; // 后台标签页不巡检
+        if (!xDirty && ++xIdleTicks < 4) return; // 静止时每 ~3.6s 兜底一次
+        xDirty = false;
+        xIdleTicks = 0;
+        sweepViewport();
+      }, 900);
     }
   }
 
@@ -1421,6 +1482,10 @@
     mutTimer = null;
     clearTimeout(scrollSweepTimer);
     scrollSweepTimer = null;
+    clearTimeout(scrollSettleTimer);
+    scrollSettleTimer = null;
+    clearTimeout(attrSweepTimer);
+    attrSweepTimer = null;
     clearTimeout(fadeRecheckTimer);
     fadeRecheckTimer = null;
     clearTimeout(spaClickTimer);
@@ -1431,6 +1496,7 @@
     }
     if (scrollHandler) {
       window.removeEventListener("scroll", scrollHandler);
+      window.removeEventListener("resize", scrollHandler);
       scrollHandler = null;
     }
     if (popstateHandler) {
@@ -1464,6 +1530,7 @@
     }
     translatedNodes.clear();
     for (const el of translatedBlocks) {
+      el?.classList?.remove?.("dp-unclamp");
       if (el?.dataset) delete el.dataset.dpOrig;
       blockTransMap.delete(el);
     }
