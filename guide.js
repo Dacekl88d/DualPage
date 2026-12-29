@@ -112,15 +112,101 @@
     heroKeycapBtn.addEventListener('click', () => {
       heroKeycapBtn.classList.add('is-pressed');
       setTimeout(() => heroKeycapBtn.classList.remove('is-pressed'), 180);
-      const statementEl = document.getElementById('statement');
-      if (statementEl) {
-        statementEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
-        setTimeout(() => {
-          toggleMiniCard(true);
-          restartAutoDemo();
-        }, 420);
+      setHeroBeat(heroBeatOrder[heroBeatIdx] === 'bilingual' ? 'idle' : 'bilingual', true);
+    });
+  }
+
+  /* ---------- 1c. Notion-Style 4-Beat Hero Cinema Director ---------- */
+  const notionStage = document.getElementById('notionStage');
+  const stageBeatTag = document.getElementById('stageBeatTag');
+  const stageCapsuleText = document.getElementById('stageCapsuleText');
+  const stageCursor = document.getElementById('stageCursor');
+  const stagePauseBtn = document.getElementById('stagePauseBtn');
+  const dockBtns = Array.from(document.querySelectorAll('[data-beat-btn]'));
+
+  const heroBeatOrder = ['idle', 'bilingual', 'selection', 'popup'];
+  const beatMeta = {
+    idle: { tag: '准备就绪 · 原网页', capsule: '翻译', duration: 2100 },
+    bilingual: { tag: '双语对照 · 代码块已保护', capsule: '原文', duration: 3600 },
+    selection: { tag: '划词即译 · 轻盈气泡', capsule: '原文', duration: 3400 },
+    popup: { tag: '圆角弹窗 · 网页视频嗅探', capsule: '原文', duration: 3800 },
+  };
+  let heroBeatIdx = 0;
+  let heroPaused = false;
+  let heroBeatTimer = null;
+
+  function triggerCursorClick() {
+    if (!stageCursor || prefersReduced) return;
+    stageCursor.classList.remove('is-clicking');
+    void stageCursor.offsetWidth;
+    stageCursor.classList.add('is-clicking');
+  }
+
+  function setHeroBeat(beat, fromUser) {
+    if (!notionStage) return;
+    const idx = heroBeatOrder.indexOf(beat);
+    if (idx !== -1) heroBeatIdx = idx;
+    notionStage.setAttribute('data-beat', beat);
+
+    const meta = beatMeta[beat] || beatMeta.idle;
+    if (stageBeatTag) stageBeatTag.textContent = meta.tag;
+    if (stageCapsuleText) stageCapsuleText.textContent = meta.capsule;
+    dockBtns.forEach((b) =>
+      b.classList.toggle('is-active', b.getAttribute('data-beat-btn') === beat)
+    );
+
+    if (beat !== 'idle') {
+      setTimeout(triggerCursorClick, 560);
+    }
+
+    if (fromUser && !heroPaused) {
+      scheduleNextBeat();
+    }
+  }
+
+  function scheduleNextBeat() {
+    clearTimeout(heroBeatTimer);
+    if (heroPaused || prefersReduced || !notionStage) return;
+    const curBeat = heroBeatOrder[heroBeatIdx];
+    const wait = (beatMeta[curBeat] && beatMeta[curBeat].duration) || 3200;
+    heroBeatTimer = setTimeout(() => {
+      const heroEl = document.getElementById('hero');
+      if (heroEl && heroEl.getBoundingClientRect().bottom < 120) {
+        scheduleNextBeat();
+        return;
+      }
+      const nextIdx = (heroBeatIdx + 1) % heroBeatOrder.length;
+      setHeroBeat(heroBeatOrder[nextIdx], false);
+      scheduleNextBeat();
+    }, wait);
+  }
+
+  dockBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setHeroBeat(btn.getAttribute('data-beat-btn'), true);
+    });
+  });
+
+  if (stagePauseBtn) {
+    stagePauseBtn.addEventListener('click', () => {
+      heroPaused = !heroPaused;
+      stagePauseBtn.textContent = heroPaused ? '▶' : '❚❚';
+      stagePauseBtn.setAttribute('aria-label', heroPaused ? '继续演示动画' : '暂停演示动画');
+      if (heroPaused) {
+        clearTimeout(heroBeatTimer);
+      } else {
+        scheduleNextBeat();
       }
     });
+  }
+
+  if (notionStage) {
+    if (prefersReduced) {
+      setHeroBeat('bilingual', false);
+    } else {
+      setHeroBeat('idle', false);
+      scheduleNextBeat();
+    }
   }
 
   /* ---------- 2. Bilingual Copy Toggle ---------- */
@@ -462,8 +548,16 @@
   window.addEventListener('keydown', (e) => {
     if (e.altKey && (e.key === 't' || e.key === 'T')) {
       e.preventDefault();
-      toggleMiniCard(true);
-      restartAutoDemo();
+      if (activeScreenIdx === 0 && notionStage) {
+        if (heroKeycapBtn) {
+          heroKeycapBtn.classList.add('is-pressed');
+          setTimeout(() => heroKeycapBtn.classList.remove('is-pressed'), 180);
+        }
+        setHeroBeat(heroBeatOrder[heroBeatIdx] === 'bilingual' ? 'idle' : 'bilingual', true);
+      } else {
+        toggleMiniCard(true);
+        restartAutoDemo();
+      }
       return;
     }
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
