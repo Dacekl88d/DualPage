@@ -1,2292 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DualPage — 双面阅读，如原生般自然</title>
-  <link rel="icon" type="image/png" href="icons/icon48.png" />
-  <style>
-    :root {
-      --bg: #ffffff;
-      --bg-soft: #f6f9fd;
-      --bg-ice: #f1f6fe;
-      --ink: #0f172a;
-      --ink-2: #4b596d;
-      --ink-muted: #94a3b8;
-      --obsidian: #101319;
-      --accent: #0a84ff;
-      --accent-soft: #eaf4ff;
-      --line: rgba(15, 23, 42, 0.08);
-      --glass-bg: rgba(255, 255, 255, 0.74);
-      --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.045);
-      --shadow-md: 0 20px 50px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 32px 76px rgba(15, 23, 42, 0.16);
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
-      --nav-h: 68px;
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #070a10;
-      --bg-soft: #0d111a;
-      --bg-ice: #131826;
-      --ink: #f8fafc;
-      --ink-2: #a8b5c8;
-      --ink-muted: #64748b;
-      --obsidian: #151a24;
-      --accent: #38a3ff;
-      --accent-soft: rgba(56, 163, 255, 0.16);
-      --line: rgba(255, 255, 255, 0.09);
-      --glass-bg: rgba(10, 14, 22, 0.72);
-      --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 20px 50px rgba(0, 0, 0, 0.42);
-      --shadow-lg: 0 32px 76px rgba(0, 0, 0, 0.58);
-    }
-
-    @view-transition {
-      navigation: auto;
-    }
-    ::view-transition-old(root) {
-      animation: pageOut 0.28s var(--ease-apple) both;
-    }
-    ::view-transition-new(root) {
-      animation: pageIn 0.36s var(--ease-apple) both;
-    }
-    @keyframes pageOut {
-      from { opacity: 1; transform: translateY(0); }
-      to { opacity: 0; transform: translateY(-8px); }
-    }
-    @keyframes pageIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
-      background: var(--bg);
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      overflow-x: clip;
-      transition: background 0.35s ease, color 0.3s ease;
-    }
-    main {
-      animation: mainSoftIn 0.34s var(--ease-apple) both;
-      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
-    }
-    body.is-page-leaving main {
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-    }
-    @keyframes mainSoftIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; }
-    a:focus-visible, button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    .container {
-      width: min(90vw, 1300px);
-      margin: 0 auto;
-    }
-
-    /* 顶部极细滚动进度条 */
-    .scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 2.5px;
-      width: 100%;
-      background: linear-gradient(90deg, #38a3ff 0%, #0a84ff 60%, #6366f1 100%);
-      transform-origin: left center;
-      transform: scaleX(0);
-      z-index: 80;
-      pointer-events: none;
-      transition: transform 0.12s linear;
-    }
-
-    /* ================= 1. 固定悬浮玻璃导航 ================= */
-    .topbar-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 60;
-      view-transition-name: dualpage-topbar;
-      background: transparent;
-      border-bottom: 1px solid transparent;
-      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
-    }
-    .topbar-wrap.is-scrolled {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
-      border-bottom-color: var(--line);
-      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.05);
-    }
-    :root[data-theme="dark"] .topbar-wrap.is-scrolled {
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: var(--nav-h);
-      gap: 24px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      transition: transform 0.4s var(--ease-spring);
-    }
-    .brand-mark .logo-back,
-    .brand-mark .logo-front {
-      transition: transform 0.45s var(--ease-apple);
-    }
-    .brand-mark .logo-back {
-      animation: logoUnfoldBack 0.72s var(--ease-apple) 0.04s both;
-    }
-    .brand-mark .logo-front {
-      animation: logoUnfoldFront 0.72s var(--ease-apple) 0.04s both;
-    }
-    .brand:hover .brand-mark .logo-back { transform: translate(3px, 2px); }
-    .brand:hover .brand-mark .logo-front { transform: translate(-2.5px, -2px); }
-    .brand:active { transform: scale(0.98); }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink-2);
-    }
-    .nav-links a {
-      position: relative;
-      padding: 7px 13px;
-      border-radius: 999px;
-      white-space: nowrap;
-      transition: color 0.22s var(--ease-apple), background 0.22s var(--ease-apple), transform 0.22s var(--ease-apple);
-    }
-    .nav-links a:hover {
-      color: var(--ink);
-      background: rgba(15, 23, 42, 0.055);
-      transform: translateY(-1px);
-    }
-    .nav-links a:active {
-      transform: scale(0.96);
-    }
-    .nav-links a.is-current {
-      color: var(--ink);
-      background: rgba(15, 23, 42, 0.08);
-    }
-    :root[data-theme="dark"] .nav-links a:hover {
-      background: rgba(255, 255, 255, 0.07);
-    }
-    :root[data-theme="dark"] .nav-links a.is-current {
-      background: rgba(255, 255, 255, 0.12);
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .icon-btn {
-      height: 36px;
-      min-width: 36px;
-      padding: 0 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.24s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
-    }
-    .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
-    .icon-btn:active { transform: scale(0.94); }
-    .nav-cta {
-      height: 38px;
-      padding: 0 20px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: var(--bg);
-      font-size: 13.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      transition: transform 0.24s var(--ease-apple), box-shadow 0.24s ease;
-    }
-    .nav-cta:hover {
-      transform: translateY(-1.5px) scale(1.02);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
-    }
-    .nav-cta:active { transform: scale(0.96); }
-
-    /* ================= 右侧极简分幕进度条（一页一画面指示器） ================= */
-    .chapter-rail {
-      position: fixed;
-      right: 24px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 55;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-    }
-    .rail-dot {
-      position: relative;
-      width: 24px;
-      height: 24px;
-      display: grid;
-      place-items: center;
-    }
-    .rail-dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--ink-muted);
-      opacity: 0.45;
-      transition: height 0.35s var(--ease-spring), width 0.35s var(--ease-spring), background 0.3s ease, opacity 0.3s ease;
-    }
-    .rail-dot:hover::before {
-      opacity: 0.9;
-      background: var(--ink);
-    }
-    .rail-dot.is-active::before {
-      width: 7px;
-      height: 24px;
-      background: var(--accent);
-      opacity: 1;
-    }
-    .rail-label {
-      position: absolute;
-      right: 30px;
-      white-space: nowrap;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--obsidian);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateX(6px);
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s var(--ease-apple);
-    }
-    .rail-dot:hover .rail-label {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    /* ================= 通用：整屏一画面舞台（柔和渐入渐出，取消生硬卡顿吸附） ================= */
-    .screen {
-      position: relative;
-      min-height: 100svh;
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: calc(var(--nav-h) + 32px) 0 56px;
-      overflow: hidden;
-    }
-    .screen > .container,
-    .screen > .install-stage {
-      transform: translate3d(0, var(--sc-y, 0px), 0) scale(var(--sc-scale, 1));
-      opacity: var(--sc-opacity, 1);
-      will-change: transform, opacity;
-      transform-origin: center center;
-    }
-
-    /* 入场统一使用 cubic-bezier(0.22, 1, 0.36, 1)，每屏元素按严格 0.08s 间隔依次浮入 */
-    .screen [data-anim] {
-      opacity: 0;
-      will-change: transform, opacity;
-      transition:
-        opacity 0.68s var(--ease-apple),
-        transform 0.72s var(--ease-apple);
-    }
-    .screen [data-anim="rise"] {
-      transform: translateY(28px);
-    }
-    .screen [data-anim="rise-lg"] {
-      transform: translateY(36px) scale(0.98);
-    }
-    .screen [data-anim="slide-left"] {
-      transform: translateX(-30px);
-    }
-    .screen [data-anim="slide-right"] {
-      transform: translateX(30px);
-    }
-    .screen [data-anim="pop"] {
-      transform: translateY(18px) scale(0.92);
-    }
-    .screen [data-anim="swing"] {
-      transform: translateY(32px) rotate(-6deg) scale(0.96);
-    }
-
-    .screen.is-inview [data-anim] {
-      opacity: 1;
-      transform: none;
-    }
-    .screen.is-inview [data-anim="swing"] {
-      transform: translateY(var(--quote-drift, 0px)) rotate(-2.4deg) scale(1);
-    }
-
-    /* 严格 0.08s 等距阶梯入场 */
-    .screen [data-delay="0"] { transition-delay: 0s; }
-    .screen [data-delay="1"] { transition-delay: 0.08s; }
-    .screen [data-delay="2"] { transition-delay: 0.16s; }
-    .screen [data-delay="3"] { transition-delay: 0.24s; }
-    .screen [data-delay="4"] { transition-delay: 0.32s; }
-    .screen [data-delay="5"] { transition-delay: 0.40s; }
-    .screen [data-delay="6"] { transition-delay: 0.48s; }
-
-    /* 遮罩文字逐行升起（同源 cubic-bezier + 0.08s 节奏） */
-    .line-mask {
-      display: inline-block;
-      overflow: hidden;
-      vertical-align: bottom;
-      padding: 0.12em 0.18em 0.24em;
-      margin: -0.12em -0.18em -0.24em;
-    }
-    .line-inner {
-      display: inline-block;
-      transform: translateY(112%);
-      opacity: 0;
-      transition: transform 0.72s var(--ease-apple), opacity 0.56s var(--ease-apple);
-    }
-    .screen.is-inview .line-inner {
-      transform: translateY(0);
-      opacity: 1;
-      transition-delay: 0.08s;
-    }
-    .screen.is-inview .line-mask.l2 .line-inner { transition-delay: 0.16s; }
-
-    /* ================= 第 1 屏：Hero（整屏留白 + 天空蓝呼吸光晕） ================= */
-    .screen-hero {
-      text-align: center;
-      justify-content: space-between;
-      padding-top: calc(var(--nav-h) + 48px);
-      padding-bottom: 36px;
-      background:
-        radial-gradient(88% 72% at 50% -10%, rgba(154, 211, 255, 0.58) 0%, rgba(208, 234, 255, 0.30) 44%, rgba(246, 250, 255, 0.06) 76%, transparent 100%),
-        linear-gradient(180deg, #ecf6ff 0%, #f8fbff 54%, var(--bg) 100%);
-    }
-    :root[data-theme="dark"] .screen-hero {
-      background:
-        radial-gradient(82% 68% at 50% -10%, rgba(56, 163, 255, 0.24) 0%, rgba(56, 163, 255, 0.07) 48%, transparent 100%),
-        linear-gradient(180deg, #0b1324 0%, var(--bg) 100%);
-    }
-    .hero-aurora {
-      position: absolute;
-      inset: -18% -12% auto -12%;
-      height: 82%;
-      background:
-        radial-gradient(36% 52% at 34% 24%, rgba(106, 198, 255, 0.32) 0%, transparent 72%),
-        radial-gradient(38% 54% at 68% 18%, rgba(147, 197, 253, 0.28) 0%, transparent 72%);
-      pointer-events: none;
-      animation: auroraFloat 11s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    :root[data-theme="dark"] .hero-aurora {
-      background:
-        radial-gradient(36% 52% at 34% 24%, rgba(56, 163, 255, 0.20) 0%, transparent 72%),
-        radial-gradient(38% 54% at 68% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 72%);
-    }
-    .hero-grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(10, 132, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(10, 132, 255, 0.055) 1px, transparent 1px);
-      background-size: 64px 64px;
-      -webkit-mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
-      mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 1.2s ease;
-    }
-    .screen-hero.is-inview .hero-grid-bg { opacity: 1; }
-    :root[data-theme="dark"] .hero-grid-bg {
-      background-image:
-        linear-gradient(to right, rgba(56, 163, 255, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 163, 255, 0.08) 1px, transparent 1px);
-    }
-    .hero-cursor-glow {
-      position: absolute;
-      width: 520px;
-      height: 520px;
-      left: 50%;
-      top: 42%;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 163, 255, 0.16) 0%, rgba(125, 211, 252, 0.06) 42%, transparent 72%);
-      transform: translate(calc(-50% + var(--hx, 0px)), calc(-50% + var(--hy, 0px)));
-      pointer-events: none;
-      will-change: transform;
-      z-index: 1;
-    }
-    :root[data-theme="dark"] .hero-cursor-glow {
-      background: radial-gradient(circle, rgba(56, 163, 255, 0.14) 0%, rgba(99, 102, 241, 0.06) 44%, transparent 72%);
-    }
-    .hero-center {
-      position: relative;
-      z-index: 2;
-      margin: auto;
-      padding: 20px 0;
-    }
-    .hero-pill {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-      margin-bottom: 30px;
-    }
-    .hero-pill::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(108deg, transparent 22%, rgba(56, 163, 255, 0.22) 50%, transparent 78%);
-      transform: translateX(-130%);
-      pointer-events: none;
-    }
-    .screen-hero.is-inview .hero-pill::after {
-      animation: pillGlint 1.05s var(--ease-apple) 0.55s 1;
-    }
-    .hero-pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
-      animation: dotPulse 2.4s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-    .hero-pill-ver {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-
-    .hero-title {
-      font-size: clamp(46px, 5.8vw, 78px);
-      font-weight: 700;
-      line-height: 1.18;
-      letter-spacing: -0.036em;
-      max-width: 1020px;
-      margin: 0 auto 24px;
-    }
-    .hero-emphasis {
-      position: relative;
-      display: inline-block;
-      z-index: 0;
-    }
-    .hero-emphasis::after {
-      content: "";
-      position: absolute;
-      left: 1%;
-      right: 1%;
-      bottom: -0.04em;
-      height: 0.14em;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(56, 163, 255, 0.36) 0%, rgba(10, 132, 255, 0.22) 65%, rgba(99, 102, 241, 0.24) 100%);
-      transform: scaleX(0);
-      transform-origin: left center;
-      z-index: -1;
-      transition: transform 0.9s var(--ease-apple) 0.52s;
-    }
-    .screen-hero.is-inview .hero-emphasis::after {
-      transform: scaleX(1);
-    }
-    .inline-badge-blue {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: clamp(46px, 4.6vw, 62px);
-      height: clamp(46px, 4.6vw, 62px);
-      border-radius: 18px;
-      background: linear-gradient(145deg, #4db4ff 0%, #0a84ff 100%);
-      color: #ffffff;
-      vertical-align: middle;
-      margin: -8px 10px 0;
-      box-shadow: 0 14px 30px rgba(10, 132, 255, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.5);
-      transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(-6deg);
-      opacity: 0;
-      transition: transform 0.32s var(--ease-spring), box-shadow 0.3s ease;
-    }
-    .inline-badge-blue::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 21px;
-      border: 2px solid rgba(56, 163, 255, 0.52);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .screen-hero.is-inview .inline-badge-blue {
-      opacity: 1;
-      animation:
-        badgePopIn 0.68s var(--ease-apple) 0.16s both,
-        badgeFloatBlue 5.2s ease-in-out 0.9s infinite;
-    }
-    .screen-hero.is-inview .inline-badge-blue::after {
-      animation: badgeHalo 1.05s var(--ease-apple) 0.32s 1;
-    }
-    .inline-badge-blue:hover {
-      animation-play-state: paused;
-      transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(0deg) scale(1.10);
-      box-shadow: 0 18px 36px rgba(10, 132, 255, 0.42);
-    }
-    .inline-pill-amber {
-      display: inline-flex;
-      align-items: center;
-      padding: 7px 18px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #fb923c 0%, #f59e0b 100%);
-      color: #ffffff;
-      font-size: clamp(14px, 1.3vw, 17px);
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      vertical-align: middle;
-      margin: -8px 0 0 12px;
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      opacity: 0;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.24s var(--ease-apple), box-shadow 0.24s ease;
-    }
-    .screen-hero.is-inview .inline-pill-amber {
-      opacity: 1;
-      animation:
-        keycapLand 0.68s var(--ease-apple) 0.24s both,
-        badgeFloatAmber 6s ease-in-out 1.0s infinite;
-    }
-    .inline-pill-amber:hover {
-      animation-play-state: paused;
-      transform: rotate(0deg) scale(1.09);
-      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.38);
-    }
-    .inline-pill-amber.is-pressed {
-      transform: rotate(2deg) scale(0.92) translateY(2px) !important;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
-    }
-    .hero-sub {
-      font-size: clamp(16.5px, 1.45vw, 19.5px);
-      color: var(--ink-2);
-      max-width: 680px;
-      margin: 0 auto 38px;
-      line-height: 1.66;
-    }
-    .hero-ctas {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-    }
-    .btn-primary-pill {
-      position: relative;
-      overflow: hidden;
-      height: 56px;
-      padding: 0 28px 0 9px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: var(--bg);
-      font-size: 15.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
-      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
-    }
-    .btn-primary-pill::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -60%;
-      width: 48%;
-      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
-      transform: skewX(-20deg);
-      pointer-events: none;
-    }
-    .btn-primary-pill:hover::after {
-      animation: btnSheen 0.72s var(--ease-apple);
-    }
-    .btn-primary-pill:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
-    }
-    .btn-primary-pill:active { transform: translateY(0) scale(0.97); }
-    .btn-circle-arrow {
-      position: relative;
-      overflow: hidden;
-      width: 40px;
-      height: 40px;
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      font-size: 17px;
-      font-weight: 700;
-    }
-    .arrow-track {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 100%;
-      height: 100%;
-    }
-    .arrow-a,
-    .arrow-b {
-      position: absolute;
-      transition: transform 0.36s var(--ease-apple), opacity 0.28s ease;
-    }
-    .arrow-b {
-      transform: translateX(-140%);
-      opacity: 0;
-    }
-    .btn-primary-pill:hover .arrow-a {
-      transform: translateX(140%);
-      opacity: 0;
-    }
-    .btn-primary-pill:hover .arrow-b {
-      transform: translateX(0);
-      opacity: 1;
-    }
-    .btn-primary-pill.is-down .arrow-b {
-      transform: translateY(-140%);
-    }
-    .btn-primary-pill.is-down:hover .arrow-a {
-      transform: translateY(140%);
-    }
-    .btn-primary-pill.is-down:hover .arrow-b {
-      transform: translateY(0);
-    }
-
-    .btn-secondary-pill {
-      height: 56px;
-      padding: 0 28px;
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      font-size: 15.5px;
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
-      display: inline-flex;
-      align-items: center;
-      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.25s ease;
-    }
-    .btn-secondary-pill:hover {
-      transform: translateY(-2.5px) scale(1.015);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.28);
-    }
-    .btn-secondary-pill:active { transform: translateY(0) scale(0.97); }
-
-    .hero-bottom {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      padding-top: 24px;
-    }
-    .trusted-label {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: var(--ink-muted);
-      margin-bottom: 12px;
-    }
-    .trusted-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      color: var(--ink-2);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .trusted-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.55s var(--ease-apple), transform 0.3s var(--ease-apple), color 0.25s ease, border-color 0.25s ease;
-    }
-    .trusted-chip i {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0.72;
-      display: inline-block;
-    }
-    .trusted-sep {
-      width: 1px;
-      height: 16px;
-      background: var(--line);
-      margin: 0 4px;
-    }
-    .screen-hero.is-inview .trusted-chip { opacity: 1; transform: translateY(0); }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(1) { transition-delay: 0.40s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(2) { transition-delay: 0.46s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(3) { transition-delay: 0.52s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(4) { transition-delay: 0.58s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(5) { transition-delay: 0.64s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(6) { transition-delay: 0.70s; }
-    .trusted-chip:hover {
-      color: var(--ink);
-      border-color: rgba(10, 132, 255, 0.32);
-      transform: translateY(-2px);
-      transition-delay: 0s !important;
-    }
-
-    .scroll-cue {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      padding: 6px 14px;
-      border-radius: 999px;
-      transition: color 0.25s ease;
-    }
-    .scroll-cue:hover { color: var(--ink); }
-    .scroll-cue-arrow {
-      display: inline-block;
-      animation: cueBounce 2s ease-in-out infinite;
-    }
-
-    /* ================= 第 2 屏：理念宣言 + 实时双语交互卡 + 核心指标 ================= */
-    .screen-statement {
-      background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 92%, var(--bg-soft) 100%);
-    }
-    .editorial-grid {
-      display: grid;
-      grid-template-columns: 336px 1fr;
-      gap: clamp(36px, 5vw, 76px);
-      align-items: center;
-    }
-    .live-demo-card {
-      position: relative;
-      width: 336px;
-      min-height: 318px;
-      padding: 22px;
-      border-radius: 28px;
-      background: linear-gradient(155deg, #e5f3ff 0%, #f7fbff 56%, #ffffff 100%);
-      border: 1px solid rgba(10, 132, 255, 0.20);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      text-align: left;
-      overflow: hidden;
-      transition: transform 0.38s var(--ease-spring), box-shadow 0.38s ease, border-color 0.25s ease;
-    }
-    .live-demo-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 28px 60px rgba(10, 132, 255, 0.16);
-      border-color: rgba(10, 132, 255, 0.38);
-    }
-    .live-demo-card:active { transform: scale(0.98); }
-    :root[data-theme="dark"] .live-demo-card {
-      background: linear-gradient(155deg, #162642 0%, #0f1626 62%, #0c111c 100%);
-      border-color: rgba(56, 163, 255, 0.26);
-    }
-    .mini-reader-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
-    }
-    .mini-reader-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #38a3ff 0%, #0a84ff 100%);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 600;
-      box-shadow: 0 8px 18px rgba(10, 132, 255, 0.26);
-      transition: background 0.28s ease, box-shadow 0.28s ease, transform 0.28s var(--ease-spring);
-    }
-    .live-demo-card.is-original .mini-reader-pill {
-      background: var(--bg);
-      color: var(--ink-2);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-    .scan-beam {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(56, 163, 255, 0.24) 48%, rgba(255, 255, 255, 0.55) 52%, transparent 78%);
-      transform: translateX(-130%);
-      pointer-events: none;
-    }
-    .live-demo-card.is-sweeping .scan-beam {
-      animation: scanSweep 0.85s var(--ease-apple);
-    }
-    .mini-thumb-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .mini-dot-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #38a3ff 0%, #0a84ff 100%);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 8px 18px rgba(10, 132, 255, 0.28);
-      transition: transform 0.35s var(--ease-spring), background 0.25s ease;
-    }
-    .live-demo-card.is-original .mini-dot-badge {
-      background: linear-gradient(145deg, #64748b 0%, #475569 100%);
-      box-shadow: none;
-    }
-    .mini-kbd-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-    .mini-thumb-box {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-    .mini-line-en {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.45;
-    }
-    .mini-line-zh {
-      font-size: 14px;
-      color: var(--accent);
-      font-weight: 600;
-      margin-top: 8px;
-      line-height: 1.45;
-      max-height: 54px;
-      opacity: 1;
-      transform: translateY(0);
-      overflow: hidden;
-      transition: max-height 0.45s var(--ease-apple), opacity 0.35s ease, transform 0.45s var(--ease-apple), margin-top 0.45s var(--ease-apple);
-    }
-    .live-demo-card.is-original .mini-line-zh {
-      max-height: 0;
-      opacity: 0;
-      margin-top: 0;
-      transform: translateY(-6px);
-    }
-    .mini-hint {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .mini-live-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--accent);
-    }
-    .mini-live-dot::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: dotPulseBlue 2s ease-in-out infinite;
-    }
-
-    .editorial-quote {
-      font-size: clamp(30px, 3.4vw, 46px);
-      font-weight: 600;
-      line-height: 1.34;
-      letter-spacing: -0.028em;
-      color: var(--ink);
-      max-width: 860px;
-      margin-bottom: 44px;
-    }
-    .editorial-quote .muted {
-      color: var(--ink-muted);
-      transition: color 0.8s ease;
-    }
-
-    .metrics-block {
-      padding: 14px;
-      border-radius: 26px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      max-width: 660px;
-      width: 100%;
-    }
-    .metrics-pill-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 15px;
-      border-radius: 999px;
-      background: var(--obsidian);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-    .metrics-pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ade80;
-      animation: dotPulse 2.4s ease-in-out infinite;
-    }
-    .metrics-cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    .metric-card {
-      padding: 24px 26px;
-      border-radius: 20px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.32s var(--ease-spring), box-shadow 0.32s ease;
-    }
-    .metric-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
-    }
-    .metric-val {
-      font-size: clamp(40px, 4vw, 54px);
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      color: var(--ink);
-      margin-bottom: 10px;
-      font-variant-numeric: tabular-nums;
-    }
-    .metric-desc {
-      font-size: 14px;
-      color: var(--ink-2);
-      line-height: 1.5;
-    }
-
-    /* ================= 第 3 屏：核心能力（整屏 1 黑 2 白大卡 + 活态微组件） ================= */
-    .screen-capabilities {
-      background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-soft) 92%, var(--bg) 100%);
-    }
-    .section-head-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 28px;
-      margin-bottom: 48px;
-    }
-    .section-title-lg {
-      font-size: clamp(34px, 4vw, 52px);
-      font-weight: 700;
-      line-height: 1.16;
-      letter-spacing: -0.032em;
-    }
-    .section-sub-sm {
-      font-size: 16.5px;
-      color: var(--ink-2);
-      margin-top: 12px;
-      line-height: 1.58;
-    }
-    .inline-circle-amber {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #ffffff;
-      font-size: 20px;
-      vertical-align: middle;
-      margin: -6px 6px 0;
-      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
-      transition: transform 0.4s var(--ease-spring);
-    }
-    .inline-circle-amber:hover { transform: rotate(36deg) scale(1.1); }
-
-    .outline-pill-link {
-      height: 44px;
-      padding: 0 20px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      font-size: 14px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: var(--shadow-sm);
-      white-space: nowrap;
-      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
-    }
-    .outline-pill-link:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: var(--shadow-md);
-    }
-    .outline-pill-link:active { transform: scale(0.96); }
-
-    .services-layout {
-      display: block;
-    }
-    .services-cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-    .service-card {
-      position: relative;
-      border-radius: 28px;
-      padding: 32px;
-      min-height: 368px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      transition: transform 0.36s var(--ease-spring), box-shadow 0.36s ease, border-color 0.28s ease;
-    }
-    .service-card:hover { transform: translateY(-6px) scale(1.012); }
-    .service-card:active { transform: translateY(-2px) scale(0.99); }
-    .service-card.is-dark {
-      background: var(--obsidian);
-      color: #ffffff;
-      box-shadow: var(--shadow-lg);
-    }
-    .service-card.is-dark::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(280px circle at var(--mx, 80%) var(--my, 20%), rgba(56, 163, 255, 0.22), transparent 65%);
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-    }
-    .service-card.is-dark:hover::before { opacity: 1; }
-    .service-card.is-ice {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-    }
-    .service-card.is-ice:hover {
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.26);
-    }
-    .service-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 17px;
-      margin-bottom: 22px;
-      transition: transform 0.36s var(--ease-spring);
-    }
-    .service-card:hover .service-icon { transform: scale(1.1) rotate(-4deg); }
-    .icon-white { background: #ffffff; color: #111318; border-radius: 999px; }
-    .icon-sky { background: #e0f2fe; color: #0284c7; }
-    .icon-violet { background: #ede9fe; color: #7c3aed; }
-    :root[data-theme="dark"] .icon-sky { background: rgba(56, 163, 255, 0.18); color: #7dd3fc; }
-    :root[data-theme="dark"] .icon-violet { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
-
-    .service-card h3 {
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: -0.022em;
-      margin-bottom: 10px;
-    }
-    .service-card p {
-      font-size: 14.5px;
-      line-height: 1.62;
-    }
-    .service-card.is-dark p { color: rgba(255, 255, 255, 0.74); margin-bottom: 22px; }
-    .service-card.is-ice p { color: var(--ink-2); }
-
-    .chip-row { display: flex; flex-wrap: wrap; gap: 9px; }
-    .chip-white {
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #111318;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: transform 0.28s var(--ease-spring);
-    }
-    .service-card.is-dark:hover .chip-white { transform: translateY(-2px); }
-
-    /* 卡片 2 活态引擎节点脉动条 + 实时线路状态栏 */
-    .engine-chain {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin: 18px 0 12px;
-      flex-wrap: wrap;
-    }
-    .engine-node {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-      cursor: pointer;
-      transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s var(--ease-spring);
-    }
-    .engine-node:hover {
-      color: var(--ink);
-      border-color: rgba(10, 132, 255, 0.28);
-    }
-    .engine-node.is-lit {
-      background: var(--accent-soft);
-      border-color: rgba(10, 132, 255, 0.35);
-      color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .engine-live-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      border-radius: 14px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-      margin-bottom: 14px;
-    }
-    .engine-live-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--ink);
-    }
-    .engine-live-status::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-    }
-    .engine-live-ms {
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 卡片 3 迷你液态玻璃悬浮胶囊 + 视频嗅探条 */
-    .cap-dual-preview {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 18px 0 14px;
-    }
-    .mini-capsule-demo {
-      position: relative;
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 15px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 247, 255, 0.88));
-      border: 1px solid rgba(10, 132, 255, 0.24);
-      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink);
-      overflow: hidden;
-    }
-    :root[data-theme="dark"] .mini-capsule-demo {
-      background: linear-gradient(180deg, rgba(44, 52, 68, 0.88), rgba(26, 32, 44, 0.84));
-      border-color: rgba(56, 163, 255, 0.28);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
-    }
-    .mini-capsule-demo::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(105deg, transparent 22%, rgba(56, 163, 255, 0.24) 50%, transparent 78%);
-      transform: translateX(-120%);
-      animation: capsuleSheen 3.6s ease-in-out infinite;
-    }
-    .mini-capsule-demo > * { position: relative; z-index: 1; }
-    .capsule-sep {
-      width: 1px;
-      height: 13px;
-      background: var(--line);
-    }
-    .capsule-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .mini-video-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 13px;
-      border-radius: 14px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-    .mini-video-badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(124, 58, 237, 0.12);
-      color: #7c3aed;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    :root[data-theme="dark"] .mini-video-badge {
-      background: rgba(167, 139, 250, 0.18);
-      color: #c4b5fd;
-    }
-
-    /* ================= 第 4 屏：适用场景 + 底部体验条 ================= */
-    .screen-scenarios {
-      background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 92%, var(--bg-soft) 100%);
-      padding-top: calc(var(--nav-h) + 28px);
-      padding-bottom: 64px;
-    }
-    .inline-circle-violet {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
-      color: #ffffff;
-      font-size: 20px;
-      vertical-align: middle;
-      margin: -6px 6px 0;
-      transform: rotate(6deg);
-      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
-      transition: transform 0.4s var(--ease-spring);
-    }
-    .inline-circle-violet:hover { transform: rotate(-10deg) scale(1.1); }
-
-    .scenarios-stage {
-      position: relative;
-      margin-top: 34px;
-    }
-    .scenarios-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-    .scenario-card {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 16px 16px 24px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      transition: transform 0.36s var(--ease-spring), box-shadow 0.36s ease, border-color 0.25s ease;
-    }
-    .scenario-card:hover {
-      transform: translateY(-5px) scale(1.012);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.24);
-    }
-    .scenario-card:active { transform: translateY(-2px) scale(0.99); }
-    .scenario-visual {
-      position: relative;
-      height: 206px;
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .vis-sky { background: linear-gradient(145deg, #dff0ff 0%, #f4f9ff 100%); }
-    .vis-slate { background: linear-gradient(145deg, #edf2f7 0%, #f8fafc 100%); }
-    .vis-amber { background: linear-gradient(145deg, #fef2d2 0%, #fffcf2 100%); }
-    :root[data-theme="dark"] .vis-sky { background: linear-gradient(145deg, #12243d 0%, #0e1626 100%); }
-    :root[data-theme="dark"] .vis-slate { background: linear-gradient(145deg, #1b2434 0%, #111722 100%); }
-    :root[data-theme="dark"] .vis-amber { background: linear-gradient(145deg, #2a2112 0%, #161410 100%); }
-
-    .vis-check {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: #0a84ff;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 14px rgba(10, 132, 255, 0.32);
-      transform: scale(0);
-      transition: transform 0.52s var(--ease-apple);
-    }
-    .screen.is-inview .scenario-card:nth-child(1) .vis-check { transform: scale(1); transition-delay: 0.24s; }
-    .screen.is-inview .scenario-card:nth-child(2) .vis-check { transform: scale(1); transition-delay: 0.32s; }
-    .screen.is-inview .scenario-card:nth-child(3) .vis-check { transform: scale(1); transition-delay: 0.40s; }
-
-    .vis-kicker { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.04em; }
-    .vis-snippet {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 13px 15px;
-      transition: transform 0.35s var(--ease-apple);
-    }
-    .scenario-card:hover .vis-snippet { transform: translateY(-3px); }
-    .vis-line-en { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.45; }
-    .vis-line-zh { font-size: 13.5px; color: var(--accent); font-weight: 500; line-height: 1.45; margin-top: 4px; }
-    .vis-code {
-      background: #101319;
-      color: #e2e8f0;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .code-cursor {
-      display: inline-block;
-      width: 7px;
-      height: 14px;
-      background: #38a3ff;
-      border-radius: 1px;
-      animation: blinkCursor 1.1s steps(1) infinite;
-    }
-    .vis-pill-demo {
-      align-self: flex-start;
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #38a3ff, #0a84ff);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 22px rgba(10, 132, 255, 0.30);
-      animation: pillBreathe 3.4s ease-in-out infinite;
-    }
-    .vis-meta-chip {
-      align-self: flex-start;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 1px solid var(--line);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-    .scenario-meta { padding: 0 6px; }
-    .scenario-role-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-    .scenario-role { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
-    .scenario-try {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      opacity: 0;
-      transform: translateX(-4px);
-      transition: opacity 0.24s ease, transform 0.24s var(--ease-apple);
-    }
-    .scenario-card:hover .scenario-try {
-      opacity: 1;
-      transform: translateX(0);
-    }
-    .scenario-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
-    .scenario-foot { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
-
-    .scenario-banner {
-      margin-top: 22px;
-      padding: 20px 26px;
-      border-radius: 24px;
-      background: var(--obsidian);
-      color: #ffffff;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-      transition: transform 0.34s var(--ease-spring), box-shadow 0.34s ease;
-    }
-    .scenario-banner:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 32px 72px rgba(15, 23, 42, 0.22);
-    }
-    .scenario-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex: 1;
-      min-width: 260px;
-    }
-    .scenario-banner-tag {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(56, 163, 255, 0.18);
-      border: 1px solid rgba(56, 163, 255, 0.32);
-      color: #7dd3fc;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .scenario-banner-text {
-      font-size: 14px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.9);
-    }
-    .scenario-banner-cta {
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: #ffffff;
-      color: #101319;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: transform 0.24s var(--ease-apple), opacity 0.2s ease;
-    }
-    .scenario-banner-cta:hover { transform: translateY(-1px) scale(1.02); opacity: 0.94; }
-    .scenario-banner-cta:active { transform: scale(0.96); }
-
-    /* ================= 第 5 屏：30 秒本地安装 + 极简页脚（完整一屏） ================= */
-    .screen-install {
-      background: var(--bg-soft);
-      justify-content: space-between;
-      padding-bottom: 0;
-    }
-    .install-stage {
-      margin: auto;
-      padding: 28px 0 44px;
-    }
-    .install-card {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 32px;
-      padding: clamp(36px, 4.5vw, 58px) clamp(28px, 4vw, 56px);
-      box-shadow: var(--shadow-md);
-      text-align: center;
-    }
-    .install-card h2 {
-      font-size: clamp(32px, 3.8vw, 48px);
-      font-weight: 700;
-      letter-spacing: -0.032em;
-      margin-bottom: 12px;
-    }
-    .install-card-sub {
-      font-size: 16.5px;
-      color: var(--ink-2);
-      margin-bottom: 38px;
-    }
-    .install-steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-bottom: 38px;
-    }
-    .install-step {
-      padding: 26px 24px;
-      border-radius: 22px;
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      text-align: left;
-      transition: transform 0.34s var(--ease-spring), border-color 0.28s ease, box-shadow 0.3s ease;
-    }
-    .install-step:hover,
-    .install-step.is-pulse {
-      transform: translateY(-4px) scale(1.012);
-      border-color: rgba(10, 132, 255, 0.34);
-      box-shadow: var(--shadow-sm);
-    }
-    .install-step:active { transform: scale(0.985); }
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .install-step strong {
-      display: block;
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .install-step span {
-      font-size: 14.5px;
-      color: var(--ink-2);
-      line-height: 1.56;
-    }
-    .step-url-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 12px;
-    }
-    .copy-url-chip {
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      color: var(--ink-2);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      font-weight: 600;
-      transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-apple);
-    }
-    .copy-url-chip:hover {
-      color: var(--accent);
-      border-color: rgba(10, 132, 255, 0.36);
-      transform: translateY(-1px);
-    }
-    .copy-url-chip:active { transform: scale(0.95); }
-    .copy-url-chip.is-copied {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(10, 132, 255, 0.36);
-    }
-    .install-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .install-meta-note {
-      margin-top: 18px;
-      font-size: 13px;
-      color: var(--ink-muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .install-meta-note a {
-      color: var(--ink-2);
-      font-weight: 600;
-      border-bottom: 1px dashed var(--line);
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .install-meta-note a:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
-
-    footer {
-      width: 100%;
-      background: var(--obsidian);
-      color: rgba(255, 255, 255, 0.74);
-      padding: 28px 0;
-      font-size: 14px;
-    }
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .footer-brand svg { color: #ffffff; flex-shrink: 0; }
-    .footer-brand strong { color: #ffffff; }
-    .footer-links { display: flex; gap: 26px; }
-    .footer-links a { transition: color 0.2s ease; }
-    .footer-links a:hover { color: #ffffff; }
-
-    /* ================= 关键帧动效库 ================= */
-    @keyframes logoUnfoldBack {
-      from { opacity: 0; transform: translate(-8px, -6px) scale(0.85); }
-      to { opacity: 0.78; transform: translate(0, 0) scale(1); }
-    }
-    @keyframes logoUnfoldFront {
-      from { opacity: 0; transform: translate(6px, 6px) scale(0.85); }
-      to { opacity: 1; transform: translate(0, 0) scale(1); }
-    }
-    @keyframes starIgnite {
-      0% { opacity: 0; transform: scale(0.35) rotate(-18deg); }
-      65% { opacity: 1; transform: scale(1.22) rotate(4deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
-    @keyframes pillGlint {
-      from { transform: translateX(-130%); }
-      to { transform: translateX(130%); }
-    }
-    @keyframes badgePopIn {
-      0% { opacity: 0; transform: scale(0.35) rotate(-26deg); }
-      70% { opacity: 1; transform: scale(1.1) rotate(-3deg); }
-      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
-    }
-    @keyframes badgeHalo {
-      0% { opacity: 0.75; transform: scale(0.88); }
-      100% { opacity: 0; transform: scale(1.52); }
-    }
-    @keyframes keycapLand {
-      0% { opacity: 0; transform: translateY(-16px) scale(0.65) rotate(12deg); }
-      52% { opacity: 1; transform: translateY(2px) scale(0.95) rotate(2deg); }
-      76% { opacity: 1; transform: translateY(-2px) scale(1.04) rotate(4deg); }
-      100% { opacity: 1; transform: translateY(0) scale(1) rotate(3.5deg); }
-    }
-    @keyframes auroraFloat {
-      0% { transform: translate3d(-3%, -1%, 0) scale(1); }
-      100% { transform: translate3d(3%, 2%, 0) scale(1.06); }
-    }
-    @keyframes badgeFloatBlue {
-      0%, 100% { transform: rotate(-6deg) translateY(0); }
-      50% { transform: rotate(-3deg) translateY(-5px); }
-    }
-    @keyframes badgeFloatAmber {
-      0%, 100% { transform: rotate(3.5deg) translateY(0); }
-      50% { transform: rotate(1deg) translateY(-4px); }
-    }
-    @keyframes btnSheen {
-      from { left: -60%; }
-      to { left: 130%; }
-    }
-    @keyframes cueBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(4px); }
-    }
-    @keyframes scanSweep {
-      from { transform: translateX(-130%); }
-      to { transform: translateX(130%); }
-    }
-    @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
-    }
-    @keyframes dotPulseBlue {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.50); }
-      50% { box-shadow: 0 0 0 5px rgba(10, 132, 255, 0); }
-    }
-    @keyframes capsuleSheen {
-      0%, 55% { transform: translateX(-120%); }
-      100% { transform: translateX(140%); }
-    }
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    @keyframes pillBreathe {
-      0%, 100% { transform: translateY(0); box-shadow: 0 10px 22px rgba(10, 132, 255, 0.28); }
-      50% { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(10, 132, 255, 0.42); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; scroll-snap-type: none; }
-      ::view-transition-old(root),
-      ::view-transition-new(root),
-      main,
-      .brand-mark .logo-back,
-      .brand-mark .logo-front,
-      .hero-stars i,
-      .hero-pill::after,
-      .inline-badge-blue::after,
-      .hero-aurora,
-      .inline-badge-blue,
-      .inline-pill-amber,
-      .scroll-cue-arrow,
-      .metrics-pill-dot,
-      .mini-live-dot::before,
-      .mini-capsule-demo::before,
-      .code-cursor,
-      .vis-pill-demo { animation: none !important; }
-      *,
-      *::before,
-      *::after {
-        transition-duration: 0.01ms !important;
-      }
-      .hero-stars i,
-      .inline-badge-blue,
-      .inline-pill-amber,
-      .trusted-row span,
-      .hero-grid-bg,
-      .screen [data-anim],
-      .screen > .container,
-      .screen > .install-stage,
-      .line-inner,
-      .vis-check {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-      }
-      .hero-emphasis::after { transform: scaleX(1) !important; }
-      .floating-quote-card { transform: rotate(-2.4deg) !important; }
-    }
-
-    /* ================= 全尺寸自适应（半屏桌面保持单行导航，仅手机端折行） ================= */
-    @media (max-width: 1120px) {
-      .chapter-rail { display: none; }
-      .editorial-grid { grid-template-columns: 290px 1fr; gap: 36px; }
-      .live-demo-card { width: 290px; min-height: 290px; }
-    }
-    @media (max-width: 960px) {
-      .topbar { gap: 12px; }
-      .nav-links { gap: 2px; font-size: 13.5px; }
-      .nav-links a { padding: 6px 10px; }
-    }
-    @media (max-width: 920px), (max-height: 670px) {
-      html { scroll-snap-type: none; }
-      .screen { min-height: auto; padding: calc(var(--nav-h) + 40px) 0 64px; }
-      .screen-hero { min-height: 92svh; }
-      .screen-install { padding-bottom: 0; }
-    }
-    @media (max-width: 920px) {
-      .editorial-grid { grid-template-columns: 1fr; gap: 32px; }
-      .live-demo-card { width: 100%; max-width: 360px; min-height: 250px; }
-      .services-cards { grid-template-columns: 1fr; }
-      .service-card { min-height: auto; }
-      .scenarios-grid { grid-template-columns: 1fr; }
-      .scenario-banner { flex-direction: column; align-items: flex-start; }
-      .install-steps { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 720px) {
-      :root { --nav-h: 112px; }
-      .trusted-sep { display: none; }
-      .topbar-wrap { background: var(--glass-bg); backdrop-filter: blur(20px); border-bottom-color: var(--line); }
-      .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
-      .nav-links {
-        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
-        padding: 8px 0 2px; border-top: 1px solid var(--line); gap: 4px; white-space: nowrap;
-      }
-      .nav-links::-webkit-scrollbar { display: none; }
-    }
-    @media (max-width: 640px) {
-      .container { width: calc(100% - 36px); }
-      .topbar { gap: 8px; }
-      .brand { font-size: 16px; gap: 8px; }
-      .brand-mark { width: 24px; height: 24px; }
-      .nav-actions { gap: 6px; }
-      .icon-btn { height: 32px; min-width: 32px; padding: 0 9px; font-size: 12px; }
-      .nav-cta { height: 34px; padding: 0 14px; font-size: 12.5px; }
-      .hero-pill { font-size: 11.5px; padding: 6px 12px; gap: 6px; white-space: nowrap; }
-      .hero-stars { font-size: 10.5px; gap: 1px; }
-      .hero-title { font-size: clamp(27px, 7.4vw, 40px); }
-      .inline-badge-blue { width: 32px; height: 32px; border-radius: 10px; margin: -4px 4px 0; }
-      .inline-pill-amber { font-size: 11.5px; padding: 4px 10px; margin-left: 6px; }
-      .hero-ctas { flex-direction: column; width: 100%; }
-      .hero-ctas .btn-primary-pill,
-      .hero-ctas .btn-secondary-pill { width: 100%; justify-content: center; }
-      .metrics-cards { grid-template-columns: 1fr; }
-      .section-head-row { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
-      .footer-inner { flex-direction: column; align-items: flex-start; }
-      .footer-links { flex-wrap: wrap; gap: 12px 20px; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="DualPage 是一款桌面版 Chrome 和 Edge 网页翻译扩展。双语对照、只看译文或划词查词，翻译引擎和专业术语由你选择。">
+  <title>DualPage · 自由翻译你想看的网页</title>
+  <meta property="og:title" content="DualPage · 自由翻译你想看的网页">
+  <meta property="og:description" content="在 Chrome 和 Edge 中双语阅读、划词翻译，按你的习惯选择引擎和术语。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dacekl88d.github.io/DualPage/">
+  <meta property="og:image" content="https://dacekl88d.github.io/DualPage/assets/kawaguchi.webp">
+  <meta property="og:image:alt" content="樱花枝下，朝阳照亮富士山和河口湖中的倒影">
+  <link rel="canonical" href="https://dacekl88d.github.io/DualPage/">
+  <link rel="icon" type="image/png" href="icons/icon48.png">
+  <link rel="stylesheet" href="guide.css?v=20261230">
+  <script src="guide.js?v=20261230"></script>
+  <script src="playground.js?v=20261230" defer></script>
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <header class="topbar-wrap" id="topbar">
-    <div class="container topbar">
-      <a href="#hero" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 100 100">
+  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M12 17v3.5M8.5 21h7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m-14.2 0 1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10.5 8.5 5.2 3.5-5.2 3.5z" stroke-width="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 5V4.8A1.8 1.8 0 0 0 13.7 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="i-reader" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1ZM12 6v14"/></symbol>
+    <symbol id="i-terms" viewBox="0 0 24 24"><path d="M5 19V6a3 3 0 0 1 3-3h11v18H7.5a2.5 2.5 0 0 1 0-5H19M10 3v8l2.5-2 2.5 2V3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v1.5"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M3 11.5c0-5 4-8.5 9-8.5s9 3.5 9 8.5-4 8.5-9 8.5c-1.4 0-2.5-.2-3.6-.7L3 21l1.5-4.9Q3 14 3 11.5Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="15.5" cy="9" r="1.7"/><path d="m3.5 17 4.8-5a2 2 0 0 1 2.7 0l7.7 7.5"/></symbol>
+  </svg>
+  <a href="#main" class="skip-link" data-en="Skip to content">跳到正文</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#hero" class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
             <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78" />
-              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
+              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
             </g>
-          </svg>
-        </span>
-        <span>DualPage</span>
-      </a>
-
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#statement" data-nav="statement" data-i18n="nav.why">理念</a>
-        <a href="#capabilities" data-nav="capabilities" data-i18n="nav.cap">能力</a>
-        <a href="#scenarios" data-nav="scenarios" data-i18n="nav.scene">场景</a>
-        <a href="playground.html" data-i18n="nav.demo">实时演示</a>
-        <a href="options.html" data-i18n="nav.api">API 配置</a>
+          </svg><span>DualPage</span></a>
+      <nav id="navigation" aria-label="主导航" data-label-en="Main navigation">
+        <a href="#statement" data-en="Why DualPage">理念</a>
+        <a href="#capabilities" data-en="Features">能力</a>
+        <a href="#scenarios" data-en="Examples">场景</a>
+        <a href="playground.html" data-en="Live demo">实时演示</a>
+        <a href="options.html" data-en="API settings">API 配置</a>
       </nav>
-
       <div class="nav-actions">
-        <button type="button" class="icon-btn" id="langBtn" aria-label="切换语言">EN</button>
-        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换主题">☾</button>
-        <a href="#install" class="nav-cta" data-i18n="nav.cta">下载 v3.2</a>
+        <button type="button" class="icon-button lang" id="langBtn" aria-label="Switch to English">EN</button>
+        <button type="button" class="icon-button" id="themeBtn" aria-label="切换主题" data-label-en="Switch theme">
+          <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sun"/></svg>
+        </button>
+        <a class="button primary small" href="#install" data-en="Download">下载</a>
+        <button type="button" class="icon-button" id="menuBtn" aria-label="导航菜单" data-label-en="Navigation menu" aria-expanded="false" aria-controls="navigation">
+          <svg class="icon menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg>
+        </button>
       </div>
     </div>
   </header>
-
-  <!-- 右侧分幕进度点（5 屏一页一画面） -->
-  <nav class="chapter-rail" aria-label="分屏进度">
-    <a href="#hero" class="rail-dot is-active" data-rail="hero" aria-label="首屏"><span class="rail-label" data-i18n="rail.hero">首屏</span></a>
-    <a href="#statement" class="rail-dot" data-rail="statement" aria-label="理念"><span class="rail-label" data-i18n="nav.why">理念</span></a>
-    <a href="#capabilities" class="rail-dot" data-rail="capabilities" aria-label="能力"><span class="rail-label" data-i18n="nav.cap">能力</span></a>
-    <a href="#scenarios" class="rail-dot" data-rail="scenarios" aria-label="场景"><span class="rail-label" data-i18n="nav.scene">场景</span></a>
-    <a href="#install" class="rail-dot" data-rail="install" aria-label="安装"><span class="rail-label" data-i18n="rail.install">安装</span></a>
-  </nav>
-
-  <main>
-    <!-- ================= 第 1 屏：Hero ================= -->
-    <section class="screen screen-hero" id="hero">
-      <div class="hero-aurora" aria-hidden="true"></div>
-      <div class="hero-grid-bg" aria-hidden="true"></div>
-      <div class="hero-cursor-glow" id="heroCursorGlow" aria-hidden="true"></div>
-
-      <div class="container hero-center">
-        <div class="hero-pill" data-anim="rise" data-delay="0">
-          <span class="hero-pill-dot" aria-hidden="true"></span>
-          <span class="hero-pill-ver">v3.2</span>
-          <span data-i18n="hero.pill">零服务器纯本地双语阅读与视频嗅探扩展</span>
-        </div>
-
-        <h1 class="hero-title">
-          <span class="line-mask"><span class="line-inner">
-            <span data-i18n="hero.t1">双面</span>
-            <span class="inline-badge-blue" id="heroBlueBadge" aria-hidden="true">
-              <svg width="30" height="30" viewBox="0 0 100 100">
-                <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                  <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.82" />
-                  <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                </g>
-              </svg>
-            </span>
-            <span data-i18n="hero.t2">阅读，让外文网页</span>
-          </span></span><br />
-          <span class="line-mask l2"><span class="line-inner">
-            <span class="hero-emphasis" data-i18n="hero.t3">如原生般自然</span>
-            <button type="button" class="inline-pill-amber" id="heroKeycapBtn" title="点击体验 Alt + T 翻页到实时对照">Alt + T</button>
-          </span></span>
-        </h1>
-
-        <p class="hero-sub" data-anim="rise" data-delay="3" data-i18n="hero.sub">
-          按 Alt + T 一键开启整段双语对照，内置五级免 Key 引擎、防裁切排版与网页视频嗅探，装好即用。
-        </p>
-
-        <div class="hero-ctas" data-anim="rise" data-delay="4">
-          <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" class="btn-primary-pill is-down" id="heroPrimaryCta" data-download-zip="1">
-            <span class="btn-circle-arrow" aria-hidden="true">
-              <span class="arrow-track"><span class="arrow-a">↓</span><span class="arrow-b">↓</span></span>
-            </span>
-            <span data-i18n="hero.cta1">下载 v3.2 安装包</span>
-          </a>
-          <a href="playground.html" class="btn-secondary-pill" data-i18n="hero.cta2">进入实时演示</a>
-        </div>
-      </div>
-
-      <div class="container hero-bottom" data-anim="rise" data-delay="5">
-        <div>
-          <div class="trusted-label" data-i18n="hero.trusted">原生兼容主流 Chromium 浏览器与高频外文站点</div>
-          <div class="trusted-row">
-            <span class="trusted-chip"><i></i>Chrome</span>
-            <span class="trusted-chip"><i></i>Microsoft Edge</span>
-            <span class="trusted-chip"><i></i>Arc / Brave</span>
-            <span class="trusted-sep" aria-hidden="true"></span>
-            <span class="trusted-chip">X.com 信息流</span>
-            <span class="trusted-chip">GitHub Docs</span>
-            <span class="trusted-chip">Substack 专栏</span>
+  <main id="main">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title"><span class="accent" data-en="Translate ">自由翻译</span><span data-en="any page you like">你想看的网页</span></h1>
+          <p class="intro" data-en="Read the translation under each paragraph, switch to the translation alone, or look up a word without leaving the page.">翻译整页，译文就跟在每段原文下方。也可以只看译文，或选中一个词，直接查意思。</p>
+          <div class="actions">
+            <a class="button primary download" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span data-en="Download DualPage">下载 DualPage</span></a>
+            <a class="button primary mobile-guide" href="#install"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-monitor"/></svg><span data-en="Install guide">安装指南</span></a>
+            <a class="button secondary" href="playground.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg><span data-en="Try the demo">在线体验</span></a>
           </div>
+          <p class="compatibility"><span data-en="Chrome and Edge on desktop">适用于桌面版 Chrome 和 Edge</span><span aria-hidden="true"> · </span><a href="#install" data-en="How to install">安装指南</a></p>
         </div>
-        <a href="#statement" class="scroll-cue">
-          <span data-i18n="hero.scroll">向下翻页</span>
-          <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
-        </a>
+        <figure class="reader" data-reader data-reading="bilingual" aria-label="网页翻译示例" data-label-en="Web translation example">
+          <div class="window-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="address"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span>journal.example/japan</span></span>
+          </div>
+          <div class="hero-image">
+            <img src="assets/kawaguchi.webp" width="1440" height="480" fetchpriority="high" alt="樱花枝下，朝阳照亮富士山和河口湖中的倒影" data-alt-en="Cherry blossoms frame Mount Fuji reflected in Lake Kawaguchi at sunrise">
+            <button type="button" class="orb" data-switch aria-pressed="true" aria-label="切换示例翻译" data-label-en="Toggle sample translation"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
+              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
+            </g>
+          </svg></button>
+          </div>
+          <article class="excerpt" aria-live="polite" aria-atomic="true">
+            <h2><span lang="en" class="source">Morning on Lake Kawaguchi</span><span lang="zh-CN" class="target">河口湖的清晨</span></h2>
+            <p><span lang="en" class="source">At sunrise, I saw Mount Fuji twice. Once in the sky, and once in the still water.</span><span lang="zh-CN" class="target">日出时，我看见了两座富士山。一座在天边，一座在平静的湖面上。</span></p>
+          </article>
+          <figcaption class="reader-controls">
+            <div class="segments modes" role="group" aria-label="切换示例阅读方式" data-label-en="Sample reading mode">
+          <button type="button" data-mode="orig" aria-pressed="false" data-en="Original">原文</button>
+          <button type="button" data-mode="bilingual" aria-pressed="true" data-en="Bilingual">双语</button>
+          <button type="button" data-mode="replace" aria-pressed="false" data-en="Translation">译文</button>
+        </div>
+            <button type="button" class="shortcut" data-switch aria-pressed="true" aria-label="切换示例翻译" data-label-en="Toggle sample translation"><kbd>Alt</kbd> + <kbd>T</kbd></button>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ================= 第 2 屏：理念宣言 + 活态双语卡 + 核心指标 ================= -->
-    <section class="screen screen-statement" id="statement">
-      <div class="container editorial-grid">
-        <button type="button" class="live-demo-card" id="miniThumbToggle" data-anim="slide-left" data-delay="0" aria-label="点击体验 Alt + T 切换双语对照" title="点击或按 Alt + T 切换双语 / 原文">
-          <span class="scan-beam" aria-hidden="true"></span>
-          <div class="mini-thumb-top">
-            <span class="mini-dot-badge" id="miniDotBadge">译</span>
-            <span class="mini-kbd-tag">Alt + T</span>
-          </div>
-          <div class="mini-thumb-box">
-            <div class="mini-reader-meta">
-              <span id="miniSceneTag">ESSAY · 01/03</span>
-              <span>0ms 缓存</span>
-            </div>
-            <div class="mini-line-en" id="miniEnText">Good tools should feel invisible on every page.</div>
-            <div class="mini-line-zh" id="miniZhText">好的工具应当在每一页上自然隐形。</div>
-          </div>
-          <div class="mini-hint">
-            <span class="mini-live-dot" id="miniStateText">实时对照中</span>
-            <span class="mini-reader-pill" id="miniPillBadge" data-i18n="edit.click">原文 · 切换</span>
-          </div>
-        </button>
-
-        <div>
-          <p class="editorial-quote" data-anim="rise" data-delay="1">
-            <span data-i18n="edit.q1">好的工具应该隐形。DualPage 专为深度阅读而生，</span><span class="muted" data-i18n="edit.q2">保留原网页的排版呼吸感，让你零负担读完每一篇外文。</span>
-          </p>
-
-          <div class="metrics-block" data-anim="rise-lg" data-delay="2">
-            <div class="metrics-pill-head">
-              <span class="metrics-pill-dot" aria-hidden="true"></span>
-              <span data-i18n="edit.badge">本地隐私与稳定度</span>
-            </div>
-            <div class="metrics-cards">
-              <div class="metric-card">
-                <div class="metric-val" data-count-to="100" data-count-suffix="%">100%</div>
-                <div class="metric-desc" data-i18n="edit.m1">纯本地浏览器运行，API Key 与译文不经中转</div>
-              </div>
-              <div class="metric-card">
-                <div class="metric-val" data-count-to="5" data-count-suffix-zh=" 级" data-count-suffix-en="-Tier">5 级</div>
-                <div class="metric-desc" data-i18n="edit.m2">免 Key 引擎自动兜底，限流时无感切换</div>
-              </div>
-            </div>
+    <section class="section statement" id="statement" aria-labelledby="why-title">
+      <div class="wrap split">
+        <div class="statement-copy">
+          <h2 id="why-title" data-en="Sometimes it’s just one word.">有时候，只差一个词。</h2>
+          <p data-en="You can understand a paragraph and still get stuck on one word. Select it for a translation, then pick up right where you left off.">一段话读懂了大半，偏偏卡在一个词上。选中它，看一眼意思，接着往下读。</p>
+          <p class="hint" data-en="Try the highlighted word to show or hide its meaning.">点一下高亮词，就能收起或展开释义。</p>
+        </div>
+        <div class="lookup">
+          <p lang="en">The water was <button type="button" aria-controls="definition" aria-expanded="true" id="word">still</button> enough to reflect every cloud.</p>
+          <div class="definition" id="definition">
+            <div><strong lang="en">still</strong><span lang="en"> /stɪl/</span></div>
+            <p lang="zh-CN"><span data-en="adjective">形容词</span>　平静的，静止的</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= 第 3 屏：核心能力（1 黑 2 白完整一屏） ================= -->
-    <section class="screen screen-capabilities" id="capabilities">
-      <div class="container">
-        <div class="section-head-row">
-          <div>
-            <h2 class="section-title-lg" data-anim="rise" data-delay="0">
-              <span data-i18n="cap.h1">探索</span>
-              <span class="inline-circle-amber" aria-hidden="true">✦</span>
-              <span data-i18n="cap.h2">克制而扎实的核心能力</span>
-            </h2>
-            <p class="section-sub-sm" data-anim="rise" data-delay="1" data-i18n="cap.sub">没有会员墙与冗余弹窗，专注把排版准确度与阅读速度做到原生级别。</p>
-          </div>
-          <a href="options.html" class="outline-pill-link" data-anim="rise" data-delay="1" data-i18n="cap.all">配置 AI 引擎 →</a>
+    <section class="section features" id="capabilities" aria-labelledby="feature-title">
+      <div class="wrap">
+        <h2 id="feature-title" data-en="Read on your own terms.">按你的习惯来读。</h2>
+        <div class="feature-grid">
+          <section class="feature engines">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tune"/></svg></div>
+            <h3 data-en="Choose a translation engine">选择翻译引擎</h3>
+            <p data-en="Start with a built-in service or connect your own provider, like DeepSeek or Gemini.">直接用内置服务，或接入你常用的 DeepSeek、Gemini 等翻译接口。</p>
+            <div class="feature-example">
+              <select id="engine" aria-label="查看引擎说明" data-label-en="View engine details">
+                <option value="google" data-en="Google Translate">Google 翻译</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="gemini">Gemini</option>
+                <option value="custom" data-en="OpenAI-compatible API">OpenAI 兼容接口</option>
+              </select>
+              <p id="engineNote" aria-live="polite">使用内置 Google 翻译，无需填写 API 密钥。</p>
+            </div>
+          </section>
+          <section class="feature reading">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-reader"/></svg></div>
+            <h3 data-en="Choose a reading mode">选择阅读方式</h3>
+            <p data-en="Keep the source text in view when the wording matters. Switch to just the translation for a longer read.">想核对原话，就把两种语言放在一起。想一口气读完，就只看译文。</p>
+            <div class="feature-example">
+              <div class="segments" role="group" aria-label="阅读方式示例" data-label-en="Reading mode example">
+                <button type="button" data-display="both" aria-pressed="true" data-en="Bilingual">双语对照</button>
+                <button type="button" data-display="target" aria-pressed="false" data-en="Translation only">仅译文</button>
+              </div>
+              <p class="read-example" aria-live="polite"><span id="readSource" lang="en">The trail ends at the lake.</span><span lang="zh-CN">小径的尽头就是湖边。</span></p>
+            </div>
+          </section>
+          <section class="feature terms">
+            <div class="feature-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terms"/></svg></div>
+            <h3 data-en="Manage your glossary">管理专业术语</h3>
+            <p data-en="Give a term a preferred translation for your field, or import a list of terms from a CSV file.">同一个词，在不同行业里意思不同。写下你习惯的译法，也可以用 CSV 批量导入。</p>
+            <div class="feature-example">
+              <div class="term-pair"><strong lang="en">token</strong>
+                <select id="term" aria-label="选择 token 的示例译法" data-label-en="Choose a sample translation for token">
+                  <option value="auth" data-en="令牌 · Security">令牌 · 身份验证</option>
+                  <option value="model" data-en="词元 · AI">词元 · 大模型</option>
+                </select>
+              </div>
+              <p id="termNote" lang="zh-CN" aria-live="polite">请妥善保管你的访问令牌。</p>
+            </div>
+          </section>
         </div>
-
-        <div class="services-layout">
-          <div class="services-cards">
-            <article class="service-card is-dark" id="darkCapCard" data-anim="rise-lg" data-delay="2">
-              <div>
-                <div class="service-icon icon-white">译</div>
-                <h3 data-i18n="cap.c1t">双语排版防裁切</h3>
-                <p data-i18n="cap.c1d">针对动态信息流、两行省略卡片与滚动渐显容器做了底层适配，下滑自动续译不漏句。</p>
-              </div>
-              <div class="chip-row">
-                <span class="chip-white" data-i18n="cap.chip1">防裁切排版</span>
-                <span class="chip-white" data-i18n="cap.chip2">滚动自动续译</span>
-                <span class="chip-white" data-i18n="cap.chip3">首屏优先</span>
-                <span class="chip-white" data-i18n="cap.chip4">兼容 CSP</span>
-              </div>
-            </article>
-
-            <article class="service-card is-ice" data-anim="rise-lg" data-delay="3">
-              <div>
-                <div class="service-icon icon-sky">AI</div>
-                <h3 data-i18n="cap.c2t">五级免 Key 引擎</h3>
-                <div class="engine-chain" id="engineChain" role="group" aria-label="引擎节点切换预览">
-                  <button type="button" class="engine-node is-lit" data-eng-info="免 Key 极速批量 · 默认主力" data-eng-ms="~140ms">Google</button>
-                  <button type="button" class="engine-node" data-eng-info="微软直连节点 · 自动接管限流" data-eng-ms="~180ms">Edge</button>
-                  <button type="button" class="engine-node" data-eng-info="长文术语精译 · 独立密钥直连" data-eng-ms="AI 精译">DeepSeek</button>
-                  <button type="button" class="engine-node" data-eng-info="国内高速大模型 · 独立配置" data-eng-ms="Qwen / GLM">硅基 / 智谱</button>
-                </div>
-                <div class="engine-live-bar">
-                  <span class="engine-live-status" id="engineLiveDesc">免 Key 极速批量 · 默认主力</span>
-                  <span class="engine-live-ms" id="engineLiveMs">~140ms</span>
-                </div>
-              </div>
-              <p data-i18n="cap.c2d">开箱即用 Google 与 Edge 免费批量线路，也可随时接入 DeepSeek、Gemini 或本地 Ollama。</p>
-            </article>
-
-            <article class="service-card is-ice" data-anim="rise-lg" data-delay="4">
-              <div>
-                <div class="service-icon icon-violet">▶</div>
-                <h3 data-i18n="cap.c3t">悬浮胶囊 &amp; 视频嗅探</h3>
-                <div class="cap-dual-preview" aria-hidden="true">
-                  <div class="mini-capsule-demo">
-                    <svg width="15" height="15" viewBox="0 0 100 100">
-                      <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                        <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.72" />
-                        <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-                      </g>
-                    </svg>
-                    <span>双语对照</span>
-                    <span class="capsule-sep"></span>
-                    <span class="capsule-tag">75%–130%</span>
-                  </div>
-                  <div class="mini-video-row">
-                    <span>Keynote_1080p.mp4</span>
-                    <span class="mini-video-badge">MP4 / HLS 直存</span>
-                  </div>
-                </div>
-              </div>
-              <p data-i18n="cap.c3d">Shadow DOM 彻底隔离原站样式，支持贴边停靠缩放，以及 X.com / 网页高清视频一键嗅探下载。</p>
-            </article>
-          </div>
-        </div>
+        <p class="settings-note"><a href="options.html" data-en="Preview API settings">预览 API 配置</a><span data-en=" — enter your API key only inside the installed extension.">，请只在已安装的扩展中输入密钥。</span></p>
       </div>
     </section>
 
-    <!-- ================= 第 4 屏：适用场景 + 倾斜口碑卡 ================= -->
-    <section class="screen screen-scenarios" id="scenarios">
-      <div class="container">
-        <div>
-          <h2 class="section-title-lg" data-anim="rise" data-delay="0">
-            <span data-i18n="sc.h1">为每一种</span>
-            <span class="inline-circle-violet" aria-hidden="true">⇄</span>
-            <span data-i18n="sc.h2">跨语言阅读场景而生</span>
-          </h2>
-          <p class="section-sub-sm" data-anim="rise" data-delay="1" data-i18n="sc.sub">无论是刷海外专栏、查英文文档，还是精读长文，都能自然融入日常工作流。</p>
+    <section class="section scenarios" id="scenarios" aria-labelledby="example-title">
+      <div class="wrap">
+        <h2 id="example-title" data-en="Try a page you’d actually read.">换一篇你平时会读的。</h2>
+        <div class="examples" data-examples>
+        <div class="scene-list" role="group" aria-label="选择阅读场景" data-label-en="Choose an example">
+          <button type="button" data-scene="article" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-photo"/></svg><span data-en="Travel essay">旅行随笔</span></button>
+          <button type="button" data-scene="docs" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg><span data-en="Documentation">技术文档</span></button>
+          <button type="button" data-scene="xfeed" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bubble"/></svg><span data-en="X post">X 动态</span></button>
+          <button type="button" data-scene="wiki" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span data-en="Encyclopedia">百科词条</span></button>
         </div>
-
-        <div class="scenarios-stage" id="scenariosStage">
-          <div class="scenarios-grid">
-            <a href="playground.html?scene=article" class="scenario-card" data-anim="rise-lg" data-delay="2">
-              <div class="scenario-visual vis-sky">
-                <span class="vis-check" aria-hidden="true">✓</span>
-                <span class="vis-kicker">ARTICLES · FEEDS</span>
-                <div class="vis-snippet">
-                  <div class="vis-line-en">Designing Calm Interfaces</div>
-                  <div class="vis-line-zh">设计克制而平静的界面</div>
-                </div>
-                <span class="vis-meta-chip">Substack · 逐段自然对照</span>
-              </div>
-              <div class="scenario-meta">
-                <div class="scenario-role-row">
-                  <span class="scenario-role" data-i18n="sc.r1">海外资讯 · 专栏长文</span>
-                  <span class="scenario-try" data-i18n="sc.try">点击试玩 →</span>
-                </div>
-                <div class="scenario-name" data-i18n="sc.n1">外文博客与 X 信息流</div>
-                <div class="scenario-foot" data-i18n="sc.f1">X.com · Substack · 滚动自动续译</div>
-              </div>
-            </a>
-
-            <a href="playground.html?scene=docs" class="scenario-card" data-anim="rise-lg" data-delay="3">
-              <div class="scenario-visual vis-slate">
-                <span class="vis-check" aria-hidden="true">✓</span>
-                <span class="vis-kicker">GITHUB · DOCS</span>
-                <div class="vis-snippet">
-                  <div class="vis-line-en">Install the local core:</div>
-                  <div class="vis-line-zh">安装本地核心扩展包：</div>
-                </div>
-                <div class="vis-code"><span>$ npm install dualpage-core</span><span class="code-cursor" aria-hidden="true"></span></div>
-              </div>
-              <div class="scenario-meta">
-                <div class="scenario-role-row">
-                  <span class="scenario-role" data-i18n="sc.r2">技术文档 · 精准保护</span>
-                  <span class="scenario-try" data-i18n="sc.try2">点击试玩 →</span>
-                </div>
-                <div class="scenario-name" data-i18n="sc.n2">开发者文档与源码</div>
-                <div class="scenario-foot" data-i18n="sc.f2">GitHub · MDN · 代码与命令行锁定</div>
-              </div>
-            </a>
-
-            <a href="playground.html?scene=xfeed" class="scenario-card" data-anim="rise-lg" data-delay="4">
-              <div class="scenario-visual vis-amber">
-                <span class="vis-check" aria-hidden="true">✓</span>
-                <span class="vis-kicker">LIQUID GLASS · INSTANT</span>
-                <div class="vis-snippet">
-                  <div class="vis-line-en">Press Alt + T anytime.</div>
-                  <div class="vis-line-zh">按下 Alt + T 秒切双语。</div>
-                </div>
-                <div class="vis-pill-demo">DualPage · 双语对照</div>
-              </div>
-              <div class="scenario-meta">
-                <div class="scenario-role-row">
-                  <span class="scenario-role" data-i18n="sc.r3">深度精读 · 随手对照</span>
-                  <span class="scenario-try" data-i18n="sc.try3">点击试玩 →</span>
-                </div>
-                <div class="scenario-name" data-i18n="sc.n3">悬浮胶囊与划词气泡</div>
-                <div class="scenario-foot" data-i18n="sc.f3">Alt + T 秒切 · 选中生词即时释义</div>
-              </div>
-            </a>
-          </div>
-
-          <div class="scenario-banner" data-anim="rise" data-delay="5">
-            <div class="scenario-banner-left">
-              <span class="scenario-banner-tag">Alt + T · 无感体验</span>
-              <p class="scenario-banner-text" data-i18n="sc.quote">
-                打开任意外文专栏、X 时间线或 GitHub 文档，按下 Alt + T，原文不动，干净的中文自动落在下一行——没有弹窗遮挡，就像网页本来就长这样。
-              </p>
-            </div>
-            <a href="playground.html" class="scenario-banner-cta" data-i18n="sc.cta">在线交互演练 →</a>
-          </div>
+        <div class="paper">
+          <div class="paper-controls">
+            <div class="segments modes" role="group" aria-label="切换示例阅读方式" data-label-en="Sample reading mode">
+          <button type="button" data-mode="orig" aria-pressed="false" data-en="Original">原文</button>
+          <button type="button" data-mode="bilingual" aria-pressed="true" data-en="Bilingual">双语</button>
+          <button type="button" data-mode="replace" aria-pressed="false" data-en="Translation">译文</button>
+          <button type="button" data-mode="selection" aria-pressed="false" data-en="Word lookup">划词</button>
         </div>
+            <button type="button" class="toggle-translation" data-switch aria-pressed="true" aria-label="切换示例翻译" data-label-en="Toggle sample translation">
+              <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
+              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
+            </g>
+          </svg><span class="key-hint"><kbd>Alt</kbd> + <kbd>T</kbd></span>
+            </button>
+          </div>
+          <article class="sample" id="exampleArticle" aria-live="polite" aria-atomic="true"></article>
+          <noscript>请开启 JavaScript，或在首页阅读静态双语示例。</noscript>
+        </div>
+        <div class="sample-caption">
+          <p data-en="These samples use preset translations. No text is sent to a translation service.">示例使用预设译文，不会向翻译服务发送文字。</p>
+          <a id="openExample" href="playground.html?scene=docs" data-en="Open full demo">打开完整演示</a>
+        </div>
+      </div>
       </div>
     </section>
 
-    <!-- ================= 第 5 屏：30 秒本地安装 + 极简页脚 ================= -->
-    <section class="screen screen-install" id="install">
-      <div class="container install-stage">
-        <div class="install-card" data-anim="rise-lg" data-delay="0">
-          <h2 data-i18n="inst.title">永久免费，30 秒本地装好</h2>
-          <p class="install-card-sub" data-i18n="inst.sub">无需等待商店审核，下载压缩包本地加载，立即拥有完整版 DualPage v3.2。</p>
-
-          <div class="install-steps" id="installSteps">
-            <div class="install-step" data-anim="rise" data-delay="1">
-              <span class="step-num">01</span>
-              <strong data-i18n="inst.s1t">下载并解压 ZIP</strong>
-              <span data-i18n="inst.s1d">解压到固定目录，确保文件夹内可见 manifest.json。</span>
-            </div>
-            <div class="install-step" data-anim="rise" data-delay="2">
-              <span class="step-num">02</span>
-              <strong data-i18n="inst.s2t">开启开发者模式</strong>
-              <span data-i18n="inst.s2d">在浏览器地址栏打开扩展管理页，开启「开发者模式」（点击下方可复制地址）：</span>
-              <div class="step-url-pills">
-                <button type="button" class="copy-url-chip" data-copy-url="edge://extensions" title="点击复制 Edge 扩展页地址">edge://extensions</button>
-                <button type="button" class="copy-url-chip" data-copy-url="chrome://extensions" title="点击复制 Chrome 扩展页地址">chrome://extensions</button>
-              </div>
-            </div>
-            <div class="install-step" data-anim="rise" data-delay="3">
-              <span class="step-num">03</span>
-              <strong data-i18n="inst.s3t">加载已解压目录</strong>
-              <span data-i18n="inst.s3d">选择文件夹并刷新网页，按 Alt + T 立即开读。</span>
-            </div>
-          </div>
-
-          <div class="install-actions" data-anim="rise" data-delay="4">
-            <a href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip" class="btn-primary-pill is-down">
-              <span class="btn-circle-arrow" aria-hidden="true">
-                <span class="arrow-track"><span class="arrow-a">↓</span><span class="arrow-b">↓</span></span>
-              </span>
-              <span data-i18n="inst.btn">下载 DualPage v3.2 (ZIP)</span>
-            </a>
-            <a href="options.html" class="btn-secondary-pill" data-i18n="inst.api">前往 API 配置</a>
-          </div>
-          <div class="install-meta-note" data-anim="rise" data-delay="5">
-            <span>v3.2.0 正式版 · 约 138 KB · Manifest V3 纯本地架构</span>
-            <span>·</span>
-            <a href="https://github.com/Dacekl88d/DualPage" target="_blank" rel="noopener noreferrer">GitHub 开源仓库 ↗</a>
-            <span>·</span>
-            <a href="https://github.com/Dacekl88d/DualPage/releases/tag/v3.2.0" target="_blank" rel="noopener noreferrer">版本更新说明 ↗</a>
+    <section class="section install" id="install" aria-labelledby="install-title">
+      <div class="wrap install-grid">
+        <div class="install-intro">
+          <h2 id="install-title" data-en="Install DualPage">安装 DualPage</h2>
+          <p data-en="Use Chrome or Edge on a computer. No DualPage account is required.">适用于桌面版 Chrome 和 Edge，无需注册账号。</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/Dacekl88d/DualPage/releases/latest/download/DualPage-latest.zip"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span data-en="Download ZIP">下载 ZIP 安装包</span></a>
+            <a href="https://github.com/Dacekl88d/DualPage/releases/latest" data-en="View release">查看最新版本</a>
           </div>
         </div>
+        <ol class="steps">
+          <li>
+            <h3 data-en="Unzip the download">解压下载的文件</h3>
+            <p data-en="Keep the folder containing manifest.json in a permanent location.">找到包含 manifest.json 的文件夹，放在不会被清理的位置。</p>
+          </li>
+          <li>
+            <h3 data-en="Open the extensions page">打开扩展管理页</h3>
+            <p data-en="Copy the address for your browser and paste it into its address bar.">复制对应的地址，粘贴到浏览器地址栏并打开。</p>
+            <div class="addresses">
+              <button type="button" data-copy="chrome://extensions/" aria-label="复制 chrome://extensions/" data-label-en="Copy chrome://extensions/"><code>chrome://extensions/</code><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg></button>
+              <button type="button" data-copy="edge://extensions/" aria-label="复制 edge://extensions/" data-label-en="Copy edge://extensions/"><code>edge://extensions/</code><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-copy"/></svg></button>
+            </div>
+            <div role="status" class="copy-result" id="copyResult"></div>
+          </li>
+          <li>
+            <h3 data-en="Load the extension">加载扩展</h3>
+            <p data-en="Enable Developer mode, choose “Load unpacked”, then select the folder from step 1. Refresh a regular web page and press Alt + T to translate it.">打开「开发者模式」，点击「加载已解压的扩展程序」，选择第一步的文件夹。刷新普通网页，按 Alt + T 开启翻译。</p>
+          </li>
+        </ol>
       </div>
-
-      <footer>
-        <div class="container footer-inner">
-          <div class="footer-brand">
-            <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
-              <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-                <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.72" />
-                <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
-              </g>
-            </svg>
-            <span><strong>DualPage</strong> · <span data-i18n="footer.tag">零服务器纯本地双语阅读扩展</span></span>
-          </div>
-          <div class="footer-links">
-            <a href="#statement" data-i18n="nav.why">理念</a>
-            <a href="#capabilities" data-i18n="nav.cap">能力</a>
-            <a href="#scenarios" data-i18n="nav.scene">场景</a>
-            <a href="playground.html" data-i18n="nav.demo">实时演示</a>
-            <a href="options.html" data-i18n="nav.api">API 配置</a>
-          </div>
-        </div>
-      </footer>
+      <div class="wrap privacy"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg><p><span data-en="Online translation sends text to your provider. Settings and API keys may sync with your browser. Avoid translating sensitive content. ">在线翻译会把待译文字发给服务商，配置和密钥可能随浏览器同步。请避免翻译敏感内容。</span><a href="https://github.com/Dacekl88d/DualPage/blob/main/PRIVACY.md" data-en="Privacy notice">阅读隐私说明</a></p></div>
     </section>
   </main>
-
-  <script src="guide.js"></script>
+  <footer class="wrap footer">
+    <a href="#hero" class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
+              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
+            </g>
+          </svg><span>DualPage</span></a>
+    <nav aria-label="更多链接" data-label-en="More links">
+      <a href="https://github.com/Dacekl88d/DualPage/blob/main/PRIVACY.md" data-en="Privacy">隐私说明</a>
+      <a href="https://github.com/Dacekl88d/DualPage/releases/latest" data-en="Release notes">版本记录</a>
+      <a href="https://github.com/Dacekl88d/DualPage">GitHub</a>
+    </nav>
+  </footer>
 </body>
 </html>
