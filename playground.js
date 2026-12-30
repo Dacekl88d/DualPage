@@ -1,180 +1,294 @@
-/* DualPage's interactive guide. All examples are original, preset text. */
+/* DualPage Live Playground — MV3 CSP Safe Script (Zero innerHTML) */
 (() => {
   'use strict';
 
-  const samples = {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  const chromeUrl = document.getElementById('chromeUrl');
+  const chromeStatus = document.getElementById('chromeStatus');
+  const browserBody = document.getElementById('browserBody');
+  const stageCapsuleBtn = document.getElementById('stageCapsuleBtn');
+  const stageCapsuleText = document.getElementById('stageCapsuleText');
+
+  function readStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+  function writeStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      if (themeBtn) themeBtn.textContent = '☀';
+    } else {
+      root.removeAttribute('data-theme');
+      if (themeBtn) themeBtn.textContent = '☾';
+    }
+  }
+
+  const THEME_KEY = 'dualpage_theme';
+  const savedTheme = readStorage(THEME_KEY) || readStorage('dualpage-guide-theme');
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      writeStorage(THEME_KEY, next);
+    });
+  }
+
+  const scenes = {
     article: {
-      title: ['Morning on Lake Kawaguchi', '河口湖的清晨'],
-      lead: ['At sunrise, I saw Mount Fuji twice. Once in the sky, and once in the still water.', '日出时，我看见了两座富士山。一座在天边，一座在平静的湖面上。'],
-      lookup: ['still', '平静的，静止的'],
-      more: ['The first fishing boat left a thin white line across the lake. For a moment, the mountain in the water disappeared.', '第一艘渔船在湖面上划出一道细细的白线。水里的那座山，消失了片刻。']
-    },
-    docs: {
-      title: ['Read a file in Python', '用 Python 读取文件'],
-      lead: ['Use a context manager to open the file. It will close the file for you, even if an error occurs.', '用上下文管理器打开文件。即使发生错误，它也会帮你关闭文件。'],
-      lookup: ['context manager', '上下文管理器'],
-      code: 'with open("notes.txt", encoding="utf-8") as file:\n    notes = file.read()',
-      more: ['The variable notes holds the contents of the file as a string.', '变量 notes 以字符串的形式保存文件内容。']
+      url: 'substack.com/p/designing-calm-interfaces',
+      eyebrow: 'ESSAY · DESIGN & TYPOGRAPHY',
+      titleEn: 'Designing Calm Interfaces for Deep Reading',
+      titleZh: '为深度阅读设计克制而平静的界面',
+      p1En: 'Good translation tools should feel invisible. They preserve the original ',
+      p1Mark: 'typography',
+      p1EnTail: ' and hierarchy of the page so your eyes never lose their place.',
+      p1Zh: '好的翻译工具应当让人感受不到它的存在，完整保留原网页的字体排印与视觉层次。',
+      code: null,
+      p2En: 'Instead of replacing everything abruptly, DualPage places concise Chinese right beneath each paragraph.',
+      p2Zh: 'DualPage 不会粗暴覆盖原文，而是将简练的中文译文自然落在每段下方。',
+      word: 'typography · n.',
+      wordZh: '字体排印 · 版式设计',
     },
     xfeed: {
-      lead: ['I took a detour on my way to the station and found a tiny bookshop under the tracks.', '去车站的路上，我绕了个弯，发现铁轨下藏着一家小书店。'],
-      lookup: ['detour', '绕路，绕行'],
-      more: ['The owner stamps the date on a bookmark every time you buy a book. I think I just started a new collection.', '每买一本书，店主就会在书签上盖个日期章。看来我又多了一样想收集的东西。']
+      url: 'x.com/karpathy/status/18940281920',
+      eyebrow: 'X TIMELINE · 兄弟节点防裁切双语',
+      isX: true,
+      authorName: 'Andrej Karpathy',
+      authorHandle: '@karpathy · 2h',
+      titleEn: '',
+      titleZh: '',
+      p1En: 'Software is changing again. Natural language is becoming the default ',
+      p1Mark: 'interface',
+      p1EnTail: ', and reading primary global sources directly matters more than ever.',
+      p1Zh: '软件形态正在再次演进。自然语言正成为默认交互界面，直接阅读一手海外原文比以往任何时候都更重要。',
+      code: '▶ 嗅探到推文高清视频 · 1080p MP4（含音轨直链）',
+      codeTag: '可一键下载',
+      p2En: 'Long posts that expand on click or load while scrolling are picked up automatically without re-clicking.',
+      p2Zh: '点击「显示更多」展开的长推文或滚动加载的新卡片会自动续译，无需反复点击。',
+      word: 'interface · n.',
+      wordZh: '交互界面 · 接口',
+    },
+    docs: {
+      url: 'github.com/dualpage/core/README.md',
+      eyebrow: 'DOCUMENTATION · QUICK START',
+      titleEn: 'Zero-Server Local Bilingual Engine',
+      titleZh: '零服务器纯本地双语引擎',
+      p1En: 'DualPage runs entirely inside your browser and automatically protects ',
+      p1Mark: 'immutable',
+      p1EnTail: ' code blocks and CLI commands during translation.',
+      p1Zh: 'DualPage 完全运行在本地浏览器中，并在翻译时自动保护不可变的代码块与终端命令。',
+      code: '$ npm install dualpage-core --save-dev',
+      p2En: 'All API keys and terminology caches remain strictly in local storage with zero telemetry.',
+      p2Zh: '所有 API Key 与术语缓存均仅保存在本地存储中，绝不上传任何浏览记录。',
+      word: 'immutable · adj.',
+      wordZh: '不可变的 · 原样保留的',
     },
     wiki: {
-      title: ['Why the sky looks blue', '天空为什么是蓝色的'],
-      lead: ['Molecules in the atmosphere scatter short wavelengths of visible light more strongly than long wavelengths.', '大气中的分子对短波长可见光的散射作用强于长波长可见光。'],
-      lookup: ['scatter', '使光线散射'],
-      more: ['When the Sun is low on the horizon, its light travels a longer path through the atmosphere.', '当太阳接近地平线时，阳光需要穿过更长的一段大气层。']
-    }
+      url: 'en.wikipedia.org/wiki/Swiss_Style_(design)',
+      eyebrow: 'ENCYCLOPEDIA · INTERNATIONAL TYPOGRAPHIC STYLE',
+      titleEn: 'Clarity Through Grid and Whitespace',
+      titleZh: '通过网格与留白实现清晰表达',
+      p1En: 'The International Typographic Style emphasizes ',
+      p1Mark: 'legibility',
+      p1EnTail: ', cleanliness, and asymmetric balance across editorial layouts.',
+      p1Zh: '国际主义排版风格强调阅读清晰度、简洁性以及版面中的非对称平衡。',
+      code: null,
+      p2En: 'Select any unfamiliar term on the page to inspect its meaning without leaving the article.',
+      p2Zh: '在页面上选中任意生词即可就地查看释义，无需打断当前的阅读心流。',
+      word: 'legibility · n.',
+      wordZh: '易读性 · 清晰度',
+    },
   };
 
-  const fullPage = document.body.classList.contains('playground');
-  const english = () => document.documentElement.lang === 'en';
-  const element = (tag, text, lang, className) => {
+  const modeLabels = {
+    bilingual: '双语对照 · Google 批量',
+    replace: '仅译文 · 沉浸阅读',
+    selection: '划词即译 · 轻盈气泡',
+    orig: '网页原文 · 已暂停',
+  };
+
+  let currentScene = 'article';
+  let currentMode = 'bilingual';
+
+  try {
+    const qScene = new URLSearchParams(window.location.search).get('scene');
+    if (qScene && Object.prototype.hasOwnProperty.call(scenes, qScene)) {
+      currentScene = qScene;
+      document.querySelectorAll('#sceneBtns .opt-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-scene') === qScene);
+      });
+    }
+  } catch (_) {}
+
+  function el(tag, className, text) {
     const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    if (lang) node.lang = lang;
     if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
     return node;
-  };
-
-  function markWord(parent, word) {
-    const text = parent.textContent;
-    const start = text.indexOf(word);
-    if (start < 0) return;
-    parent.replaceChildren(text.slice(0, start), element('mark', word), text.slice(start + word.length));
   }
 
-  function renderSample(container, scene, mode) {
-    const sample = samples[scene];
-    const fragment = document.createDocumentFragment();
-    const paragraph = (pair, title = false) => {
-      const block = element(title ? (fullPage ? 'h2' : 'h3') : 'p');
-      if (mode !== 'replace') block.append(element('span', pair[0], 'en'));
-      if (mode === 'bilingual' || mode === 'replace') {
-        block.append(element('span', pair[1], 'zh-CN', 'translation'));
-      }
-      fragment.append(block);
-      return block;
-    };
-    if (scene === 'article' && fullPage) {
-      const image = element('img', '', '', 'sample-image');
-      image.src = 'assets/kawaguchi.webp';
-      image.width = 1440;
-      image.height = 480;
-      image.alt = english() ? 'Mount Fuji reflected in Lake Kawaguchi' : '富士山倒映在河口湖中';
-      fragment.append(image);
-    }
-    if (scene === 'xfeed') {
-      const author = element('div', '', '', 'byline');
-      author.append(element('strong', 'DualPage'), element('span', english() ? 'Sample X post' : 'X 示例帖文'));
-      fragment.append(author);
-    }
-    if (sample.title) paragraph(sample.title, true);
-    const lead = paragraph(sample.lead);
-    if (mode === 'selection') {
-      markWord(lead.firstElementChild, sample.lookup[0]);
-      const card = element('aside', '', '', 'definition');
-      card.append(element('strong', sample.lookup[0], 'en'), element('p', sample.lookup[1], 'zh-CN'));
-      fragment.append(card);
-    }
-    if (sample.code) {
-      const pre = element('pre');
-      pre.append(element('code', sample.code, 'en'));
-      fragment.append(pre);
-    }
-    if (fullPage || scene === 'xfeed') paragraph(sample.more);
-    container.replaceChildren(fragment);
+  function syncStageCapsule() {
+    if (!stageCapsuleBtn || !stageCapsuleText) return;
+    const isOrig = currentMode === 'orig';
+    stageCapsuleBtn.classList.toggle('is-idle', isOrig);
+    stageCapsuleText.textContent = isOrig ? '翻译' : '原文';
   }
 
-  // The keyboard shortcut applies only to a visible example, never to the entire website.
-  const players = [];
-  function registerPlayer(root, initial, update) {
-    const buttons = [...root.querySelectorAll('[data-mode]')];
-    const toggles = root.querySelectorAll('[data-switch]');
-    const valid = buttons.some(button => button.dataset.mode === initial);
-    let mode = valid ? initial : 'bilingual';
-    let lastTranslation = 'bilingual';
-
-    function setMode(next) {
-      mode = next;
-      if (mode !== 'orig') lastTranslation = mode;
-      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
-      toggles.forEach(button => button.setAttribute('aria-pressed', String(mode !== 'orig')));
-      update(mode);
+  function renderStage() {
+    if (!browserBody) return;
+    const s = scenes[currentScene];
+    if (chromeUrl) chromeUrl.textContent = s.url;
+    if (chromeStatus) {
+      chromeStatus.textContent = modeLabels[currentMode];
+      chromeStatus.classList.remove('is-pop');
+      void chromeStatus.offsetWidth;
+      chromeStatus.classList.add('is-pop');
+      setTimeout(() => chromeStatus.classList.remove('is-pop'), 260);
     }
-    const toggle = () => setMode(mode === 'orig' ? lastTranslation : 'orig');
-    buttons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-    toggles.forEach(button => button.addEventListener('click', toggle));
-    players.push({ root, toggle });
-    setMode(mode);
-    return () => setMode(mode);
-  }
+    syncStageCapsule();
 
-  const reader = document.querySelector('[data-reader]');
-  if (reader) {
-    const excerpt = reader.querySelector('.excerpt');
-    let measuredWidth = 0;
-    function keepReaderHeight() {
-      const width = excerpt.getBoundingClientRect().width;
-      if (width === measuredWidth) return;
-      measuredWidth = width;
-      const current = reader.dataset.reading;
-      reader.dataset.reading = 'bilingual';
-      excerpt.style.minHeight = '';
-      excerpt.style.minHeight = excerpt.offsetHeight + 'px';
-      reader.dataset.reading = current;
+    const showEn = currentMode !== 'replace';
+    const showZh = currentMode === 'bilingual' || currentMode === 'replace';
+    const showPop = currentMode === 'selection';
+    const zhCls = s.isX ? 'para-zh is-x-quote' : 'para-zh';
+
+    browserBody.replaceChildren();
+
+    browserBody.appendChild(el('div', 'doc-eyebrow stage-item', s.eyebrow));
+
+    if (s.isX) {
+      const head = el('div', 'x-tweet-head stage-item');
+      head.appendChild(el('div', 'x-avatar', 'AK'));
+      const meta = el('div');
+      meta.appendChild(el('div', 'x-author-name', s.authorName));
+      meta.appendChild(el('div', 'x-author-handle', s.authorHandle));
+      head.appendChild(meta);
+      browserBody.appendChild(head);
+    } else {
+      const headingWrap = el('div', 'stage-item');
+      if (showEn) headingWrap.appendChild(el('h2', 'doc-title-en', s.titleEn));
+      if (showZh) headingWrap.appendChild(el('div', 'doc-title-zh', s.titleZh));
+      browserBody.appendChild(headingWrap);
     }
-    keepReaderHeight();
-    if ('ResizeObserver' in window) new ResizeObserver(keepReaderHeight).observe(excerpt);
-    else window.addEventListener('resize', keepReaderHeight);
 
-    registerPlayer(reader, 'bilingual', mode => { reader.dataset.reading = mode; });
-  }
+    const p1Wrap = el('div', 'para-block stage-item');
+    if (showEn) {
+      const pEn = el('p', 'para-en');
+      pEn.appendChild(document.createTextNode(s.p1En));
+      const mark = el('span', 'word-mark', s.p1Mark);
+      mark.title = '点击切换划词气泡';
+      mark.addEventListener('click', () => setMode('selection'));
+      pEn.appendChild(mark);
+      pEn.appendChild(document.createTextNode(s.p1EnTail));
+      p1Wrap.appendChild(pEn);
+    }
+    if (showZh) {
+      p1Wrap.appendChild(el('p', zhCls, s.p1Zh));
+    }
+    browserBody.appendChild(p1Wrap);
 
-  const stage = document.querySelector('[data-examples]');
-  if (stage) {
-    const query = new URLSearchParams(window.location.search);
-    const requested = query.get('scene');
-    const scenes = stage.querySelectorAll('[data-scene]');
-    const article = document.getElementById('exampleArticle');
-    const fullLink = document.getElementById('openExample');
-    const initialScene = stage.querySelector('[data-scene][aria-pressed="true"]').dataset.scene;
-    let scene = Object.hasOwn(samples, requested) ? requested : initialScene;
+    if (showPop) {
+      const pop = el('div', 'selection-popover');
+      pop.appendChild(el('span', 'pop-word', s.word));
+      pop.appendChild(el('span', 'pop-zh', s.wordZh));
+      browserBody.appendChild(pop);
+    }
 
-    const refresh = registerPlayer(stage, query.get('mode'), mode => {
-      scenes.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.scene === scene)));
-      renderSample(article, scene, mode);
-      if (fullLink) {
-        fullLink.href = 'playground.html?' + new URLSearchParams({ scene, mode });
-      } else if (fullPage && (scene !== 'article' || mode !== 'bilingual' || window.location.search)) {
-        const next = new URL(window.location.href);
-        next.searchParams.set('scene', scene);
-        next.searchParams.set('mode', mode);
-        if (next.href !== window.location.href) {
-          try { window.history.replaceState(null, '', next.href); } catch { /* Local file preview. */ }
-        }
-      }
+    if (s.code) {
+      const codeBox = el('div', 'code-sample stage-item');
+      codeBox.appendChild(el('span', null, s.code));
+      codeBox.appendChild(el('span', 'code-tag', s.codeTag || '代码块已跳过'));
+      browserBody.appendChild(codeBox);
+    }
+
+    const p2Wrap = el('div', 'para-block stage-item');
+    if (showEn) p2Wrap.appendChild(el('p', 'para-en', s.p2En));
+    if (showZh) p2Wrap.appendChild(el('p', zhCls, s.p2Zh));
+    browserBody.appendChild(p2Wrap);
+
+    Array.from(browserBody.children).forEach((child, idx) => {
+      child.style.animationDelay = `${(idx * 0.08).toFixed(2)}s`;
     });
-    scenes.forEach(item => item.addEventListener('click', () => {
-      scene = item.dataset.scene;
-      refresh();
-    }));
-    document.addEventListener('dualpage:language', refresh);
   }
 
-  window.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.shiftKey ||
-      !e.altKey || (e.code !== 'KeyT' && e.key.toLowerCase() !== 't')) return;
-    if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')) return;
-    const visible = players.map(player => {
-      const box = player.root.getBoundingClientRect();
-      const pixels = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
-      return { player, pixels };
-    }).sort((a, b) => b.pixels - a.pixels)[0];
-    if (!visible || visible.pixels <= 0) return;
-    e.preventDefault();
-    visible.player.toggle();
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('#modeBtns .opt-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-mode') === mode);
+    });
+    renderStage();
+  }
+
+  document.querySelectorAll('#sceneBtns .opt-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sceneBtns .opt-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      currentScene = btn.getAttribute('data-scene');
+      renderStage();
+    });
   });
+
+  document.querySelectorAll('#modeBtns .opt-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  if (stageCapsuleBtn) {
+    stageCapsuleBtn.addEventListener('click', () => {
+      setMode(currentMode === 'orig' ? 'bilingual' : 'orig');
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 't' || e.key === 'T')) {
+      e.preventDefault();
+      setMode(currentMode === 'bilingual' ? 'orig' : 'bilingual');
+    }
+  });
+
+  renderStage();
+
+  /* Smooth cross-page navigation transitions */
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.addEventListener('pageshow', () => {
+    document.body.classList.remove('is-page-leaving');
+  });
+  if (!prefersReduced) {
+    document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey ||
+          e.button !== 0 ||
+          link.target === '_blank'
+        ) {
+          return;
+        }
+        const href = link.getAttribute('href');
+        if (!href || /^https?:\/\//i.test(href)) return;
+        e.preventDefault();
+        document.body.classList.add('is-page-leaving');
+        setTimeout(() => {
+          window.location.href = href;
+        }, 165);
+      });
+    });
+  }
 })();

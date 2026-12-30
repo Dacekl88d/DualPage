@@ -1,113 +1,750 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="用旅行随笔、技术文档、X 动态和百科词条的示例，体验 DualPage 的双语对照、仅译文和划词翻译。">
-  <title>实时演示 · DualPage</title>
-  <link rel="canonical" href="https://dacekl88d.github.io/DualPage/playground.html">
-  <link rel="icon" type="image/png" href="icons/icon48.png">
-  <link rel="stylesheet" href="guide.css?v=20261230">
-  <script src="guide.js?v=20261230"></script>
-  <script src="playground.js?v=20261230" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualPage — 实时双语阅读演示</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f7f9fc;
+      --bg-ice: #f3f7fe;
+      --ink: #0f172a;
+      --ink-2: #526074;
+      --ink-muted: #94a3b8;
+      --obsidian: #111318;
+      --accent: #0a84ff;
+      --accent-soft: #eaf4ff;
+      --line: rgba(15, 23, 42, 0.08);
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 18px 44px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 28px 64px rgba(15, 23, 42, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #080b11;
+      --bg-soft: #0f131c;
+      --bg-ice: #141926;
+      --ink: #f8fafc;
+      --ink-2: #a8b5c8;
+      --ink-muted: #64748b;
+      --obsidian: #161a24;
+      --accent: #38a3ff;
+      --accent-soft: rgba(56, 163, 255, 0.14);
+      --line: rgba(255, 255, 255, 0.09);
+      --glass-bg: rgba(14, 18, 28, 0.82);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.50);
+    }
+
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root) {
+      animation: pageOut 0.28s var(--ease-apple) both;
+    }
+    ::view-transition-new(root) {
+      animation: pageIn 0.36s var(--ease-apple) both;
+    }
+    @keyframes pageOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-8px); }
+    }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(65% 46% at 50% 0%, rgba(162, 214, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+    main {
+      animation: mainSoftIn 0.34s var(--ease-apple) both;
+      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
+    }
+    body.is-page-leaving main { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    @keyframes mainSoftIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    :root[data-theme="dark"] body {
+      background:
+        radial-gradient(65% 46% at 50% 0%, rgba(56, 163, 255, 0.16) 0%, transparent 100%),
+        var(--bg);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: min(90vw, 1300px);
+      margin: 0 auto;
+    }
+
+    /* Topbar */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      view-transition-name: dualpage-topbar;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.025em;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .nav-links a {
+      padding: 7px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.22s var(--ease-apple), background 0.22s var(--ease-apple), transform 0.22s var(--ease-apple);
+    }
+    .nav-links a:hover {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.055);
+      transform: translateY(-1px);
+    }
+    .nav-links a:active { transform: scale(0.96); }
+    .nav-links a.is-current {
+      color: var(--ink);
+      background: rgba(15, 23, 42, 0.08);
+    }
+    :root[data-theme="dark"] .nav-links a:hover { background: rgba(255, 255, 255, 0.07); }
+    :root[data-theme="dark"] .nav-links a.is-current { background: rgba(255, 255, 255, 0.12); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); }
+    .icon-btn:active { transform: scale(0.94); }
+    .nav-cta {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      transition: transform 0.22s var(--ease-apple), opacity 0.2s ease;
+    }
+    .nav-cta:hover { transform: translateY(-1.5px) scale(1.02); opacity: 0.92; }
+    .nav-cta:active { transform: scale(0.96); }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      padding: 48px 0 80px;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+      animation: fadeRise 0.6s var(--ease-apple) both;
+    }
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.24s var(--ease-spring), color 0.2s ease;
+    }
+    .back-pill:hover { color: var(--ink); transform: translateX(-2px) scale(1.01); }
+    .back-pill:active { transform: scale(0.96); }
+    .page-title {
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+    .page-sub {
+      font-size: 15px;
+      color: var(--ink-2);
+      margin-top: 8px;
+    }
+
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Left Controls */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .control-group {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeRise 0.64s var(--ease-apple) 0.08s both;
+    }
+    .control-group:nth-child(2) { animation-delay: 0.16s; }
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kbd-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 11px;
+    }
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--bg-soft);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .opt-btn:hover { color: var(--ink); transform: translateX(3px); }
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn.is-active {
+      background: var(--obsidian);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+    .opt-meta {
+      font-size: 11px;
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    /* Right Browser Stage */
+    .browser-stage {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeRise 0.68s var(--ease-apple) 0.24s both;
+    }
+    .browser-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-soft);
+      gap: 16px;
+    }
+    .chrome-dots {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .chrome-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+    }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .chrome-url {
+      flex: 1;
+      max-width: 420px;
+      text-align: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chrome-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+      transition: transform 0.28s var(--ease-spring);
+    }
+    .chrome-status.is-pop { transform: scale(1.06); }
+
+    .browser-body {
+      padding: 36px 40px 84px;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .x-tweet-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .x-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #1d9bf0 0%, #0a66c2 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .x-author-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .x-author-handle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .para-zh.is-x-quote {
+      margin-top: 4px;
+      padding: 8px 14px;
+      border-left: 3px solid rgba(29, 155, 240, 0.65);
+      background: var(--accent-soft);
+      border-radius: 0 12px 12px 0;
+      color: var(--ink);
+    }
+    .stage-floating-capsule {
+      position: absolute;
+      right: 22px;
+      bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38a3ff 0%, #0a84ff 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.26s var(--ease-spring), background 0.25s ease, box-shadow 0.25s ease;
+      z-index: 5;
+    }
+    .stage-floating-capsule:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 34px rgba(10, 132, 255, 0.42);
+    }
+    .stage-floating-capsule:active {
+      transform: scale(0.95);
+    }
+    .stage-floating-capsule.is-idle {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-md);
+    }
+    .stage-capsule-sep {
+      width: 1px;
+      height: 13px;
+      background: currentColor;
+      opacity: 0.28;
+    }
+    .stage-item {
+      animation: stageFadeIn 0.36s var(--ease-apple) both;
+    }
+    .doc-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .doc-title-en {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+    .doc-title-zh {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-top: 6px;
+    }
+    .para-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .para-en {
+      font-size: 15.5px;
+      line-height: 1.68;
+      color: var(--ink);
+    }
+    .para-zh {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .code-sample {
+      background: #111318;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .code-tag {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 163, 255, 0.2);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .word-mark {
+      background: rgba(10, 132, 255, 0.14);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .word-mark:hover { background: rgba(10, 132, 255, 0.24); }
+    .selection-popover {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 4px;
+      animation: popSpring 0.36s var(--ease-apple) both;
+    }
+    .pop-word { font-weight: 700; font-size: 14px; }
+    .pop-zh { color: var(--accent); font-weight: 600; font-size: 13.5px; }
+
+    footer {
+      background: var(--obsidian);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 34px 0;
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .footer-brand svg { color: #ffffff; flex-shrink: 0; }
+    .footer-brand strong { color: #ffffff; }
+
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes stageFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popSpring {
+      from { opacity: 0; transform: translateY(6px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root),
+      main,
+      .page-head, .control-group, .browser-stage, .stage-item, .selection-popover {
+        animation: none !important;
+      }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+
+    @media (max-width: 960px) {
+      .topbar { gap: 12px; }
+      .nav-links { gap: 2px; font-size: 13.5px; }
+      .nav-links a { padding: 6px 10px; }
+    }
+    @media (max-width: 900px) {
+      .playground-grid { grid-template-columns: 1fr; }
+      .browser-chrome { flex-wrap: wrap; }
+      .browser-body { padding: 26px 22px 32px; min-height: 360px; }
+    }
+    @media (max-width: 720px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
+      .nav-links {
+        order: 3; width: 100%; overflow-x: auto; scrollbar-width: none;
+        padding: 8px 0 2px; border-top: 1px solid var(--line); gap: 4px; white-space: nowrap;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 18px; }
+      .topbar { gap: 8px; }
+      .brand { font-size: 15px; gap: 7px; }
+      .brand-mark { width: 22px; height: 22px; }
+      .nav-actions { gap: 6px; }
+      .icon-btn { height: 30px; min-width: 30px; padding: 0 9px; font-size: 11.5px; }
+      .nav-cta { height: 32px; padding: 0 13px; font-size: 12px; }
+      main { padding: 32px 0 56px; }
+      .doc-title-en { font-size: 22px; }
+      .doc-title-zh { font-size: 16.5px; }
+      .selection-popover { flex-direction: column; align-items: flex-start; gap: 4px; }
+    }
+  </style>
 </head>
-<body class="playground">
-  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m-14.2 0 1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10.5 8.5 5.2 3.5-5.2 3.5z" stroke-width="1.3" fill="currentColor"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M15.5 5V4.8A1.8 1.8 0 0 0 13.7 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></symbol>
-    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
-    <symbol id="i-reader" viewBox="0 0 24 24"><path d="M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1ZM12 6v14"/></symbol>
-    <symbol id="i-terms" viewBox="0 0 24 24"><path d="M5 19V6a3 3 0 0 1 3-3h11v18H7.5a2.5 2.5 0 0 1 0-5H19M10 3v8l2.5-2 2.5 2V3"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v1.5"/></symbol>
-    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M3 11.5c0-5 4-8.5 9-8.5s9 3.5 9 8.5-4 8.5-9 8.5c-1.4 0-2.5-.2-3.6-.7L3 21l1.5-4.9Q3 14 3 11.5Z"/><path d="M8 10h8m-8 4h5"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
-    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="15.5" cy="9" r="1.7"/><path d="m3.5 17 4.8-5a2 2 0 0 1 2.7 0l7.7 7.5"/></symbol>
-  </svg>
-  <a href="#main" class="skip-link" data-en="Skip to content">跳到正文</a>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a href="guide.html#hero" class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+<body>
+  <header class="topbar-wrap">
+    <div class="container topbar">
+      <a href="guide.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 100 100">
             <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
-              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
+              <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78" />
+              <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
             </g>
-          </svg><span>DualPage</span></a>
-      <nav id="navigation" aria-label="主导航" data-label-en="Main navigation">
-        <a href="guide.html#statement" data-en="Why DualPage">理念</a>
-        <a href="guide.html#capabilities" data-en="Features">能力</a>
-        <a href="guide.html#scenarios" data-en="Examples">场景</a>
-        <a href="playground.html" aria-current="page" data-en="Live demo">实时演示</a>
-        <a href="options.html" data-en="API settings">API 配置</a>
+          </svg>
+        </span>
+        <span>DualPage</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="guide.html#statement">理念</a>
+        <a href="guide.html#capabilities">能力</a>
+        <a href="guide.html#scenarios">场景</a>
+        <a href="playground.html" class="is-current">实时演示</a>
+        <a href="options.html">API 配置</a>
       </nav>
       <div class="nav-actions">
-        <button type="button" class="icon-button lang" id="langBtn" aria-label="Switch to English">EN</button>
-        <button type="button" class="icon-button" id="themeBtn" aria-label="切换主题" data-label-en="Switch theme">
-          <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-sun"/></svg>
-        </button>
-        <a class="button primary small" href="guide.html#install" data-en="Download">下载</a>
-        <button type="button" class="icon-button" id="menuBtn" aria-label="导航菜单" data-label-en="Navigation menu" aria-expanded="false" aria-controls="navigation">
-          <svg class="icon menu" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg>
-        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换深浅主题">☾</button>
+        <a href="guide.html#install" class="nav-cta">下载 v3.2</a>
       </div>
     </div>
   </header>
-  <main class="wrap demo" id="main">
-    <div class="demo-heading">
-      <h1 data-en="Try DualPage">体验 DualPage</h1>
-      <p data-en="Choose an example and switch between reading modes. Press Alt + T to compare with the original.">选一篇示例，切换阅读方式。按 Alt + T 可以随时对照原文。</p>
-    </div>
-    <div class="examples" data-examples>
-        <div class="scene-list" role="group" aria-label="选择阅读场景" data-label-en="Choose an example">
-          <button type="button" data-scene="article" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-photo"/></svg><span data-en="Travel essay">旅行随笔</span></button>
-          <button type="button" data-scene="docs" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg><span data-en="Documentation">技术文档</span></button>
-          <button type="button" data-scene="xfeed" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bubble"/></svg><span data-en="X post">X 动态</span></button>
-          <button type="button" data-scene="wiki" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span data-en="Encyclopedia">百科词条</span></button>
-        </div>
-        <div class="paper">
-          <div class="paper-controls">
-            <div class="segments modes" role="group" aria-label="切换示例阅读方式" data-label-en="Sample reading mode">
-          <button type="button" data-mode="orig" aria-pressed="false" data-en="Original">原文</button>
-          <button type="button" data-mode="bilingual" aria-pressed="true" data-en="Bilingual">双语</button>
-          <button type="button" data-mode="replace" aria-pressed="false" data-en="Translation">译文</button>
-          <button type="button" data-mode="selection" aria-pressed="false" data-en="Word lookup">划词</button>
-        </div>
-            <button type="button" class="toggle-translation" data-switch aria-pressed="true" aria-label="切换示例翻译" data-label-en="Toggle sample translation">
-              <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
-              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
-            </g>
-          </svg><span class="key-hint"><kbd>Alt</kbd> + <kbd>T</kbd></span>
-            </button>
-          </div>
-          <article class="sample" id="exampleArticle" aria-live="polite" aria-atomic="true"></article>
-          <noscript>请开启 JavaScript，或在首页阅读静态双语示例。</noscript>
-        </div>
-        <div class="sample-caption">
-          <p data-en="These samples use preset translations. No text is sent to a translation service.">示例使用预设译文，不会向翻译服务发送文字。</p>
-          <a href="guide.html#install" data-en="Install DualPage">安装 DualPage</a>
+
+  <main>
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <a href="guide.html" class="back-pill">← 返回指南主页</a>
+          <h1 class="page-title">实时双语阅读演练场</h1>
+          <p class="page-sub">自由切换网页场景与阅读模式，或直接按 Alt + T，提前感受 DualPage 在真实网页中的排版效果。</p>
         </div>
       </div>
+
+      <div class="playground-grid">
+        <aside class="control-panel">
+          <div class="control-group">
+            <div class="control-label">
+              <span>选择网页场景</span>
+              <span class="kbd-tag">4 类</span>
+            </div>
+            <div class="option-list" id="sceneBtns">
+              <button type="button" class="opt-btn is-active" data-scene="article">
+                <span>外文专栏博客</span>
+                <span class="opt-meta">Substack</span>
+              </button>
+              <button type="button" class="opt-btn" data-scene="xfeed">
+                <span>X 推文与长文流</span>
+                <span class="opt-meta">X.com</span>
+              </button>
+              <button type="button" class="opt-btn" data-scene="docs">
+                <span>技术文档与源码</span>
+                <span class="opt-meta">GitHub</span>
+              </button>
+              <button type="button" class="opt-btn" data-scene="wiki">
+                <span>百科与长文精读</span>
+                <span class="opt-meta">Wiki</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>切换阅读模式</span>
+              <span class="kbd-tag">Alt + T</span>
+            </div>
+            <div class="option-list" id="modeBtns">
+              <button type="button" class="opt-btn is-active" data-mode="bilingual">
+                <span>双语对照</span>
+                <span class="opt-meta">默认</span>
+              </button>
+              <button type="button" class="opt-btn" data-mode="replace">
+                <span>仅译文</span>
+                <span class="opt-meta">沉浸</span>
+              </button>
+              <button type="button" class="opt-btn" data-mode="selection">
+                <span>划词即译</span>
+                <span class="opt-meta">气泡</span>
+              </button>
+              <button type="button" class="opt-btn" data-mode="orig">
+                <span>网页原文</span>
+                <span class="opt-meta">还原</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="browser-stage" aria-label="实时演示浏览器窗口">
+          <div class="browser-chrome">
+            <div class="chrome-dots" aria-hidden="true">
+              <span class="chrome-dot dot-r"></span>
+              <span class="chrome-dot dot-y"></span>
+              <span class="chrome-dot dot-g"></span>
+            </div>
+            <div class="chrome-url" id="chromeUrl">substack.com/p/designing-calm-interfaces</div>
+            <span class="chrome-status" id="chromeStatus">双语对照 · Google 批量</span>
+          </div>
+
+          <div class="browser-body" id="browserBody"></div>
+          <button type="button" class="stage-floating-capsule" id="stageCapsuleBtn" title="点击切换双语对照 / 原文（同真实悬浮胶囊）">
+            <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true">
+              <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+                <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="8" opacity="0.78" />
+                <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+              </g>
+            </svg>
+            <span id="stageCapsuleText">原文</span>
+            <span class="stage-capsule-sep" aria-hidden="true"></span>
+            <span aria-hidden="true">⋯</span>
+          </button>
+        </section>
+      </div>
+    </div>
   </main>
-  <footer class="wrap footer">
-    <a href="guide.html#hero" class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-            <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
-              <rect class="logo-back" x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.78"/>
-              <rect class="logo-front" x="14" y="18" width="46" height="36" rx="12" fill="currentColor"/>
-            </g>
-          </svg><span>DualPage</span></a>
-    <nav aria-label="更多链接" data-label-en="More links">
-      <a href="https://github.com/Dacekl88d/DualPage/blob/main/PRIVACY.md" data-en="Privacy">隐私说明</a>
-      <a href="https://github.com/Dacekl88d/DualPage/releases/latest" data-en="Release notes">版本记录</a>
-      <a href="https://github.com/Dacekl88d/DualPage">GitHub</a>
-    </nav>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(50 50) skewY(-20) translate(-50 -50)">
+            <rect x="40" y="44" width="44" height="36" rx="12" fill="none" stroke="currentColor" stroke-width="7.5" opacity="0.72" />
+            <rect x="14" y="18" width="46" height="36" rx="12" fill="currentColor" />
+          </g>
+        </svg>
+        <span><strong>DualPage</strong> · 零服务器纯本地双语阅读扩展</span>
+      </div>
+      <div>按 Alt + T 即可在任意网页开启双语对照</div>
+    </div>
   </footer>
+
+  <script src="playground.js"></script>
 </body>
 </html>
