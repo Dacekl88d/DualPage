@@ -9,6 +9,33 @@
   const browserBody = document.getElementById('browserBody');
   const stageCapsuleBtn = document.getElementById('stageCapsuleBtn');
   const stageCapsuleText = document.getElementById('stageCapsuleText');
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const sceneButtons = Array.from(document.querySelectorAll('#sceneBtns .opt-btn'));
+  const modeButtons = Array.from(document.querySelectorAll('#modeBtns .opt-btn'));
+  const stageAnimations = new Set();
+  let renderedScene = null;
+
+  function stopStageMotion() {
+    stageAnimations.forEach((animation) => animation.cancel());
+    stageAnimations.clear();
+  }
+
+  function animate(node, frames, options) {
+    if (motionQuery.matches || document.hidden || !node.animate) return;
+    const animation = node.animate(frames, options);
+    stageAnimations.add(animation);
+    animation.finished.then(
+      () => stageAnimations.delete(animation),
+      () => stageAnimations.delete(animation)
+    );
+  }
+
+  motionQuery.addEventListener('change', stopStageMotion);
+  window.addEventListener('resize', stopStageMotion, { passive: true });
+  window.addEventListener('pagehide', stopStageMotion);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopStageMotion();
+  });
 
   function readStorage(key) {
     try {
@@ -139,156 +166,183 @@
     return node;
   }
 
-  function syncStageCapsule() {
+  function syncControls() {
+    sceneButtons.forEach((button) => {
+      const active = button.dataset.scene === currentScene;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    modeButtons.forEach((button) => {
+      const active = button.dataset.mode === currentMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     if (!stageCapsuleBtn || !stageCapsuleText) return;
     const isOrig = currentMode === 'orig';
     stageCapsuleBtn.classList.toggle('is-idle', isOrig);
+    stageCapsuleBtn.setAttribute('aria-label', isOrig ? '开启双语对照' : '还原网页原文');
     stageCapsuleText.textContent = isOrig ? '翻译' : '原文';
   }
 
-  function renderStage() {
-    if (!browserBody) return;
-    const s = scenes[currentScene];
-    if (chromeUrl) chromeUrl.textContent = s.url;
-    if (chromeStatus) {
-      chromeStatus.textContent = modeLabels[currentMode];
-      chromeStatus.classList.remove('is-pop');
-      void chromeStatus.offsetWidth;
-      chromeStatus.classList.add('is-pop');
-      setTimeout(() => chromeStatus.classList.remove('is-pop'), 260);
-    }
-    syncStageCapsule();
+  // Keep the original text nodes in place when switching reading modes. This
+  // preserves focus and lets the existing paragraphs move into their new slots.
+  function buildScene(scene) {
+    const fragment = document.createDocumentFragment();
+    const translationClass = scene.isX ? 'para-zh is-x-quote' : 'para-zh';
+    fragment.appendChild(el('div', 'doc-eyebrow stage-item', scene.eyebrow));
 
-    const showEn = currentMode !== 'replace';
-    const showZh = currentMode === 'bilingual' || currentMode === 'replace';
-    const showPop = currentMode === 'selection';
-    const zhCls = s.isX ? 'para-zh is-x-quote' : 'para-zh';
-
-    browserBody.replaceChildren();
-
-    browserBody.appendChild(el('div', 'doc-eyebrow stage-item', s.eyebrow));
-
-    if (s.isX) {
+    if (scene.isX) {
       const head = el('div', 'x-tweet-head stage-item');
       head.appendChild(el('div', 'x-avatar', 'AK'));
       const meta = el('div');
-      meta.appendChild(el('div', 'x-author-name', s.authorName));
-      meta.appendChild(el('div', 'x-author-handle', s.authorHandle));
+      meta.appendChild(el('div', 'x-author-name', scene.authorName));
+      meta.appendChild(el('div', 'x-author-handle', scene.authorHandle));
       head.appendChild(meta);
-      browserBody.appendChild(head);
+      fragment.appendChild(head);
     } else {
-      const headingWrap = el('div', 'stage-item');
-      if (showEn) headingWrap.appendChild(el('h2', 'doc-title-en', s.titleEn));
-      if (showZh) headingWrap.appendChild(el('div', 'doc-title-zh', s.titleZh));
-      browserBody.appendChild(headingWrap);
+      const heading = el('div', 'stage-item');
+      heading.appendChild(el('h2', 'doc-title-en', scene.titleEn));
+      heading.appendChild(el('div', 'doc-title-zh', scene.titleZh));
+      fragment.appendChild(heading);
     }
 
-    const p1Wrap = el('div', 'para-block stage-item');
-    if (showEn) {
-      const pEn = el('p', 'para-en');
-      pEn.appendChild(document.createTextNode(s.p1En));
-      const mark = el('span', 'word-mark', s.p1Mark);
-      mark.title = '点击切换划词气泡';
-      mark.addEventListener('click', () => setMode('selection'));
-      pEn.appendChild(mark);
-      pEn.appendChild(document.createTextNode(s.p1EnTail));
-      p1Wrap.appendChild(pEn);
-    }
-    if (showZh) {
-      p1Wrap.appendChild(el('p', zhCls, s.p1Zh));
-    }
-    browserBody.appendChild(p1Wrap);
+    const firstParagraph = el('div', 'para-block stage-item');
+    const original = el('p', 'para-en');
+    original.appendChild(document.createTextNode(scene.p1En));
+    const mark = el('button', 'word-mark', scene.p1Mark);
+    mark.type = 'button';
+    mark.title = '点击切换划词气泡';
+    mark.setAttribute('aria-controls', 'selectionPopover');
+    mark.addEventListener('click', () => setMode(currentMode === 'selection' ? 'orig' : 'selection'));
+    original.appendChild(mark);
+    original.appendChild(document.createTextNode(scene.p1EnTail));
+    firstParagraph.appendChild(original);
+    firstParagraph.appendChild(el('p', translationClass, scene.p1Zh));
+    fragment.appendChild(firstParagraph);
 
-    if (showPop) {
-      const pop = el('div', 'selection-popover');
-      pop.appendChild(el('span', 'pop-word', s.word));
-      pop.appendChild(el('span', 'pop-zh', s.wordZh));
-      browserBody.appendChild(pop);
-    }
+    const popover = el('div', 'selection-popover stage-item');
+    popover.id = 'selectionPopover';
+    popover.appendChild(el('span', 'pop-word', scene.word));
+    popover.appendChild(el('span', 'pop-zh', scene.wordZh));
+    fragment.appendChild(popover);
 
-    if (s.code) {
+    if (scene.code) {
       const codeBox = el('div', 'code-sample stage-item');
-      codeBox.appendChild(el('span', null, s.code));
-      codeBox.appendChild(el('span', 'code-tag', s.codeTag || '代码块已跳过'));
-      browserBody.appendChild(codeBox);
+      codeBox.appendChild(el('span', null, scene.code));
+      codeBox.appendChild(el('span', 'code-tag', scene.codeTag || '代码块已跳过'));
+      fragment.appendChild(codeBox);
     }
+    const secondParagraph = el('div', 'para-block stage-item');
+    secondParagraph.appendChild(el('p', 'para-en', scene.p2En));
+    secondParagraph.appendChild(el('p', translationClass, scene.p2Zh));
+    fragment.appendChild(secondParagraph);
+    browserBody.replaceChildren(fragment);
+  }
 
-    const p2Wrap = el('div', 'para-block stage-item');
-    if (showEn) p2Wrap.appendChild(el('p', 'para-en', s.p2En));
-    if (showZh) p2Wrap.appendChild(el('p', zhCls, s.p2Zh));
-    browserBody.appendChild(p2Wrap);
+  function renderStage(initial = false) {
+    if (!browserBody) return;
+    const sceneChanged = renderedScene !== currentScene;
+    const shouldAnimate = !initial && !motionQuery.matches && !document.hidden;
+    // Read the current visual position before cancelling an interrupted transition.
+    const oldHeight = browserBody.getBoundingClientRect().height;
+    const previous = new Map();
+    if (shouldAnimate && !sceneChanged) {
+      browserBody.querySelectorAll('.stage-item, .para-en, .para-zh, .doc-title-en, .doc-title-zh').forEach((node) => {
+        if (!node.hidden && node.getClientRects().length) {
+          previous.set(node, { top: node.getBoundingClientRect().top, opacity: getComputedStyle(node).opacity });
+        }
+      });
+    }
+    stopStageMotion();
+    if (sceneChanged) buildScene(scenes[currentScene]);
+    renderedScene = currentScene;
+    if (chromeUrl) chromeUrl.textContent = scenes[currentScene].url;
+    if (chromeStatus) chromeStatus.textContent = modeLabels[currentMode];
+    syncControls();
 
-    Array.from(browserBody.children).forEach((child, idx) => {
-      child.style.animationDelay = `${(idx * 0.08).toFixed(2)}s`;
+    browserBody.querySelectorAll('.para-en, .doc-title-en').forEach((node) => {
+      node.hidden = currentMode === 'replace';
+    });
+    browserBody.querySelectorAll('.para-zh, .doc-title-zh').forEach((node) => {
+      node.hidden = currentMode !== 'bilingual' && currentMode !== 'replace';
+    });
+    const popover = browserBody.querySelector('.selection-popover');
+    popover.hidden = currentMode !== 'selection';
+    browserBody.querySelector('.word-mark').setAttribute('aria-expanded', String(!popover.hidden));
+    if (!shouldAnimate) return;
+
+    const timing = { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    const newHeight = browserBody.getBoundingClientRect().height;
+    const items = Array.from(browserBody.children).filter((node) => !node.hidden);
+    // Read all final positions before starting any transforms. Child offsets
+    // subtract their parent's movement so nested FLIP animations never double it.
+    const positions = new Map();
+    browserBody.querySelectorAll('.stage-item, .para-en, .para-zh, .doc-title-en, .doc-title-zh').forEach((node) => {
+      if (!node.hidden && node.getClientRects().length) positions.set(node, node.getBoundingClientRect().top);
+    });
+    // Only this small demo container changes height; transforms handle its text.
+    // No fill mode or inline height remains after completion/cancellation.
+    if (Math.abs(newHeight - oldHeight) > 1) {
+      animate(browserBody, [{ height: `${oldHeight}px` }, { height: `${newHeight}px` }], timing);
+    }
+    items.forEach((node, index) => {
+      const old = previous.get(node);
+      const delta = old ? old.top - positions.get(node) : 8;
+      if (sceneChanged || !old || Math.abs(delta) > 0.5) {
+        animate(node, [
+          { opacity: old ? old.opacity : 0, transform: `translateY(${delta}px)` },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { ...timing, delay: sceneChanged ? Math.min(index * 24, 96) : 0, fill: 'backwards' });
+      }
+      if (!sceneChanged) {
+        node.querySelectorAll('.para-en, .para-zh, .doc-title-en, .doc-title-zh').forEach((text) => {
+          if (text.hidden) return;
+          const oldText = previous.get(text);
+          const textDelta = oldText ? oldText.top - positions.get(text) - (old ? delta : 0) : 5;
+          if (!oldText || Math.abs(textDelta) > 0.5) {
+            animate(text, [
+              { opacity: oldText ? oldText.opacity : 0, transform: `translateY(${textDelta}px)` },
+              { opacity: 1, transform: 'translateY(0)' },
+            ], timing);
+          }
+        });
+      }
     });
   }
 
   function setMode(mode) {
+    if (!Object.prototype.hasOwnProperty.call(modeLabels, mode) || mode === currentMode) return;
     currentMode = mode;
-    document.querySelectorAll('#modeBtns .opt-btn').forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-mode') === mode);
-    });
     renderStage();
   }
 
-  document.querySelectorAll('#sceneBtns .opt-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#sceneBtns .opt-btn').forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      currentScene = btn.getAttribute('data-scene');
+  sceneButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (currentScene === button.dataset.scene) return;
+      currentScene = button.dataset.scene;
       renderStage();
     });
   });
-
-  document.querySelectorAll('#modeBtns .opt-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setMode(btn.getAttribute('data-mode'));
-    });
+  modeButtons.forEach((button) => {
+    button.addEventListener('click', () => setMode(button.dataset.mode));
   });
-
   if (stageCapsuleBtn) {
-    stageCapsuleBtn.addEventListener('click', () => {
-      setMode(currentMode === 'orig' ? 'bilingual' : 'orig');
-    });
+    stageCapsuleBtn.addEventListener('click', () => setMode(currentMode === 'orig' ? 'bilingual' : 'orig'));
   }
 
-  window.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key === 't' || e.key === 'T')) {
-      e.preventDefault();
-      setMode(currentMode === 'bilingual' ? 'orig' : 'bilingual');
+  window.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.repeat || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 't') {
+      event.preventDefault();
+      setMode(currentMode === 'orig' ? 'bilingual' : 'orig');
+    } else if (event.key === 'Escape' && currentMode === 'selection') {
+      event.preventDefault();
+      setMode('orig');
+      browserBody.querySelector('.word-mark').focus({ preventScroll: true });
     }
   });
 
-  renderStage();
-
-  /* Smooth cross-page navigation transitions */
-  const prefersReduced =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.addEventListener('pageshow', () => {
-    document.body.classList.remove('is-page-leaving');
-  });
-  if (!prefersReduced) {
-    document.querySelectorAll('a[href$=".html"], a[href*=".html#"]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        if (
-          e.defaultPrevented ||
-          e.metaKey ||
-          e.ctrlKey ||
-          e.shiftKey ||
-          e.altKey ||
-          e.button !== 0 ||
-          link.target === '_blank'
-        ) {
-          return;
-        }
-        const href = link.getAttribute('href');
-        if (!href || /^https?:\/\//i.test(href)) return;
-        e.preventDefault();
-        document.body.classList.add('is-page-leaving');
-        setTimeout(() => {
-          window.location.href = href;
-        }, 165);
-      });
-    });
-  }
+  renderStage(true);
+  // Normal links retain browser navigation, modified clicks and back/forward
+  // restoration. Supported browsers supply the cross-document view transition.
 })();

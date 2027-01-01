@@ -66,7 +66,6 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-snap-type: y proximity;
       background: var(--bg);
     }
 
@@ -80,20 +79,6 @@
       overflow-x: clip;
       transition: background 0.35s ease, color 0.3s ease;
     }
-    main {
-      animation: mainSoftIn 0.34s var(--ease-apple) both;
-      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
-    }
-    body.is-page-leaving main {
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-    }
-    @keyframes mainSoftIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
     a:focus-visible, button:focus-visible {
@@ -118,7 +103,7 @@
       transform: scaleX(0);
       z-index: 80;
       pointer-events: none;
-      transition: transform 0.12s linear;
+      /* The scroll handler updates once per frame, without a second easing layer. */
     }
 
     /* ================= 1. 固定悬浮玻璃导航 ================= */
@@ -131,7 +116,7 @@
       view-transition-name: dualpage-topbar;
       background: transparent;
       border-bottom: 1px solid transparent;
-      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+      transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
     }
     .topbar-wrap.is-scrolled {
       background: var(--glass-bg);
@@ -173,13 +158,18 @@
       transition: transform 0.45s var(--ease-apple);
     }
     .brand-mark .logo-back {
-      animation: logoUnfoldBack 0.72s var(--ease-apple) 0.04s both;
+      opacity: 0.78;
+      animation: logoUnfoldBack 0.6s var(--ease-apple) 0.04s backwards;
     }
     .brand-mark .logo-front {
-      animation: logoUnfoldFront 0.72s var(--ease-apple) 0.04s both;
+      animation: logoUnfoldFront 0.6s var(--ease-apple) 0.04s backwards;
     }
-    .brand:hover .brand-mark .logo-back { transform: translate(3px, 2px); }
-    .brand:hover .brand-mark .logo-front { transform: translate(-2.5px, -2px); }
+    @media (hover: hover) and (pointer: fine) {
+      .brand:hover .brand-mark .logo-back { transform: translate(3px, 2px); }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .brand:hover .brand-mark .logo-front { transform: translate(-2.5px, -2px); }
+    }
     .brand:active { transform: scale(0.98); }
     .nav-links {
       display: flex;
@@ -196,10 +186,12 @@
       white-space: nowrap;
       transition: color 0.22s var(--ease-apple), background 0.22s var(--ease-apple), transform 0.22s var(--ease-apple);
     }
-    .nav-links a:hover {
-      color: var(--ink);
-      background: rgba(15, 23, 42, 0.055);
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover {
+        color: var(--ink);
+        background: rgba(15, 23, 42, 0.055);
+        transform: translateY(-1px);
+      }
     }
     .nav-links a:active {
       transform: scale(0.96);
@@ -208,8 +200,10 @@
       color: var(--ink);
       background: rgba(15, 23, 42, 0.08);
     }
-    :root[data-theme="dark"] .nav-links a:hover {
-      background: rgba(255, 255, 255, 0.07);
+    @media (hover: hover) and (pointer: fine) {
+      :root[data-theme="dark"] .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
     }
     :root[data-theme="dark"] .nav-links a.is-current {
       background: rgba(255, 255, 255, 0.12);
@@ -235,7 +229,9 @@
       justify-content: center;
       transition: transform 0.24s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
     }
-    .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover { transform: translateY(-1.5px) scale(1.03); color: var(--ink); border-color: rgba(10, 132, 255, 0.3); }
+    }
     .icon-btn:active { transform: scale(0.94); }
     .nav-cta {
       height: 38px;
@@ -249,9 +245,11 @@
       align-items: center;
       transition: transform 0.24s var(--ease-apple), box-shadow 0.24s ease;
     }
-    .nav-cta:hover {
-      transform: translateY(-1.5px) scale(1.02);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    @media (hover: hover) and (pointer: fine) {
+      .nav-cta:hover {
+        transform: translateY(-1.5px) scale(1.02);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      }
     }
     .nav-cta:active { transform: scale(0.96); }
 
@@ -283,9 +281,11 @@
       opacity: 0.45;
       transition: height 0.35s var(--ease-spring), width 0.35s var(--ease-spring), background 0.3s ease, opacity 0.3s ease;
     }
-    .rail-dot:hover::before {
-      opacity: 0.9;
-      background: var(--ink);
+    @media (hover: hover) and (pointer: fine) {
+      .rail-dot:hover::before {
+        opacity: 0.9;
+        background: var(--ink);
+      }
     }
     .rail-dot.is-active::before {
       width: 7px;
@@ -308,75 +308,57 @@
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s var(--ease-apple);
     }
-    .rail-dot:hover .rail-label {
-      opacity: 1;
-      transform: translateX(0);
+    @media (hover: hover) and (pointer: fine) {
+      .rail-dot:hover .rail-label {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
 
     /* ================= 通用：整屏一画面舞台（柔和渐入渐出，取消生硬卡顿吸附） ================= */
     .screen {
       position: relative;
       min-height: 100svh;
-      scroll-snap-align: start;
       display: flex;
       flex-direction: column;
       justify-content: center;
       padding: calc(var(--nav-h) + 32px) 0 56px;
       overflow: hidden;
     }
-    .screen > .container,
-    .screen > .install-stage {
-      transform: translate3d(0, var(--sc-y, 0px), 0) scale(var(--sc-scale, 1));
-      opacity: var(--sc-opacity, 1);
-      will-change: transform, opacity;
-      transform-origin: center center;
+    /* Content stays readable without JavaScript. Only observed elements opt in. */
+    .screen [data-anim="swing"] { transform: rotate(-2.4deg); }
+    .motion-ready .screen .is-revealing {
+      transition-property: opacity, transform;
+      transition-duration: 480ms, 560ms;
+      transition-timing-function: var(--ease-apple);
+      transition-delay: var(--reveal-delay, 0ms);
     }
-
-    /* 入场统一使用 cubic-bezier(0.22, 1, 0.36, 1)，每屏元素按严格 0.08s 间隔依次浮入 */
-    .screen [data-anim] {
+    .motion-ready .screen .is-revealing:not(.is-revealed) {
       opacity: 0;
-      will-change: transform, opacity;
-      transition:
-        opacity 0.68s var(--ease-apple),
-        transform 0.72s var(--ease-apple);
+      transform: translateY(18px);
     }
-    .screen [data-anim="rise"] {
-      transform: translateY(28px);
+    .motion-ready .screen [data-anim="rise-lg"].is-revealing:not(.is-revealed) {
+      transform: translateY(24px) scale(0.99);
     }
-    .screen [data-anim="rise-lg"] {
-      transform: translateY(36px) scale(0.98);
+    .motion-ready .screen [data-anim="slide-left"].is-revealing:not(.is-revealed) {
+      transform: translateX(-20px);
     }
-    .screen [data-anim="slide-left"] {
-      transform: translateX(-30px);
+    .motion-ready .screen [data-anim="slide-right"].is-revealing:not(.is-revealed) {
+      transform: translateX(20px);
     }
-    .screen [data-anim="slide-right"] {
-      transform: translateX(30px);
+    .motion-ready .screen [data-anim="pop"].is-revealing:not(.is-revealed) {
+      transform: translateY(14px) scale(0.97);
     }
-    .screen [data-anim="pop"] {
-      transform: translateY(18px) scale(0.92);
+    .motion-ready .screen [data-anim="swing"].is-revealing:not(.is-revealed) {
+      transform: translateY(20px) rotate(-4deg);
     }
-    .screen [data-anim="swing"] {
-      transform: translateY(32px) rotate(-6deg) scale(0.96);
-    }
+    .screen [data-delay="1"] { --reveal-delay: 50ms; }
+    .screen [data-delay="2"] { --reveal-delay: 100ms; }
+    .screen [data-delay="3"] { --reveal-delay: 150ms; }
+    .screen [data-delay="4"] { --reveal-delay: 200ms; }
+    .screen [data-delay="5"] { --reveal-delay: 250ms; }
+    .screen [data-delay="6"] { --reveal-delay: 300ms; }
 
-    .screen.is-inview [data-anim] {
-      opacity: 1;
-      transform: none;
-    }
-    .screen.is-inview [data-anim="swing"] {
-      transform: translateY(var(--quote-drift, 0px)) rotate(-2.4deg) scale(1);
-    }
-
-    /* 严格 0.08s 等距阶梯入场 */
-    .screen [data-delay="0"] { transition-delay: 0s; }
-    .screen [data-delay="1"] { transition-delay: 0.08s; }
-    .screen [data-delay="2"] { transition-delay: 0.16s; }
-    .screen [data-delay="3"] { transition-delay: 0.24s; }
-    .screen [data-delay="4"] { transition-delay: 0.32s; }
-    .screen [data-delay="5"] { transition-delay: 0.40s; }
-    .screen [data-delay="6"] { transition-delay: 0.48s; }
-
-    /* 遮罩文字逐行升起（同源 cubic-bezier + 0.08s 节奏） */
     .line-mask {
       display: inline-block;
       overflow: hidden;
@@ -384,18 +366,11 @@
       padding: 0.12em 0.18em 0.24em;
       margin: -0.12em -0.18em -0.24em;
     }
-    .line-inner {
-      display: inline-block;
-      transform: translateY(112%);
-      opacity: 0;
-      transition: transform 0.72s var(--ease-apple), opacity 0.56s var(--ease-apple);
+    .line-inner { display: inline-block; --reveal-delay: 60ms; }
+    .line-mask.l2 .line-inner { --reveal-delay: 120ms; }
+    .motion-ready .screen .line-inner.is-revealing:not(.is-revealed) {
+      transform: translateY(70%);
     }
-    .screen.is-inview .line-inner {
-      transform: translateY(0);
-      opacity: 1;
-      transition-delay: 0.08s;
-    }
-    .screen.is-inview .line-mask.l2 .line-inner { transition-delay: 0.16s; }
 
     /* ================= 第 1 屏：Hero（整屏留白 + 天空蓝呼吸光晕） ================= */
     .screen-hero {
@@ -421,7 +396,6 @@
         radial-gradient(38% 54% at 68% 18%, rgba(147, 197, 253, 0.28) 0%, transparent 72%);
       pointer-events: none;
       animation: auroraFloat 11s ease-in-out infinite alternate;
-      will-change: transform;
     }
     :root[data-theme="dark"] .hero-aurora {
       background:
@@ -438,10 +412,8 @@
       -webkit-mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
       mask-image: radial-gradient(62% 58% at 50% 34%, #000 0%, rgba(0, 0, 0, 0.25) 56%, transparent 100%);
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 1.2s ease;
+      opacity: 1;
     }
-    .screen-hero.is-inview .hero-grid-bg { opacity: 1; }
     :root[data-theme="dark"] .hero-grid-bg {
       background-image:
         linear-gradient(to right, rgba(56, 163, 255, 0.08) 1px, transparent 1px),
@@ -457,7 +429,6 @@
       background: radial-gradient(circle, rgba(56, 163, 255, 0.16) 0%, rgba(125, 211, 252, 0.06) 42%, transparent 72%);
       transform: translate(calc(-50% + var(--hx, 0px)), calc(-50% + var(--hy, 0px)));
       pointer-events: none;
-      will-change: transform;
       z-index: 1;
     }
     :root[data-theme="dark"] .hero-cursor-glow {
@@ -537,13 +508,13 @@
       height: 0.14em;
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(56, 163, 255, 0.36) 0%, rgba(10, 132, 255, 0.22) 65%, rgba(99, 102, 241, 0.24) 100%);
-      transform: scaleX(0);
+      transform: scaleX(1);
       transform-origin: left center;
       z-index: -1;
       transition: transform 0.9s var(--ease-apple) 0.52s;
     }
-    .screen-hero.is-inview .hero-emphasis::after {
-      transform: scaleX(1);
+    .motion-ready .screen-hero:not(.is-inview) .hero-emphasis::after {
+      transform: scaleX(0);
     }
     .inline-badge-blue {
       position: relative;
@@ -559,7 +530,7 @@
       margin: -8px 10px 0;
       box-shadow: 0 14px 30px rgba(10, 132, 255, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.5);
       transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(-6deg);
-      opacity: 0;
+      opacity: 1;
       transition: transform 0.32s var(--ease-spring), box-shadow 0.3s ease;
     }
     .inline-badge-blue::after {
@@ -573,17 +544,17 @@
     }
     .screen-hero.is-inview .inline-badge-blue {
       opacity: 1;
-      animation:
-        badgePopIn 0.68s var(--ease-apple) 0.16s both,
-        badgeFloatBlue 5.2s ease-in-out 0.9s infinite;
+      animation: badgePopIn 0.56s var(--ease-apple) 0.16s backwards;
     }
     .screen-hero.is-inview .inline-badge-blue::after {
       animation: badgeHalo 1.05s var(--ease-apple) 0.32s 1;
     }
-    .inline-badge-blue:hover {
-      animation-play-state: paused;
-      transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(0deg) scale(1.10);
-      box-shadow: 0 18px 36px rgba(10, 132, 255, 0.42);
+    @media (hover: hover) and (pointer: fine) {
+      .inline-badge-blue:hover {
+        animation-play-state: paused;
+        transform: translate3d(var(--bx, 0px), var(--by, 0px), 0) rotate(0deg) scale(1.10);
+        box-shadow: 0 18px 36px rgba(10, 132, 255, 0.42);
+      }
     }
     .inline-pill-amber {
       display: inline-flex;
@@ -598,21 +569,22 @@
       vertical-align: middle;
       margin: -8px 0 0 12px;
       box-shadow: 0 10px 26px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      opacity: 0;
+      opacity: 1;
+      transform: rotate(3.5deg);
       cursor: pointer;
       user-select: none;
       transition: transform 0.24s var(--ease-apple), box-shadow 0.24s ease;
     }
     .screen-hero.is-inview .inline-pill-amber {
       opacity: 1;
-      animation:
-        keycapLand 0.68s var(--ease-apple) 0.24s both,
-        badgeFloatAmber 6s ease-in-out 1.0s infinite;
+      animation: keycapLand 0.56s var(--ease-apple) 0.24s backwards;
     }
-    .inline-pill-amber:hover {
-      animation-play-state: paused;
-      transform: rotate(0deg) scale(1.09);
-      box-shadow: 0 14px 30px rgba(245, 158, 11, 0.38);
+    @media (hover: hover) and (pointer: fine) {
+      .inline-pill-amber:hover {
+        animation-play-state: paused;
+        transform: rotate(0deg) scale(1.09);
+        box-shadow: 0 14px 30px rgba(245, 158, 11, 0.38);
+      }
     }
     .inline-pill-amber.is-pressed {
       transform: rotate(2deg) scale(0.92) translateY(2px) !important;
@@ -652,18 +624,22 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: -60%;
+      left: 0;
       width: 48%;
       background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
-      transform: skewX(-20deg);
+      transform: translateX(-140%) skewX(-20deg);
       pointer-events: none;
     }
-    .btn-primary-pill:hover::after {
-      animation: btnSheen 0.72s var(--ease-apple);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill:hover::after {
+        animation: btnSheen 0.72s var(--ease-apple);
+      }
     }
-    .btn-primary-pill:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      }
     }
     .btn-primary-pill:active { transform: translateY(0) scale(0.97); }
     .btn-circle-arrow {
@@ -695,22 +671,30 @@
       transform: translateX(-140%);
       opacity: 0;
     }
-    .btn-primary-pill:hover .arrow-a {
-      transform: translateX(140%);
-      opacity: 0;
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill:hover .arrow-a {
+        transform: translateX(140%);
+        opacity: 0;
+      }
     }
-    .btn-primary-pill:hover .arrow-b {
-      transform: translateX(0);
-      opacity: 1;
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill:hover .arrow-b {
+        transform: translateX(0);
+        opacity: 1;
+      }
     }
     .btn-primary-pill.is-down .arrow-b {
       transform: translateY(-140%);
     }
-    .btn-primary-pill.is-down:hover .arrow-a {
-      transform: translateY(140%);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill.is-down:hover .arrow-a {
+        transform: translateY(140%);
+      }
     }
-    .btn-primary-pill.is-down:hover .arrow-b {
-      transform: translateY(0);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary-pill.is-down:hover .arrow-b {
+        transform: translateY(0);
+      }
     }
 
     .btn-secondary-pill {
@@ -727,10 +711,12 @@
       align-items: center;
       transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, border-color 0.25s ease;
     }
-    .btn-secondary-pill:hover {
-      transform: translateY(-2.5px) scale(1.015);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.28);
+    @media (hover: hover) and (pointer: fine) {
+      .btn-secondary-pill:hover {
+        transform: translateY(-2.5px) scale(1.015);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(10, 132, 255, 0.28);
+      }
     }
     .btn-secondary-pill:active { transform: translateY(0) scale(0.97); }
 
@@ -771,9 +757,7 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.55s var(--ease-apple), transform 0.3s var(--ease-apple), color 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.24s var(--ease-apple), color 0.2s ease, border-color 0.2s ease;
     }
     .trusted-chip i {
       width: 6px;
@@ -789,18 +773,13 @@
       background: var(--line);
       margin: 0 4px;
     }
-    .screen-hero.is-inview .trusted-chip { opacity: 1; transform: translateY(0); }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(1) { transition-delay: 0.40s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(2) { transition-delay: 0.46s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(3) { transition-delay: 0.52s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(4) { transition-delay: 0.58s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(5) { transition-delay: 0.64s; }
-    .screen-hero.is-inview .trusted-chip:nth-of-type(6) { transition-delay: 0.70s; }
-    .trusted-chip:hover {
-      color: var(--ink);
-      border-color: rgba(10, 132, 255, 0.32);
-      transform: translateY(-2px);
-      transition-delay: 0s !important;
+    @media (hover: hover) and (pointer: fine) {
+      .trusted-chip:hover {
+        color: var(--ink);
+        border-color: rgba(10, 132, 255, 0.32);
+        transform: translateY(-2px);
+        transition-delay: 0s !important;
+      }
     }
 
     .scroll-cue {
@@ -814,7 +793,9 @@
       border-radius: 999px;
       transition: color 0.25s ease;
     }
-    .scroll-cue:hover { color: var(--ink); }
+    @media (hover: hover) and (pointer: fine) {
+      .scroll-cue:hover { color: var(--ink); }
+    }
     .scroll-cue-arrow {
       display: inline-block;
       animation: cueBounce 2s ease-in-out infinite;
@@ -847,10 +828,12 @@
       overflow: hidden;
       transition: transform 0.38s var(--ease-spring), box-shadow 0.38s ease, border-color 0.25s ease;
     }
-    .live-demo-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 28px 60px rgba(10, 132, 255, 0.16);
-      border-color: rgba(10, 132, 255, 0.38);
+    @media (hover: hover) and (pointer: fine) {
+      .live-demo-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 28px 60px rgba(10, 132, 255, 0.16);
+        border-color: rgba(10, 132, 255, 0.38);
+      }
     }
     .live-demo-card:active { transform: scale(0.98); }
     :root[data-theme="dark"] .live-demo-card {
@@ -957,7 +940,7 @@
       max-height: 0;
       opacity: 0;
       margin-top: 0;
-      transform: translateY(-6px);
+      transform: translateY(-3px);
     }
     .mini-hint {
       font-size: 11.5px;
@@ -1036,9 +1019,11 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.32s var(--ease-spring), box-shadow 0.32s ease;
     }
-    .metric-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
+    @media (hover: hover) and (pointer: fine) {
+      .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+      }
     }
     .metric-val {
       font-size: clamp(40px, 4vw, 54px);
@@ -1093,7 +1078,9 @@
       box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
       transition: transform 0.4s var(--ease-spring);
     }
-    .inline-circle-amber:hover { transform: rotate(36deg) scale(1.1); }
+    @media (hover: hover) and (pointer: fine) {
+      .inline-circle-amber:hover { transform: rotate(36deg) scale(1.1); }
+    }
 
     .outline-pill-link {
       height: 44px;
@@ -1110,9 +1097,11 @@
       white-space: nowrap;
       transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
     }
-    .outline-pill-link:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: var(--shadow-md);
+    @media (hover: hover) and (pointer: fine) {
+      .outline-pill-link:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: var(--shadow-md);
+      }
     }
     .outline-pill-link:active { transform: scale(0.96); }
 
@@ -1135,7 +1124,9 @@
       overflow: hidden;
       transition: transform 0.36s var(--ease-spring), box-shadow 0.36s ease, border-color 0.28s ease;
     }
-    .service-card:hover { transform: translateY(-6px) scale(1.012); }
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover { transform: translateY(-4px); }
+    }
     .service-card:active { transform: translateY(-2px) scale(0.99); }
     .service-card.is-dark {
       background: var(--obsidian);
@@ -1151,15 +1142,19 @@
       transition: opacity 0.35s ease;
       pointer-events: none;
     }
-    .service-card.is-dark:hover::before { opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .service-card.is-dark:hover::before { opacity: 1; }
+    }
     .service-card.is-ice {
       background: var(--bg);
       border: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
     }
-    .service-card.is-ice:hover {
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.26);
+    @media (hover: hover) and (pointer: fine) {
+      .service-card.is-ice:hover {
+        box-shadow: var(--shadow-md);
+        border-color: rgba(10, 132, 255, 0.26);
+      }
     }
     .service-icon {
       width: 46px;
@@ -1172,7 +1167,9 @@
       margin-bottom: 22px;
       transition: transform 0.36s var(--ease-spring);
     }
-    .service-card:hover .service-icon { transform: scale(1.1) rotate(-4deg); }
+    @media (hover: hover) and (pointer: fine) {
+      .service-card:hover .service-icon { transform: scale(1.1) rotate(-4deg); }
+    }
     .icon-white { background: #ffffff; color: #111318; border-radius: 999px; }
     .icon-sky { background: #e0f2fe; color: #0284c7; }
     .icon-violet { background: #ede9fe; color: #7c3aed; }
@@ -1202,7 +1199,9 @@
       font-weight: 600;
       transition: transform 0.28s var(--ease-spring);
     }
-    .service-card.is-dark:hover .chip-white { transform: translateY(-2px); }
+    @media (hover: hover) and (pointer: fine) {
+      .service-card.is-dark:hover .chip-white { transform: translateY(-2px); }
+    }
 
     /* 卡片 2 活态引擎节点脉动条 + 实时线路状态栏 */
     .engine-chain {
@@ -1223,9 +1222,11 @@
       cursor: pointer;
       transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s var(--ease-spring);
     }
-    .engine-node:hover {
-      color: var(--ink);
-      border-color: rgba(10, 132, 255, 0.28);
+    @media (hover: hover) and (pointer: fine) {
+      .engine-node:hover {
+        color: var(--ink);
+        border-color: rgba(10, 132, 255, 0.28);
+      }
     }
     .engine-node.is-lit {
       background: var(--accent-soft);
@@ -1363,7 +1364,9 @@
       box-shadow: 0 10px 24px rgba(99, 102, 241, 0.28);
       transition: transform 0.4s var(--ease-spring);
     }
-    .inline-circle-violet:hover { transform: rotate(-10deg) scale(1.1); }
+    @media (hover: hover) and (pointer: fine) {
+      .inline-circle-violet:hover { transform: rotate(-10deg) scale(1.1); }
+    }
 
     .scenarios-stage {
       position: relative;
@@ -1385,10 +1388,12 @@
       gap: 18px;
       transition: transform 0.36s var(--ease-spring), box-shadow 0.36s ease, border-color 0.25s ease;
     }
-    .scenario-card:hover {
-      transform: translateY(-5px) scale(1.012);
-      box-shadow: var(--shadow-md);
-      border-color: rgba(10, 132, 255, 0.24);
+    @media (hover: hover) and (pointer: fine) {
+      .scenario-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(10, 132, 255, 0.24);
+      }
     }
     .scenario-card:active { transform: translateY(-2px) scale(0.99); }
     .scenario-visual {
@@ -1422,12 +1427,8 @@
       display: grid;
       place-items: center;
       box-shadow: 0 6px 14px rgba(10, 132, 255, 0.32);
-      transform: scale(0);
-      transition: transform 0.52s var(--ease-apple);
+      transform: scale(1);
     }
-    .screen.is-inview .scenario-card:nth-child(1) .vis-check { transform: scale(1); transition-delay: 0.24s; }
-    .screen.is-inview .scenario-card:nth-child(2) .vis-check { transform: scale(1); transition-delay: 0.32s; }
-    .screen.is-inview .scenario-card:nth-child(3) .vis-check { transform: scale(1); transition-delay: 0.40s; }
 
     .vis-kicker { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.04em; }
     .vis-snippet {
@@ -1438,7 +1439,9 @@
       padding: 13px 15px;
       transition: transform 0.35s var(--ease-apple);
     }
-    .scenario-card:hover .vis-snippet { transform: translateY(-3px); }
+    @media (hover: hover) and (pointer: fine) {
+      .scenario-card:hover .vis-snippet { transform: translateY(-3px); }
+    }
     .vis-line-en { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.45; }
     .vis-line-zh { font-size: 13.5px; color: var(--accent); font-weight: 500; line-height: 1.45; margin-top: 4px; }
     .vis-code {
@@ -1493,13 +1496,14 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--accent);
-      opacity: 0;
-      transform: translateX(-4px);
-      transition: opacity 0.24s ease, transform 0.24s var(--ease-apple);
+      opacity: 0.8;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-apple);
     }
-    .scenario-card:hover .scenario-try {
-      opacity: 1;
-      transform: translateX(0);
+    @media (hover: hover) and (pointer: fine) {
+      .scenario-card:hover .scenario-try {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
     .scenario-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
     .scenario-foot { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
@@ -1518,9 +1522,11 @@
       flex-wrap: wrap;
       transition: transform 0.34s var(--ease-spring), box-shadow 0.34s ease;
     }
-    .scenario-banner:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 32px 72px rgba(15, 23, 42, 0.22);
+    @media (hover: hover) and (pointer: fine) {
+      .scenario-banner:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 32px 72px rgba(15, 23, 42, 0.22);
+      }
     }
     .scenario-banner-left {
       display: flex;
@@ -1554,7 +1560,9 @@
       white-space: nowrap;
       transition: transform 0.24s var(--ease-apple), opacity 0.2s ease;
     }
-    .scenario-banner-cta:hover { transform: translateY(-1px) scale(1.02); opacity: 0.94; }
+    @media (hover: hover) and (pointer: fine) {
+      .scenario-banner-cta:hover { transform: translateY(-1px) scale(1.02); opacity: 0.94; }
+    }
     .scenario-banner-cta:active { transform: scale(0.96); }
 
     /* ================= 第 5 屏：30 秒本地安装 + 极简页脚（完整一屏） ================= */
@@ -1600,9 +1608,8 @@
       text-align: left;
       transition: transform 0.34s var(--ease-spring), border-color 0.28s ease, box-shadow 0.3s ease;
     }
-    .install-step:hover,
     .install-step.is-pulse {
-      transform: translateY(-4px) scale(1.012);
+      transform: translateY(-2px);
       border-color: rgba(10, 132, 255, 0.34);
       box-shadow: var(--shadow-sm);
     }
@@ -1647,10 +1654,12 @@
       font-weight: 600;
       transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-apple);
     }
-    .copy-url-chip:hover {
-      color: var(--accent);
-      border-color: rgba(10, 132, 255, 0.36);
-      transform: translateY(-1px);
+    @media (hover: hover) and (pointer: fine) {
+      .copy-url-chip:hover {
+        color: var(--accent);
+        border-color: rgba(10, 132, 255, 0.36);
+        transform: translateY(-1px);
+      }
     }
     .copy-url-chip:active { transform: scale(0.95); }
     .copy-url-chip.is-copied {
@@ -1681,9 +1690,11 @@
       border-bottom: 1px dashed var(--line);
       transition: color 0.2s ease, border-color 0.2s ease;
     }
-    .install-meta-note a:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+    @media (hover: hover) and (pointer: fine) {
+      .install-meta-note a:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
     }
 
     footer {
@@ -1710,7 +1721,9 @@
     .footer-brand strong { color: #ffffff; }
     .footer-links { display: flex; gap: 26px; }
     .footer-links a { transition: color 0.2s ease; }
-    .footer-links a:hover { color: #ffffff; }
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover { color: #ffffff; }
+    }
 
     /* ================= 关键帧动效库 ================= */
     @keyframes logoUnfoldBack {
@@ -1758,8 +1771,8 @@
       50% { transform: rotate(1deg) translateY(-4px); }
     }
     @keyframes btnSheen {
-      from { left: -60%; }
-      to { left: 130%; }
+      from { transform: translateX(-140%) skewX(-20deg); }
+      to { transform: translateX(310%) skewX(-20deg); }
     }
     @keyframes cueBounce {
       0%, 100% { transform: translateY(0); }
@@ -1770,12 +1783,12 @@
       to { transform: translateX(130%); }
     }
     @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
     @keyframes dotPulseBlue {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.50); }
-      50% { box-shadow: 0 0 0 5px rgba(10, 132, 255, 0); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
     @keyframes capsuleSheen {
       0%, 55% { transform: translateX(-120%); }
@@ -1786,48 +1799,48 @@
       50%, 100% { opacity: 0; }
     }
     @keyframes pillBreathe {
-      0%, 100% { transform: translateY(0); box-shadow: 0 10px 22px rgba(10, 132, 255, 0.28); }
-      50% { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(10, 132, 255, 0.42); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
     }
 
+    /* Pause ambient loops offscreen and while the document is in the background. */
+    .screen:not(.is-visible) *,
+    .screen:not(.is-visible) *::before,
+    .screen:not(.is-visible) *::after,
+    .is-page-hidden *,
+    .is-page-hidden *::before,
+    .is-page-hidden *::after {
+      animation-play-state: paused !important;
+    }
+    .rail-dot:focus-visible .rail-label,
+    .scenario-card:focus-visible .scenario-try,
+    .scenario-card:focus-within .scenario-try { opacity: 1; transform: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .install-step:hover { border-color: rgba(10, 132, 255, 0.34); }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .hero-cursor-glow { display: none; }
+      .hero-aurora { animation: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; scroll-snap-type: none; }
-      ::view-transition-old(root),
-      ::view-transition-new(root),
-      main,
-      .brand-mark .logo-back,
-      .brand-mark .logo-front,
-      .hero-stars i,
-      .hero-pill::after,
-      .inline-badge-blue::after,
-      .hero-aurora,
-      .inline-badge-blue,
-      .inline-pill-amber,
-      .scroll-cue-arrow,
-      .metrics-pill-dot,
-      .mini-live-dot::before,
-      .mini-capsule-demo::before,
-      .code-cursor,
-      .vis-pill-demo { animation: none !important; }
-      *,
-      *::before,
-      *::after {
-        transition-duration: 0.01ms !important;
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
       }
-      .hero-stars i,
-      .inline-badge-blue,
-      .inline-pill-amber,
-      .trusted-row span,
-      .hero-grid-bg,
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) { animation: none !important; }
+      .screen .is-revealing,
       .screen [data-anim],
-      .screen > .container,
-      .screen > .install-stage,
       .line-inner,
-      .vis-check {
+      .inline-badge-blue,
+      .inline-pill-amber {
         opacity: 1 !important;
         transform: none !important;
-        transition: none !important;
       }
+      .hero-cursor-glow { display: none; }
       .hero-emphasis::after { transform: scaleX(1) !important; }
       .floating-quote-card { transform: rotate(-2.4deg) !important; }
     }
@@ -1844,7 +1857,6 @@
       .nav-links a { padding: 6px 10px; }
     }
     @media (max-width: 920px), (max-height: 670px) {
-      html { scroll-snap-type: none; }
       .screen { min-height: auto; padding: calc(var(--nav-h) + 40px) 0 64px; }
       .screen-hero { min-height: 92svh; }
       .screen-install { padding-bottom: 0; }
@@ -1891,6 +1903,7 @@
       .footer-links { flex-wrap: wrap; gap: 12px 20px; }
     }
   </style>
+  <link rel="stylesheet" href="site-easter-egg.css" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -2288,5 +2301,6 @@
   </main>
 
   <script src="guide.js"></script>
+  <script src="site-easter-egg.js"></script>
 </body>
 </html>

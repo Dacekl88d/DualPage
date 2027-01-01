@@ -47,17 +47,17 @@
       navigation: auto;
     }
     ::view-transition-old(root) {
-      animation: pageOut 0.28s var(--ease-apple) both;
+      animation: pageOut 0.18s var(--ease-apple) both;
     }
     ::view-transition-new(root) {
-      animation: pageIn 0.36s var(--ease-apple) both;
+      animation: pageIn 0.26s var(--ease-apple) both;
     }
     @keyframes pageOut {
       from { opacity: 1; transform: translateY(0); }
-      to { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 0; transform: translateY(-4px); }
     }
     @keyframes pageIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -74,15 +74,6 @@
       display: flex;
       flex-direction: column;
       transition: background 0.35s ease, color 0.3s ease;
-    }
-    main {
-      animation: mainSoftIn 0.34s var(--ease-apple) both;
-      transition: opacity 0.18s var(--ease-apple), transform 0.18s var(--ease-apple);
-    }
-    body.is-page-leaving main { opacity: 0; transform: translateY(-6px); pointer-events: none; }
-    @keyframes mainSoftIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
     }
     :root[data-theme="dark"] body {
       background:
@@ -367,11 +358,12 @@
       white-space: nowrap;
       transition: transform 0.28s var(--ease-spring);
     }
-    .chrome-status.is-pop { transform: scale(1.06); }
 
     .browser-body {
       padding: 36px 40px 84px;
       min-height: 480px;
+      overflow: clip;
+      overflow-anchor: none;
       display: flex;
       flex-direction: column;
       gap: 22px;
@@ -447,9 +439,7 @@
       background: currentColor;
       opacity: 0.28;
     }
-    .stage-item {
-      animation: stageFadeIn 0.36s var(--ease-apple) both;
-    }
+    .browser-body [hidden] { display: none !important; }
     .doc-eyebrow {
       font-size: 12px;
       font-weight: 600;
@@ -508,6 +498,8 @@
       white-space: nowrap;
     }
     .word-mark {
+      font: inherit;
+      line-height: inherit;
       background: rgba(10, 132, 255, 0.14);
       color: var(--accent);
       padding: 1px 6px;
@@ -528,7 +520,6 @@
       align-items: center;
       gap: 16px;
       margin-top: 4px;
-      animation: popSpring 0.36s var(--ease-apple) both;
     }
     .pop-word { font-weight: 700; font-size: 14px; }
     .pop-zh { color: var(--accent); font-weight: 600; font-size: 13.5px; }
@@ -559,23 +550,21 @@
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes stageFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes popSpring {
-      from { opacity: 0; transform: translateY(6px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
+    /* A single page entrance; navigation itself is owned by the browser. */
     @media (prefers-reduced-motion: reduce) {
-      ::view-transition-old(root),
-      ::view-transition-new(root),
-      main,
-      .page-head, .control-group, .browser-stage, .stage-item, .selection-popover {
+      *, *::before, *::after {
         animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
       }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) { animation: none !important; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .opt-btn:hover, .stage-floating-capsule:hover,
+      .nav-cta:hover, .back-pill:hover, .icon-btn:hover,
+      .nav-links a:hover { transform: none; }
     }
 
     @media (max-width: 960px) {
@@ -586,7 +575,7 @@
     @media (max-width: 900px) {
       .playground-grid { grid-template-columns: 1fr; }
       .browser-chrome { flex-wrap: wrap; }
-      .browser-body { padding: 26px 22px 32px; min-height: 360px; }
+      .browser-body { padding: 26px 22px 84px; min-height: 360px; }
     }
     @media (max-width: 720px) {
       .topbar { height: auto; flex-wrap: wrap; padding: 10px 0 8px; gap: 8px 12px; }
@@ -610,6 +599,7 @@
       .selection-popover { flex-direction: column; align-items: flex-start; gap: 4px; }
     }
   </style>
+  <link rel="stylesheet" href="site-easter-egg.css" />
 </head>
 <body>
   <header class="topbar-wrap">
@@ -656,7 +646,7 @@
               <span>选择网页场景</span>
               <span class="kbd-tag">4 类</span>
             </div>
-            <div class="option-list" id="sceneBtns">
+            <div class="option-list" id="sceneBtns" role="group" aria-label="网页场景">
               <button type="button" class="opt-btn is-active" data-scene="article">
                 <span>外文专栏博客</span>
                 <span class="opt-meta">Substack</span>
@@ -681,7 +671,7 @@
               <span>切换阅读模式</span>
               <span class="kbd-tag">Alt + T</span>
             </div>
-            <div class="option-list" id="modeBtns">
+            <div class="option-list" id="modeBtns" role="group" aria-label="阅读模式">
               <button type="button" class="opt-btn is-active" data-mode="bilingual">
                 <span>双语对照</span>
                 <span class="opt-meta">默认</span>
@@ -710,7 +700,7 @@
               <span class="chrome-dot dot-g"></span>
             </div>
             <div class="chrome-url" id="chromeUrl">substack.com/p/designing-calm-interfaces</div>
-            <span class="chrome-status" id="chromeStatus">双语对照 · Google 批量</span>
+            <span class="chrome-status" id="chromeStatus" role="status" aria-live="polite" aria-atomic="true">双语对照 · Google 批量</span>
           </div>
 
           <div class="browser-body" id="browserBody"></div>
@@ -746,5 +736,6 @@
   </footer>
 
   <script src="playground.js"></script>
+  <script src="site-easter-egg.js"></script>
 </body>
 </html>
